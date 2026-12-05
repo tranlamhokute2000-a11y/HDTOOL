@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Preview Studio - Dựng Ống Gas (giao diện mới)</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--s2:#f2f2f5;--hov:#ececf0;--line:#e0e0e5;--line2:#c8c8ce;--ink:#1d1d1f;--t2:#48484e;--t3:#86868b;
+--acc:#007aff;--accs:#e5f0ff;--ok:#28a745;--oks:#e6f7eb;--warn:#d67a00;--warns:#fff4e2;--err:#e63228;--errs:#ffebe9;--row:#f8f8fa;
+--hd1:#f0f0f2;--hd2:#e8e8ec;--hdink:#1d1d1f;--hdsub:#6e6e73;--cv:#fbfbfd;--grid:rgba(0,0,0,.045)}
+.dark{--bg:#0e1016;--card:#161a23;--s2:#1b2030;--hov:#1e2434;--line:#262c3d;--line2:#353c52;--ink:#eceef5;--t2:#aab1c5;--t3:#717a93;
+--acc:#5b8cff;--accs:#202b44;--ok:#34d399;--oks:#1a3232;--warn:#fbbf24;--warns:#342f23;--err:#f87171;--errs:#33252d;--row:#181c27;
+--hd1:#141a33;--hd2:#1f2557;--hdink:#fff;--hdsub:#b8bcd2;--cv:#10131b;--grid:rgba(255,255,255,.04)}
+*{box-sizing:border-box}
+body{margin:0;font:13px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#8aa2c8,#c4b2d8 55%,#eccab0);padding:14px}
+body.dark{background:linear-gradient(135deg,#141b30,#2d2442 55%,#3a2a22)}
+.studio{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.studio .seg{background:rgba(255,255,255,.6)}
+.studio .tip{font-size:12px;color:#1d1d1f;background:rgba(255,255,255,.6);padding:6px 12px;border-radius:8px}
+.win{width:1280px;height:880px;margin:0 auto;background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35);
+display:grid;grid-template-rows:32px 68px 48px 1fr 64px;border:1px solid rgba(0,0,0,.2)}
+/* Thanh tiêu đề Windows */
+.wt{display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;color:var(--t2);padding-left:12px}
+.wt .x{margin-left:auto;display:flex}.wt .x span{width:46px;text-align:center;line-height:32px}.wt .x span:last-child:hover{background:#e81123;color:#fff}
+/* Header */
+.hd{display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(90deg,var(--hd1),var(--hd2));border-bottom:1px solid var(--line)}
+.tile{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(37,99,235,.35)}
+.hd h1{margin:0;font-size:16.5px;color:var(--hdink)}.hd p{margin:2px 0 0;color:var(--hdsub);font-size:12px}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{font-size:11.5px;padding:4px 11px;border-radius:20px;border:1px solid var(--line2);color:var(--t2);background:var(--card);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok);background:var(--oks)}
+/* Step bar */
+.steps{display:flex;align-items:center;padding:0 18px;gap:0;background:var(--card);border-bottom:1px solid var(--line)}
+.st{display:flex;align-items:center;gap:8px;color:var(--t3);font-weight:600;font-size:12.5px;white-space:nowrap}
+.st i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);font-size:11px}
+.st.done{color:var(--ok)}.st.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.cur{color:var(--acc)}.st.cur i{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 0 4px var(--accs)}
+.sl{flex:1;height:2px;background:var(--line);margin:0 12px;min-width:20px}.sl.done{background:var(--ok)}
+/* Thân */
+.body{display:grid;grid-template-columns:330px 1fr;min-height:0}
+.side{border-right:1px solid var(--line);background:var(--bg);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.sec{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--t3);margin-bottom:10px}
+.sec b{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;letter-spacing:0}
+.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.fld{margin-bottom:8px}.fld label{display:block;font-size:12px;color:var(--t2);margin-bottom:4px;font-weight:600}
+.fld .hint{font-size:11.5px;color:var(--t3);margin-top:3px}
+.inrow{display:flex;gap:6px}
+.sel,.inp{flex:1;height:30px;border:1px solid var(--line2);border-radius:7px;background:var(--card);color:var(--ink);display:flex;align-items:center;padding:0 10px;font:inherit;min-width:0}
+.sel{position:relative;padding-right:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:28px;cursor:pointer}
+.sel:after{content:"▾";position:absolute;right:9px;top:0;color:var(--t3)}
+.inp:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+.inp.bad{border-color:var(--err);background:var(--errs)}
+.unit{display:flex;align-items:center;color:var(--t3);font-size:12px}
+.btn{height:30px;border-radius:7px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 12.5px "Segoe UI";padding:0 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hov)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{filter:brightness(1.08)}
+.btn.big{height:36px;width:100%;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.info{margin-top:10px;font-size:12px;border-radius:7px;padding:8px 10px;background:var(--oks);color:var(--t2);border-left:3px solid var(--ok)}
+.sw{display:flex;align-items:flex-start;gap:10px;padding:4px 0;border-top:1px solid var(--line);cursor:pointer}
+.sw:first-of-type{border-top:0}
+.tg{width:34px;height:20px;border-radius:10px;background:var(--line2);position:relative;flex:none;margin-top:1px;transition:.15s}
+.tg:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw.on .tg{background:var(--ok)}.sw.on .tg:after{left:16px}
+.sw div b{font-weight:600;font-size:12.5px}.sw div small{display:block;color:var(--t3);font-size:11.5px;margin-top:1px}
+.fixed{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;color:var(--t2);border-top:1px dashed var(--line)}.fixed span{color:var(--t3)}
+/* Vùng chính */
+.main{display:grid;grid-template-rows:auto 1fr;gap:12px;padding:12px;min-height:0}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;gap:10px;align-items:center}
+.kpi .ki{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+.kpi small{display:block;font-size:11.5px;color:var(--t3);white-space:nowrap}
+.kpi strong{font-size:19px;font-family:Consolas,monospace;font-weight:600}.kpi em{font-style:normal;color:var(--t3);font-size:11px;margin-left:3px}
+.kpi.bad{border-color:var(--err);background:var(--errs)}.kpi.bad strong{color:var(--err)}
+.work{display:grid;grid-template-columns:1fr 440px;gap:12px;min-height:0}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph{height:44px;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;border-bottom:1px solid var(--line)}
+.ph h3{margin:0;font-size:13px}
+.seg{display:inline-flex;background:var(--s2);border-radius:8px;padding:2px;border:1px solid var(--line)}
+.seg button{border:0;background:none;padding:4px 12px;border-radius:6px;font:600 12px "Segoe UI";color:var(--t2);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seg button .n{font-weight:400;color:var(--t3);margin-left:4px}
+.ml{margin-left:auto}
+.cv{flex:1;position:relative;background:var(--cv);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:0}
+.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.cv .run{cursor:pointer;transition:.1s}.cv .run:hover{stroke-width:7}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:80%}
+.lg{font-size:11.5px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 9px 2px 6px;display:flex;align-items:center;gap:5px}
+.lg i{width:10px;height:10px;border-radius:3px}
+.cvhint{position:absolute;right:10px;bottom:10px;font-size:11.5px;color:var(--t3);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.tbl{flex:1;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;background:var(--s2);text-align:left;font-size:11.5px;color:var(--t2);font-weight:700;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--hov)}
+tr.on td{background:var(--accs)!important}
+tr.miss td{background:var(--errs)!important}
+.tsel{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;background:var(--card)}
+.tsel:after{content:"▾";color:var(--t3);margin-left:4px}.tsel i{width:9px;height:9px;border-radius:2px}
+.tsel.miss{border-color:var(--err);color:var(--err)}
+.badge{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--s2);color:var(--t2)}
+.badge.ok{background:var(--oks);color:var(--ok)}.badge.w{background:var(--warns);color:var(--warn)}
+.pf{height:34px;display:flex;align-items:center;padding:0 14px;border-top:1px solid var(--line);font-size:12px;color:var(--t2);gap:10px}
+/* Chân */
+.ft{display:flex;align-items:center;gap:10px;padding:0 18px;background:var(--card);border-top:1px solid var(--line)}
+.status{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12.5px;padding:6px 12px;border-radius:8px}
+.status.ok{background:var(--oks);color:var(--ok)}.status.bad{background:var(--errs);color:var(--err)}
+.ft .btn{height:38px;padding:0 18px}
+.ft .btn.pri{font-size:13.5px;padding:0 26px;letter-spacing:.02em}
+.ft .btn.pri[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.note{width:1280px;margin:12px auto 0;background:rgba(255,255,255,.75);border-radius:10px;padding:10px 14px;font-size:12.5px;color:#1d1d1f;line-height:1.55}
+</style></head><body>
+
+<div class="studio">
+ <div class="seg"><button class="on" data-m="">Giao diện Sáng</button><button data-m="dark">Giao diện Tối</button></div>
+ <div class="tip">Thử: xoá/nhập ô Cao độ · bấm dòng bảng hoặc nét ống · đổi tab bảng · 2D/3D</div>
+</div>
+
+<div class="win">
+ <div class="wt">HDTOOL - Dựng Ống Gas (VRV) 3D Từ CAD Link<div class="x"><span>—</span><span>☐</span><span>✕</span></div></div>
+
+ <div class="hd">
+  <div class="tile"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 9h9v8h11M12 13h6v-6h5"/><circle cx="12" cy="13" r="2.4" fill="#fff"/></svg></div>
+  <div><h1>Dựng Ống Gas (VRV) 3D Từ CAD Link</h1><p>1 nét CAD = 1 ống Revit · size đọc từ ghi chú · Refnet tự xoay theo hướng CAD</p></div>
+  <div class="chips"><span class="chip ok">● Không khoá Revit</span><span class="chip">Version 136</span><span class="chip">ESC đóng</span></div>
+ </div>
+
+ <div class="steps" id="steps">
+  <div class="st done"><i>✓</i>Chọn CAD &amp; quét tuyến</div><div class="sl done"></div>
+  <div class="st done"><i>✓</i>Kiểm tra Type ống</div><div class="sl done"></div>
+  <div class="st cur" id="st4"><i>3</i>Thiết lập Revit</div><div class="sl"></div>
+  <div class="st"><i>4</i>Dựng mô hình</div>
+ </div>
+
+ <div class="body">
+  <aside class="side">
+   <div class="card">
+    <div class="sec"><b style="background:#2563eb">1</b>NGUỒN CAD &amp; NHẬN DIỆN</div>
+    <div class="fld"><label>File CAD Link</label><div class="inrow"><div class="sel">mau ban ve gas.dwg</div><button class="btn">Pick CAD</button></div></div>
+    <div class="fld"><label>Layer ống gas <span style="font-weight:400;color:var(--t3)">· tự chọn layer có chữ GAS</span></label><div class="sel">M-GAS-PIPE</div></div>
+    <button class="btn pri big">Quét Toàn Bộ CAD</button>
+    <div class="two"><button class="btn">Pick chọn tuyến</button><button class="btn">Quét vùng (Box)</button></div>
+   </div>
+
+   <div class="card">
+    <div class="sec"><b style="background:#ea580c">3</b>THIẾT LẬP REVIT</div>
+    <div class="two" style="margin:0 0 9px"><div class="fld" style="margin:0"><label>Hệ thống ống</label><div class="sel">Refrigerant - Gas</div></div>
+    <div class="fld" style="margin:0"><label>Tầng đang vẽ</label><div class="sel">Tầng 3</div></div></div>
+    <div class="fld"><label>Cao độ tim ống so với sàn <span style="color:var(--err)">*</span></label>
+     <div class="inrow"><input class="inp" id="elev" value="2850" style="flex:0 0 110px"><span class="unit" id="elevHint">mm · bắt buộc tự nhập</span></div></div>
+    <div class="fld"><label>Bộ chia (Refnet)</label><div class="inrow"><div class="sel">DAIKIN Refnet_ThangTam</div><button class="btn">Load...</button></div></div>
+    <div class="sw on"><span class="tg"></span><div><b>Refnet theo hướng block CAD</b><small>Chỗ chữ T không có block thì tự đặt, ống lớn đi thẳng</small></div></div>
+    <div class="sw on"><span class="tg"></span><div><b>Nắn nhánh thẳng vào Refnet</b><small>Đoạn đầu nhánh thẳng hàng đầu ra, không bẻ cút</small></div></div>
+    <div class="fixed">Ø ống 41.3 mm cố định<span>Cút theo Routing Preferences</span></div>
+   </div>
+  </aside>
+
+  <main class="main">
+   <div class="kpis">
+    <div class="kpi"><span class="ki" style="background:#e0ecff;color:#2563eb"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h14"/><path d="M5 5v8M13 5v8"/></svg></span><div><small>Đoạn ống</small><strong>42</strong><em>đoạn</em></div></div>
+    <div class="kpi"><span class="ki" style="background:#ede4ff;color:#7c3aed"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 13L13 2l3 3L5 16z"/></svg></span><div><small>Tổng chiều dài</small><strong>186.4</strong><em>m</em></div></div>
+    <div class="kpi"><span class="ki" style="background:#ffeedd;color:#ea580c"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9h6l4-4h4M8 9l4 4h4"/></svg></span><div><small>Refnet</small><strong>11</strong><em>bộ</em></div></div>
+    <div class="kpi"><span class="ki" style="background:#dcf5e8;color:#16a34a"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15V8a5 5 0 015-5h7"/></svg></span><div><small>Cút</small><strong>18</strong><em>cái</em></div></div>
+    <div class="kpi bad" id="kMiss"><span class="ki" style="background:#ffd9d6;color:#e63228"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3v7M9 13.5v.5"/></svg></span><div><small>Chưa có Type</small><strong id="missN">2</strong><em>đoạn</em></div></div>
+   </div>
+
+   <div class="work">
+    <section class="pane">
+     <div class="ph"><h3>Xem trước mặt bằng</h3>
+      <div class="seg ml" id="v3"><button class="on">Mặt bằng 2D</button><button>3D</button></div>
+      <button class="btn">Vừa khung</button></div>
+     <div class="cv"><svg id="svg" viewBox="0 0 600 470"></svg>
+      <div class="legend"><span class="lg"><i style="background:#2563eb"></i>Ø15.9 · 3 đoạn</span><span class="lg"><i style="background:#16a34a"></i>Ø12.7 · 14</span><span class="lg"><i style="background:#ea580c"></i>Ø9.5 · 18</span><span class="lg"><i style="background:#7c3aed"></i>Ø19.1 · 5</span><span class="lg"><i style="background:#e63228"></i>Chưa có Type · 2</span></div>
+      <div class="cvhint">Lăn chuột: zoom · Kéo: pan · Click ống: chọn dòng</div>
+     </div>
+    </section>
+
+    <section class="pane">
+     <div class="ph"><div class="seg" id="tabs"><button class="on" data-t="map">Ghi chú → Type<span class="n">6</span></button><button data-t="runs">Danh sách đoạn<span class="n">42</span></button></div></div>
+     <div class="tbl" id="tbl"></div>
+     <div class="pf" id="pf"></div>
+    </section>
+   </div>
+  </main>
+ </div>
+
+ <div class="ft">
+  <div class="status ok" id="status">● Sẵn sàng dựng 40 đoạn ống · 11 Refnet (2 đoạn chưa có Type sẽ bỏ qua)</div>
+  <button class="btn ml" onclick="">Đóng (ESC)</button>
+  <button class="btn pri" id="build">DỰNG MÔ HÌNH REVIT 3D</button>
+ </div>
+</div>
+
+<div class="note"><b>Thay đổi chính so với giao diện cũ:</b> bỏ các khung GroupBox xám; chia 3 vùng rõ ràng: cột trái thiết lập theo đúng thứ tự làm việc (1 Nguồn CAD &amp; Nhận diện → 3 Thiết lập Revit; bước 2 Kiểm tra Type là bảng bên phải), giữa là mặt bằng xem trước lớn, phải là bảng có tab.
+Thanh bước 1–4 cho biết đang ở đâu; 5 ô số liệu (Đoạn ống, Tổng dài, Refnet, Cút, Chưa có Type) nhìn là biết kết quả quét; ô thiếu Type và ô Cao độ trống tô đỏ; nút DỰNG mờ đi khi chưa đủ điều kiện, dòng trạng thái nói rõ thiếu gì.
+Công tắc thay checkbox; đường kính và cút chuyển thành dòng thông tin cố định. Có sẵn giao diện Sáng / Tối theo theme HDTOOL.</div>
+
+<script>
+const C={"Ø15.9":"#2563eb","Ø12.7":"#16a34a","Ø9.5":"#ea580c","Ø19.1":"#7c3aed","":"#e63228"};
+const map=[["15.9/9.5 (GAS)",3,"Ø15.9","41.3"],["12.7/6.4",14,"Ø12.7","41.3"],["9.5/6.4",18,"Ø9.5","41.3"],["19.1/9.5",5,"Ø19.1","41.3"],["22.2/9.5",1,"","—"],["Ø25.4",1,"","—"]];
+const runs=[];const notes=["15.9/9.5","12.7/6.4","9.5/6.4","19.1/9.5"],ty=["Ø15.9","Ø12.7","Ø9.5","Ø19.1"],src=["Mũi tên ghi chú","Lan truyền qua cút","Mũi tên ghi chú","Dừng ở Refnet"];
+for(let i=0;i<42;i++){const k=i%4;const miss=i==17||i==31;runs.push([i+1,miss?"22.2/9.5":notes[k],miss?"":ty[k],(1.2+((i*37)%70)/10).toFixed(2),i%3?"2 cút 90°":"—",miss?"Không đọc được":src[k]])}
+let tab="map",selRun=-1;
+function tsel(t){return t?`<span class="tsel"><i style="background:${C[t]}"></i>${t}</span>`:`<span class="tsel miss">Chọn Type...</span>`}
+function draw(){
+ const T=document.getElementById("tbl"),P=document.getElementById("pf");
+ if(tab=="map"){T.innerHTML=`<table><thead><tr><th>Ghi chú trong CAD</th><th>Số đoạn</th><th style="width:150px">Type Revit</th><th>Đ.kính</th></tr></thead><tbody>${map.map(r=>`<tr class="${r[2]?"":"miss"}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${tsel(r[2])}</td><td>${r[3]}</td></tr>`).join("")}</tbody></table>`;
+  P.innerHTML=`<span class="badge ok">Tool tự ghép 4/6</span><span class="badge w">2 ghi chú chưa có Type: chọn ở cột Type Revit</span>`}
+ else{T.innerHTML=`<table><thead><tr><th>STT</th><th>Ghi chú</th><th>Type Revit</th><th>Dài (m)</th><th>Cút</th><th>Nguồn cỡ ống</th></tr></thead><tbody>${runs.map((r,i)=>`<tr data-i="${i}" class="${i==selRun?"on":r[2]?"":"miss"}"><td>${r[0]}</td><td>${r[1]}</td><td>${tsel(r[2])}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join("")}</tbody></table>`;
+  P.innerHTML=`<span>Bấm 1 dòng để zoom tới đoạn ống trên mặt bằng</span><span class="ml badge">42 đoạn · 186.4 m</span>`;
+  T.querySelectorAll("tbody tr").forEach(tr=>tr.onclick=()=>{selRun=+tr.dataset.i;draw();plan()})}
+}
+function plan(){
+ const s=document.getElementById("svg");let h="";
+ const segs=[[60,80,300,80,0],[300,80,540,80,1],[300,80,300,230,2],[300,230,160,230,3],[300,230,460,230,4],[160,230,160,400,5],[460,230,460,400,6],[160,400,80,400,7],[160,400,250,400,8],[460,400,380,400,9],[460,400,540,400,10],[540,80,540,180,11],[300,80,300,30,12],[80,400,80,440,13],[540,400,540,440,14],[540,180,580,180,15],[250,400,250,440,16],[380,400,380,440,17]];
+ segs.forEach(g=>{const r=runs[g[4]];const c=C[r[2]];const on=g[4]==selRun;
+  h+=`<line class="run" data-i="${g[4]}" x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}" stroke="${on?"#ffcc00":c}" stroke-width="${on?8:4}" stroke-linecap="round"/>`});
+ [[300,80],[300,230],[160,400],[460,400]].forEach(p=>h+=`<rect x="${p[0]-7}" y="${p[1]-7}" width="14" height="14" rx="3" fill="var(--card)" stroke="#ea580c" stroke-width="2.5"/>`);
+ [[60,80],[540,440],[80,440],[250,440],[380,440],[580,180],[300,30]].forEach(p=>h+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--card)" stroke="var(--t2)" stroke-width="2"/>`);
+ h+=`<text x="66" y="70" font-size="12" fill="var(--t2)">Dàn nóng</text><text x="310" y="72" font-size="11" fill="var(--t3)">Refnet R1</text><text x="310" y="222" font-size="11" fill="var(--t3)">R2</text>`;
+ s.innerHTML=h;
+ s.querySelectorAll(".run").forEach(l=>l.onclick=()=>{selRun=+l.dataset.i;tab="runs";document.querySelectorAll("#tabs button").forEach((b,i)=>b.classList.toggle("on",i==1));draw();plan();
+  const tr=document.querySelector(`#tbl tr[data-i="${selRun}"]`);if(tr)tr.scrollIntoView({block:"center"})});
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));draw()});
+document.querySelectorAll("#v3 button").forEach(b=>b.onclick=()=>document.querySelectorAll("#v3 button").forEach(x=>x.classList.toggle("on",x==b)));
+document.querySelectorAll(".sw").forEach(w=>w.onclick=()=>w.classList.toggle("on"));
+document.querySelectorAll(".studio .seg button").forEach(b=>b.onclick=()=>{document.body.className=b.dataset.m;document.querySelectorAll(".studio .seg button").forEach(x=>x.classList.toggle("on",x==b))});
+const E=document.getElementById("elev");
+E.oninput=()=>{const v=parseFloat(E.value),ok=!isNaN(v)&&v>0;E.classList.toggle("bad",!ok);
+ document.getElementById("elevHint").style.color=ok?"":"var(--err)";document.getElementById("elevHint").textContent=ok?"mm · bắt buộc tự nhập":"mm · chưa nhập (ví dụ 2850)";
+ const st=document.getElementById("status");st.className="status "+(ok?"ok":"bad");
+ st.textContent=ok?"● Sẵn sàng dựng 40 đoạn ống · 11 Refnet (2 đoạn chưa có Type sẽ bỏ qua)":"● Chưa thể dựng: nhập Cao độ tim ống ở mục 3 Thiết lập Revit";
+ document.getElementById("build").disabled=!ok};
+draw();plan();
+function fit(){const z=Math.min(1,(innerWidth-28)/1280);document.querySelectorAll(".win,.note").forEach(e=>e.style.zoom=z)}
+addEventListener("resize",fit);fit();
+</script>
+</body></html>

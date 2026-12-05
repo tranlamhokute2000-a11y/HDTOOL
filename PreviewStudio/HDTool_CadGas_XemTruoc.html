@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HDTOOL - Dựng Ống Gas Từ CAD (Preview Studio)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#3b4453;font:13px "Segoe UI",sans-serif;color:#1d1d1f;padding:14px}
+.note-top{max-width:1360px;margin:0 auto 10px;color:#dfe3ea;font-size:12.5px}
+.note-top b{color:#fff}
+/* Ribbon */
+.ribbon{max-width:1360px;margin:0 auto 14px;background:#f3f3f3;border:1px solid #b9b9b9;border-radius:4px;overflow:hidden}
+.tabs{background:#e1e1e1;display:flex;gap:2px;padding:4px 8px 0;font-size:12px}
+.tabs span{padding:4px 12px;color:#333}.tabs span.on{background:#f3f3f3;border:1px solid #b9b9b9;border-bottom:0;font-weight:700}
+.panels{display:flex;padding:6px 6px 0}
+.panel{border-right:1px solid #cfcfcf;padding:0 6px;display:flex;flex-direction:column}
+.panel .btns{display:flex;gap:2px;flex:1}
+.panel .pn{font-size:11px;color:#555;text-align:center;background:#e6e6e6;margin:4px -6px 0;padding:2px 0}
+.rb{width:78px;height:74px;border:1px solid transparent;border-radius:3px;display:flex;flex-direction:column;align-items:center;padding-top:4px;font-size:11px;line-height:1.15;text-align:center;cursor:pointer;color:#222;position:relative}
+.rb:hover{background:#dbe9f8;border-color:#9cc2ea}
+.rb .ic{width:32px;height:32px;border-radius:5px;margin-bottom:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11px}
+.rb.new{background:#fff6d6;border-color:#e0b400}
+.rb.new:after{content:"MỚI";position:absolute;top:-1px;right:-1px;background:#e0b400;color:#fff;font-size:9px;padding:0 4px;border-radius:0 3px 0 3px}
+.tip{display:none;position:absolute;top:76px;left:0;width:320px;background:#fff;border:1px solid #999;box-shadow:0 3px 10px rgba(0,0,0,.25);padding:8px 10px;z-index:9;text-align:left;font-size:12px;line-height:1.45}
+.rb.new:hover .tip{display:block}
+/* Window */
+.win{max-width:1360px;margin:0 auto;background:#f5f5f7;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.win.hide{display:none}
+.bar{height:34px;background:#ececee;display:flex;align-items:center;padding:0 14px;gap:8px;border-bottom:1px solid #d2d2d7;font-weight:700;font-size:12.5px}
+.bar i{width:12px;height:12px;border-radius:6px;background:#ff5f57;cursor:pointer}.bar i+i{background:#febc2e}.bar i+i+i{background:#28c840}
+.bar span{flex:1;text-align:center}
+.head{background:#fff;padding:9px 18px;border-bottom:1px solid #e5e5ea}.head b{font-size:16px}.head p{color:#515154;font-size:12px;margin-top:2px}
+.grp{background:#fff;border:1px solid #d2d2d7;border-radius:8px;padding:8px 12px 10px;margin:8px 10px 0}
+.grp>h4{font-size:12px;color:#007aff;margin-bottom:7px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.l{font-weight:600;white-space:nowrap}
+select,input[type=text]{height:28px;border:1px solid #c7c7cc;border-radius:4px;background:#fff;font:inherit;padding:0 6px}
+button{font:700 12.5px "Segoe UI",sans-serif;border:0;border-radius:6px;background:#007aff;color:#fff;cursor:pointer;padding:0 14px;height:30px;white-space:nowrap}
+button.sec{background:#e5e5ea;color:#1d1d1f}
+button.big{height:40px;font-size:13.5px;padding:0 22px}
+button:disabled{background:#c7c7cc;color:#fff;cursor:default}
+.top2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px;margin:8px 10px 0}
+.card{background:#fff;border:1px solid #d2d2d7;border-radius:8px;display:flex;flex-direction:column;min-width:0}
+.card>h4{font-size:12px;color:#007aff;padding:8px 12px 6px;display:flex;align-items:center;gap:8px}
+.card>h4 .sp{flex:1}
+.cv{position:relative;height:470px;background:#10151f;border-radius:0 0 8px 8px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+.legend{position:absolute;left:8px;bottom:8px;background:rgba(16,21,31,.85);color:#cfd6e4;font-size:11px;padding:6px 8px;border-radius:5px;line-height:1.6}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.hov{position:absolute;pointer-events:none;background:#fff;color:#1d1d1f;border-radius:4px;padding:4px 7px;font-size:11.5px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
+.mode{position:absolute;right:8px;top:8px;color:#8a93a8;font-size:11px}
+.tbl{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{background:#f2f2f4;color:#515154;font-size:11.5px;text-align:left;padding:6px 8px;position:sticky;top:0;z-index:1;white-space:nowrap}
+td{padding:0 8px;height:30px;border-bottom:1px solid #e5e5ea;white-space:nowrap}
+td select{height:24px;width:100%;min-width:130px}
+tr.sel td{background:#dcebff}
+tr.bad td{background:#ffe8e6}tr.bad.sel td{background:#ffd0cb}
+.src{font-size:11px;padding:2px 7px;border-radius:9px;font-weight:600}
+.s-arrow{background:#e3f2e6;color:#1e7b34}.s-text{background:#fff3d6;color:#8a5a00}.s-prop{background:#e6eefc;color:#1f4fa8}.s-none{background:#ffd9d5;color:#c4271b}.s-hand{background:#efe6fb;color:#6a33b5}
+.map{max-height:208px}
+.list{height:226px}
+.sum{padding:6px 12px;font-size:12px;color:#515154;border-top:1px solid #e5e5ea}
+.sum b{color:#1d1d1f}
+.rv{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 10px;align-items:center}
+.rv .fix{background:#f2f2f4;border:1px solid #d2d2d7;border-radius:4px;height:28px;display:flex;align-items:center;padding:0 8px;color:#515154}
+.chk{grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;margin-top:2px}
+.req{color:#c4271b;font-size:11.5px}
+.foot{display:flex;align-items:center;gap:10px;background:#ececee;border-top:1px solid #d2d2d7;padding:9px 12px;margin-top:8px}
+.foot .st{flex:1;font-weight:700;font-size:12px;color:#1e8e3e}
+.foot .st.warn{color:#c4271b}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg{background:#fff;width:470px;max-width:100%;border-radius:10px;padding:18px}
+.dlg p{margin:8px 0;line-height:1.55}.dlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:1000px){.main,.top2{grid-template-columns:1fr}.rv{grid-template-columns:auto 1fr}}
+</style>
+</head>
+<body>
+<div class="note-top"><b>PREVIEW STUDIO - DỰNG ỐNG GAS TỪ CAD.</b> Dữ liệu trong khung là nét thật của <b>mau ban ve gas.dwg</b>. Bấm nút <b>Dựng Ống Gas Từ CAD</b> trên Ribbon để mở form, bấm <b>Quét Toàn Bộ CAD</b> để xem kết quả nhận diện. Đổi Type ở bảng ghi chú, bấm 1 dòng hoặc 1 ống để xem vị trí, kéo chuột để di chuyển, lăn chuột để phóng to.</div>
+
+<div class="ribbon">
+  <div class="tabs"><span>Architecture</span><span>Systems</span><span>Insert</span><span>Annotate</span><span>View</span><span class="on">HDTOOL</span></div>
+  <div class="panels">
+    <div class="panel"><div class="btns">
+      <div class="rb"><div class="ic" style="background:#5b7bb5">GRID</div>Căn Chỉnh<br>Grids / Level</div>
+      <div class="rb"><div class="ic" style="background:#4f9a6a">CROP</div>Tự Động<br>Crop View</div>
+    </div><div class="pn">Căn Chỉnh Đối Tượng</div></div>
+    <div class="panel"><div class="btns">
+      <div class="rb"><div class="ic" style="background:#2b8fd6">ỐNG</div>Thống Kê<br>Ống Nước</div>
+      <div class="rb"><div class="ic" style="background:#7a62c9">GIÓ</div>Khối Lượng<br>Ống Gió</div>
+      <div class="rb"><div class="ic" style="background:#d07a1f">CAD</div>Dựng Ống Gió<br>Từ CAD</div>
+      <div class="rb new" id="rbGas"><div class="ic" style="background:#c0392b">GAS</div>Dựng Ống Gas<br>Từ CAD
+        <div class="tip"><b>Dựng Ống Gas Từ CAD</b><br>[HDTOOL] Nhận diện tuyến ống gas (môi chất lạnh VRV) 1 nét theo layer trong CAD Link, đọc ghi chú size (ưu tiên mũi tên, lan truyền khi thiếu), dựng ống theo Type gas có sẵn, cút chếch theo Routing Preferences và bộ chia DAIKIN Refnet.</div>
+      </div>
+    </div><div class="pn">Khối Lượng MEP</div></div>
+    <div class="panel"><div class="btns">
+      <div class="rb"><div class="ic" style="background:#6b7280">DM</div>Xuất Danh Mục<br>Bản Vẽ</div>
+    </div><div class="pn">Quản Lý Bản Vẽ &amp; Sheet</div></div>
+  </div>
+</div>
+
+<div class="win" id="win">
+  <div class="bar"><i id="x"></i><i></i><i></i><span>HDTOOL - Dựng Mô Hình Hệ Thống Ống Gas 3D Từ Bản Vẽ CAD Link</span></div>
+  <div class="head"><b>DỰNG HỆ THỐNG ỐNG GAS (VRV) 3D TỪ HÌNH VẼ CAD LINK</b><p>1 nét CAD = 1 ống Revit, đường kính 41.3 mm cho mọi Type. Size đọc từ ghi chú (ưu tiên mũi tên, thiếu thì lan truyền qua cút, dừng ở Refnet). Cửa sổ không khoá Revit, ấn ESC để đóng.</p></div>
+
+  <div class="top2">
+    <div class="grp"><h4>1. Chọn Bản Vẽ CAD Link</h4>
+      <div class="row"><label class="l">File CAD Link:</label><select style="flex:1;min-width:180px"><option>mau ban ve gas.dwg</option></select><button class="sec">Pick CAD</button></div>
+      <div class="row" style="margin-top:7px"><label class="l">Layer ống gas:</label><select id="layer" style="flex:1;min-width:180px"><option>NDC_M_PIPE_GAS PIPE</option><option>NDC_M_PIPE_DRAIN PIPE</option><option>NDC-TEXT VN</option></select><span style="color:#515154;font-size:11.5px">tự chọn layer có chữ GAS</span></div>
+    </div>
+    <div class="grp"><h4>2. Nhận Diện Tuyến Ống Gas</h4>
+      <div class="row"><button class="sec" id="bPick">Pick Chọn Tuyến Ống</button><button class="sec" id="bBox">Quét Vùng (Box Pick)</button><button id="bScan">Quét Toàn Bộ CAD</button></div>
+      <div style="margin-top:7px;color:#515154;font-size:11.5px" id="diag">Chưa quét. Bấm [Quét Toàn Bộ CAD].</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card"><h4>3. Xem Trước Mặt Bằng<span class="sp"></span><button class="sec" id="bFit" style="height:24px">Vừa Khung</button><button class="sec" id="b3d" style="height:24px">Xem 3D</button></h4>
+      <div class="cv"><canvas id="cv"></canvas><div class="mode" id="mode">MẶT BẰNG 2D</div><div class="hov" id="hov"></div>
+        <div class="legend"><div><i style="background:#ff4d4d"></i>Ống chưa có size (chọn tay)</div><div><i style="background:#ffb020;height:8px;width:8px;border-radius:4px"></i>Refnet theo block CAD</div><div><i style="background:#22d3ee;height:8px;width:8px;border-radius:4px"></i>Refnet tool tự đặt</div><div><i style="background:#5a6476;height:8px;width:12px"></i>Dàn lạnh (chỉ để định vị)</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div class="card"><h4>Ghi Chú CAD → Type Gas Revit (tool tự ghép, sửa được)</h4>
+        <div class="tbl map"><table><thead><tr><th>Ghi chú trong CAD</th><th>Số đoạn</th><th>Type Revit</th><th>Đường kính</th></tr></thead><tbody id="mapRows"><tr><td colspan="4" style="color:#8e8e93">Chưa quét.</td></tr></tbody></table></div>
+      </div>
+      <div class="card"><h4>Danh Sách Đoạn Ống Nhận Diện</h4>
+        <div class="tbl list"><table><thead><tr><th>STT</th><th>Phân loại</th><th>Ghi chú</th><th>Type Revit</th><th>Dài (m)</th><th>Cút</th><th>Nguồn size</th></tr></thead><tbody id="segRows"></tbody></table></div>
+        <div class="sum" id="sum">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp"><h4>4. Thiết Lập Hệ Thống Ống Gas Revit</h4>
+    <div class="rv">
+      <label class="l">Hệ thống ống:</label><select><option>Refrigerant - Gas (Môi chất lạnh)</option><option>Other</option></select>
+      <label class="l">Tầng đang vẽ:</label><select><option>B1 - Tầng hầm 1</option><option>L1 - Tầng 1</option></select>
+      <label class="l">Cao độ tim ống so với sàn:</label><div class="row"><input type="text" id="elev" placeholder="nhập mm" style="width:110px"><span class="req" id="elevReq">mm - bắt buộc tự nhập</span></div>
+      <label class="l">Đường kính ống:</label><div class="fix">41.3 mm - cố định cho mọi Type gas</div>
+      <label class="l">Bộ chia (Refnet):</label><select><option>DAIKIN Refnet : GAS 41.3/34.9/28.6</option><option>(Load từ FAMILY\DAIKIN Refnet.rfa)</option></select>
+      <label class="l">Cút chếch:</label><div class="fix">Theo Routing Preferences của từng Type ống</div>
+      <div class="chk">
+        <label><input type="checkbox" checked> Refnet nằm ngang theo hướng block CAD; chỗ chữ T không có block thì tự đặt (ống lớn đi thẳng)</label>
+        <label><input type="checkbox" checked> Nắn đoạn nhánh đầu tiên thẳng hàng với đầu ra Refnet</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div class="st" id="st">● Sẵn sàng. Chọn CAD Link và layer, bấm [Quét Toàn Bộ CAD].</div><button class="big" id="bBuild" disabled>DỰNG MÔ HÌNH REVIT 3D</button><button class="sec big" id="bClose">Đóng (ESC)</button></div>
+</div>
+
+<div class="ov" id="ov"><div class="dlg"><b id="dT">HDTOOL</b><p id="dM"></p><div class="bt"><button id="dOk">OK</button></div></div></div>
+
+<script>
+const PL=[[[-16255.08,11687.98],[-16255.08,12355.72],[-12690.64,12355.72],[-12690.64,14733.57],[-13141.7,14733.57]],[[-14454.56,11487.96],[-14454.56,11087.96],[-14164.77,11087.96],[-14164.77,12254.13],[-12602.33,12254.13],[-12602.33,15743.16],[-13134.79,15743.16]],[[-16898.78,11446.96],[-16898.78,10991.7],[-14071.58,10991.7],[-14071.58,12166.99],[-12512.34,12166.99],[-12512.34,16786.06],[-13129.05,16786.06]],[[7016.94,-3842.47],[7603.97,-5472.11],[6816.1,-5756.21]],[[12587.69,-2497.64],[13774.16,-2070.25],[14150.15,-3114.02],[15377.62,-2671.86]],[[11788.81,13078.84],[13354.8,13078.84],[13354.8,14929.53],[12643.73,15182.03]],[[6352.39,8306.89],[4781.96,8306.89],[4781.96,9451.1],[5479.84,9451.1]],[[851.92,17750.23],[-171.43,18119.01],[285.49,19386.97],[1428.43,18981.1]],[[11488.14,12947.67],[13467.88,12947.67],[20320.9,10514.09],[20734.74,11679.49]],[[9892.46,11147.57],[9892.46,12947.67],[11375.69,12947.67]],[[-826.89,-4359.5],[-826.89,-3060.1]],[[4685.32,-3381.13],[4641.11,-3397.06],[1813.82,-3397.06],[1813.82,-5473.95],[-826.89,-5473.95],[-826.89,-4471.95]],[[9761.29,6621],[9761.29,-1551.97],[4791.11,-3343.01]],[[9761.29,10734.45],[9761.29,7086.86]],[[1080.52,17528.43],[9761.29,14400.25],[9761.29,10846.9]],[[-6585.59,21410.08],[-6942.52,20419.59],[1040.14,17542.98]],[[6599.72,8175.72],[-4705.03,8175.72],[-4705.03,9349.07],[-5641.14,9349.07]],[[9630.12,7034.12],[9630.12,8175.72],[6642.65,8175.72]],[[16728.52,-727.88],[17943.06,-290.21],[16564.59,3535.07],[15931.37,3535.07]],[[16540.24,-934.93],[24598.65,1967.88],[24867.78,1221.04]],[[12310.69,-2458.51],[16499.85,-949.48]],[[7038.43,-3515.11],[7307.09,-4260.91],[12270.3,-2473.06]],[[5118.3,-3364.09],[6769.74,-2769.21],[7000.32,-3409.32]],[[-10394.06,-5605.12],[-12016.63,-5605.12],[-12016.63,-6691.06],[-12912.49,-6691.06]],[[-10446.8,-5473.95],[-11391.38,-5473.95],[-11391.38,-1023.3],[-12912.49,-1023.3]],[[-953.03,-4761.17],[-953.03,-5473.95],[-9980.94,-5473.95]],];
+const ML=[{t:"Ø9.5x15.9",p:[-16151.16,13645.17],a:[[-13515.27,12355.72],[-12690.64,13645.17],[-12512.34,14302.96]]},{t:"Ø19.1x41.3",p:[-429.77,-3344.74],a:[[-836.86,-3344.74]]},{t:"Ø12.7x28.6",p:[7245.38,-2888.42],a:[[6862.4,-3026.43]]},{t:"Ø9.5x15.9",p:[7987.61,-5821.09],a:[[7451.23,-5527.12]]},{t:"Ø9.5x22.2",p:[10916.08,-3446.26],a:[[10379.7,-3152.29]]},{t:"Ø9.5x19.1",p:[16621.51,-1692.12],a:[[15989.7,-1133.25]]},{t:"Ø9.5x15.9",p:[14904.47,-3329.49],a:[[14368.09,-3035.51]]},{t:"Ø19.1x34.9",p:[2997.05,-3919.29],a:[[2805.97,-3397.06]]},{t:"Ø9.5x19.1",p:[6234.32,8632.24],a:[[8643.01,8175.72]]},{t:"Ø9.5x19.1",p:[10555.53,13856.32],a:[[10148.45,12947.67]]},{t:"D9.5/15.9",p:[13761.89,14463.22],a:[[13354.8,14463.22]]},{t:"Ø9.5x15.9",p:[-11013.45,-2498.6],a:[[-11391.38,-2498.6]]},{t:"Ø9.5x15.9",p:[-14448.11,-5766.46],a:[[-12016.63,-5766.46]]},{t:"Ø9.5x19.1",p:[-10106.49,-5017.43],a:[[-7697.8,-5473.95]]},{t:"Ø9.5x15.9",p:[22069.28,571.36],a:[[21532.89,865.34]]},{t:"Ø9.5x15.9",p:[14748.53,1746.36],a:[[17209.17,1746.36]]},{t:"Ø15.9x28.6",p:[10178.73,4996.4],a:[[9771.64,4996.4]]},{t:"Ø9.5x19.1",p:[722.8,18148.66],a:[[2834.07,16902.59]]},{t:"Ø12.7x28.6",p:[10178.73,10442.05],a:[[9771.64,10442.05]]},{t:"Ø9.5x15.9",p:[-6575.13,20787.14],a:[[-4414.98,19523.46]]},{t:"Ø9.5x15.9",p:[-1425.92,20463.19],a:[[743.09,19224.47]]},{t:"Ø9.5x15.9",p:[15517.96,11735.22],a:[[17989.51,11341.99]]},{t:"Ø9.5x15.9",p:[2321.37,9213.52],a:[[4782.01,9213.52]]},];
+const TX=[{t:"Ø19.1/34.9",p:[-474.71,-5615.88]},{t:"Ø9.5x15.9",p:[-3069.36,8724.98]},];
+const RF=[[5123.46,-3222.81,0.346],[7158.25,-3847.59,1.917],[-825.62,-4825.37,1.571],[11841.55,12947.67,0],[6299.64,8175.72,0],[12592.84,-2356.36,0.346],[757.83,17644.71,5.937],[9761.29,11200.31,4.712],[9761.29,7086.86,4.712],[16822.62,-833.4,0.346],[-10446.8,-5473.95,0],];
+const IU=[[25507.7,1191.54],[16110.77,-2228.66],[6767.91,-5622.57],[-6269.72,21687.48],[2211.41,18675.75],[12577.22,14994.74],[-5641.14,9260.75],[-12912.49,-6827.11],[-12912.49,-1144.04],[15931.37,3535.07],[21058.35,11983],[6319.86,9260.75],];
+const TYPES=["D6.35/9.52","D6.35/12.7","D9.52/15.9","D9.52/19.05","D9.52/22.2","D9.52/28.58","D12.7/28.58","D15.88/28.58","D15.88/31.8","D15.88/34.92","D19.05/34.92","D19.05/41.28","D22.2/41.28"];
+const COL=["#60a5fa","#34d399","#fbbf24","#a78bfa","#f472b6","#2dd4bf","#fb923c","#a3e635","#e879f9","#38bdf8","#facc15","#4ade80","#f87171"];
+const $=id=>document.getElementById(id);
+let scanned=false,segs=[],keys={},sel=-1,autoRef=[],is3d=false,yaw=-0.6,pitch=0.75;
+const num=t=>{const m=t.replace(",",".").match(/(\d+(?:\.\d+)?)\s*[x\/]\s*(\d+(?:\.\d+)?)/i);return m?[+m[1],+m[2]]:null};
+const keyOf=t=>{const n=num(t);return n?n[0]+" / "+n[1]:t};
+function bestType(n){let b=null,bd=1e9;for(const t of TYPES){const m=t.slice(1).split("/").map(Number);const d=Math.abs(m[0]-n[0])+Math.abs(m[1]-n[1]);if(d<bd){bd=d;b=t}}return bd<2.5?b:""}
+function dSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx-p[0],y=a[1]+t*dy-p[1];return Math.sqrt(x*x+y*y)}
+function nearRun(p,tol){let bi=-1,bd=tol;PL.forEach((pl,i)=>{for(let k=0;k+1<pl.length;k++){const d=dSeg(p,pl[k],pl[k+1]);if(d<bd){bd=d;bi=i}}});return bi}
+function len(pl){let s=0;for(let k=0;k+1<pl.length;k++)s+=Math.hypot(pl[k+1][0]-pl[k][0],pl[k+1][1]-pl[k][1]);return s}
+function elbows(pl){const r=[];for(let k=1;k+1<pl.length;k++){const a=Math.atan2(pl[k][1]-pl[k-1][1],pl[k][0]-pl[k-1][0]),b=Math.atan2(pl[k+1][1]-pl[k][1],pl[k+1][0]-pl[k][0]);let d=Math.abs(b-a)*180/Math.PI;if(d>180)d=360-d;r.push(Math.round(d))}return r}
+function scan(){
+  segs=PL.map((pl,i)=>({i,pl,txt:"",src:"none",len:len(pl)/1000,elb:elbows(pl),hand:""}));
+  ML.forEach(m=>m.a.forEach(a=>{const r=nearRun(a,150);if(r>=0&&segs[r].src!="arrow"){segs[r].txt=m.t;segs[r].src="arrow"}}));
+  TX.forEach(t=>{const r=nearRun(t.p,700);if(r>=0&&segs[r].src=="none"){segs[r].txt=t.t;segs[r].src="text"}});
+  // lan truyen: 2 tuyen noi dau-dau (khong qua refnet) dung chung size
+  const ends=s=>[s.pl[0],s.pl[s.pl.length-1]];
+  const nearRef=p=>RF.some(r=>Math.hypot(r[0]-p[0],r[1]-p[1])<520);
+  let ch=true;while(ch){ch=false;segs.forEach(a=>{if(a.src!="none")return;segs.forEach(b=>{if(b===a||b.src=="none"||a.src!="none")return;
+    for(const p of ends(a))for(const q of ends(b))if(Math.hypot(p[0]-q[0],p[1]-q[1])<40&&!nearRef(p)){a.txt=b.txt;a.src="prop";ch=true}})})}
+  // refnet tu dat: dau ong cham giua ong khac, khong co block
+  autoRef=[];segs.forEach(a=>ends(a).forEach(p=>{if(nearRef(p))return;segs.forEach(b=>{if(b===a)return;for(let k=0;k+1<b.pl.length;k++){const d=dSeg(p,b.pl[k],b.pl[k+1]);const e0=Math.hypot(p[0]-b.pl[0][0],p[1]-b.pl[0][1]),e1=Math.hypot(p[0]-b.pl[b.pl.length-1][0],p[1]-b.pl[b.pl.length-1][1]);if(d<40&&e0>100&&e1>100&&!autoRef.some(r=>Math.hypot(r[0]-p[0],r[1]-p[1])<50))autoRef.push(p)}})}));
+  keys={};segs.forEach(s=>{if(!s.txt)return;const k=keyOf(s.txt);keys[k]=keys[k]||{vars:new Set(),n:0,type:bestType(num(s.txt))};keys[k].vars.add(s.txt);keys[k].n++});
+  scanned=true;sel=-1;render();fit();draw();
+}
+const segType=s=>s.src=="none"?s.hand:(keys[keyOf(s.txt)]||{}).type||"";
+const srcLbl={arrow:["Mũi tên","s-arrow"],text:["Text gần","s-text"],prop:["Lan truyền","s-prop"],none:["Chưa có","s-none"]};
+function render(){
+  const ks=Object.keys(keys).sort((a,b)=>parseFloat(a)-parseFloat(b)||parseFloat(a.split("/")[1])-parseFloat(b.split("/")[1]));
+  $("mapRows").innerHTML=ks.map(k=>`<tr><td><b>${[...keys[k].vars].join(" ; ")}</b></td><td>${keys[k].n}</td><td><select data-k="${k}">${'<option value="">-- chọn --</option>'+TYPES.map(t=>`<option ${t==keys[k].type?"selected":""}>${t}</option>`).join("")}</select></td><td>41.3</td></tr>`).join("");
+  $("segRows").innerHTML=segs.map((s,j)=>{const ty=segType(s),bad=!ty,sl=s.src=="none"&&s.hand?["Chọn tay","s-hand"]:srcLbl[s.src];
+    return `<tr data-j="${j}" class="${bad?"bad":""} ${j==sel?"sel":""}"><td>${j+1}</td><td>Tuyến ống</td><td>${s.txt||"—"}</td><td>${s.src=="none"?`<select data-h="${j}"><option value="">-- chọn size --</option>${TYPES.map(t=>`<option ${t==s.hand?"selected":""}>${t}</option>`).join("")}</select>`:(ty||'<span style="color:#c4271b">chưa ghép</span>')}</td><td>${s.len.toFixed(2)}</td><td>${s.elb.length?s.elb.length+" ("+[...new Set(s.elb)].join("°, ")+"°)":"—"}</td><td><span class="src ${sl[1]}">${sl[0]}</span></td></tr>`}).join("");
+  const nb=segs.filter(s=>!segType(s)).length,ne=segs.reduce((a,s)=>a+s.elb.length,0),L=segs.reduce((a,s)=>a+s.len,0);
+  $("sum").innerHTML=`<b>${segs.length}</b> tuyến ống, tổng <b>${L.toFixed(1)} m</b> · <b>${ne}</b> cút chếch · <b>${RF.length}</b> Refnet theo block + <b>${autoRef.length}</b> tự đặt · <b style="color:${nb?"#c4271b":"#1e8e3e"}">${nb} tuyến chưa có size</b>`;
+  $("diag").textContent=`Ghi chú: ${ML.length} có mũi tên, ${TX.length} text không mũi tên · ${Object.keys(keys).length} cỡ ống khác nhau.`;
+  const ok=!!$("elev").value.trim();
+  $("bBuild").disabled=!(scanned&&nb==0&&ok);
+  $("st").className="st"+(nb||!ok?" warn":"");
+  $("st").textContent=nb?`● Còn ${nb} tuyến ống chưa có size (dòng đỏ): chọn Type ở cột "Type Revit".`:!ok?"● Nhập cao độ tim ống so với sàn để bật nút Dựng.":"● Sẵn sàng dựng.";
+}
+document.addEventListener("change",e=>{const k=e.target.dataset.k,h=e.target.dataset.h;if(k!==undefined){keys[k].type=e.target.value;render();draw()}if(h!==undefined){segs[+h].hand=e.target.value;render();draw()}});
+$("elev").addEventListener("input",()=>scanned&&render());
+$("segRows").addEventListener("click",e=>{if(e.target.tagName=="SELECT")return;const tr=e.target.closest("tr");if(!tr)return;sel=+tr.dataset.j;render();focusSeg(sel)});
+/* ---- canvas ---- */
+const cv=$("cv"),cx=cv.getContext("2d");let sc=1,ox=0,oy=0;
+function size(){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+function proj(x,y,z){if(!is3d)return[x,y];const c=Math.cos(yaw),s=Math.sin(yaw),X=x*c-y*s,Y=x*s+y*c;return[X,Y*Math.cos(pitch)+z*Math.sin(pitch)*2.5]}
+function bbox(pts){let a=[1e9,1e9,-1e9,-1e9];pts.forEach(p=>{const q=proj(p[0],p[1],p[2]||0);a=[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])]});return a}
+function allPts(){const z=+($("elev").value||2800);let p=[];PL.forEach(pl=>pl.forEach(q=>p.push([q[0],q[1],z])));IU.forEach(u=>p.push([u[0],u[1],0]));return p}
+function fit(pts){size();const r=cv.getBoundingClientRect(),b=bbox(pts||allPts());sc=Math.min(r.width/(b[2]-b[0]),r.height/(b[3]-b[1]))*0.9;ox=r.width/2-(b[0]+b[2])/2*sc;oy=r.height/2+(b[1]+b[3])/2*sc}
+const S=(x,y,z)=>{const q=proj(x,y,z||0);return[q[0]*sc+ox,-q[1]*sc+oy]};
+function draw(){
+  const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);const z=is3d?+($("elev").value||2800):0;
+  // dan lanh
+  IU.forEach(u=>{cx.fillStyle="#3a4252";cx.strokeStyle="#5a6476";const a=S(u[0]-450,u[1]-300),b=S(u[0]+450,u[1]+300);cx.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));
+    if(is3d){const p=S(u[0],u[1],0),q=S(u[0],u[1],z);cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();cx.setLineDash([])}});
+  // ong CAD (truoc khi quet: xam)
+  PL.forEach((pl,i)=>{const s=segs[i];let c="#7b8496",w=1.5,dash=[];
+    if(scanned){const ty=segType(s);c=ty?COL[TYPES.indexOf(ty)]:"#ff4d4d";w=i==sel?6:3;if(!ty)dash=[8,5]}
+    if(scanned&&i==sel){cx.strokeStyle="rgba(255,255,255,.35)";cx.lineWidth=12;line(pl,z)}
+    cx.strokeStyle=c;cx.lineWidth=w;cx.setLineDash(dash);line(pl,z);cx.setLineDash([]);
+    if(scanned)s.elb.forEach((_,k)=>{const p=S(pl[k+1][0],pl[k+1][1],z);cx.fillStyle="#e5e7eb";cx.beginPath();cx.arc(p[0],p[1],2.6,0,7);cx.fill()})});
+  // refnet
+  RF.forEach(rf=>{const p=S(rf[0],rf[1],z),a=-rf[2]+(is3d?-yaw:0);cx.save();cx.translate(p[0],p[1]);cx.rotate(a);cx.fillStyle="#ffb020";cx.strokeStyle="#ffb020";cx.lineWidth=2;
+    const L=Math.max(10,360*sc);cx.beginPath();cx.moveTo(0,0);cx.lineTo(L,0);cx.moveTo(L*.15,0);cx.lineTo(L*.2,L*.27);cx.stroke();cx.beginPath();cx.arc(0,0,4,0,7);cx.fill();cx.restore()});
+  if(scanned)autoRef.forEach(p=>{const q=S(p[0],p[1],z);cx.fillStyle="#22d3ee";cx.beginPath();cx.arc(q[0],q[1],5,0,7);cx.fill()});
+  // ghi chu
+  if(!is3d){cx.font="11px Segoe UI";ML.forEach(m=>{const t=S(m.p[0],m.p[1]);cx.strokeStyle="rgba(200,210,230,.35)";cx.lineWidth=1;m.a.forEach(a=>{const q=S(a[0],a[1]);cx.beginPath();cx.moveTo(t[0],t[1]);cx.lineTo(q[0],q[1]);cx.stroke();cx.fillStyle="#fde047";cx.beginPath();cx.arc(q[0],q[1],2.5,0,7);cx.fill()});cx.fillStyle="#fde047";cx.fillText(m.t,t[0]+3,t[1]-3)});
+    TX.forEach(t=>{const p=S(t.p[0],t.p[1]);cx.fillStyle="#fdba74";cx.fillText(t.t+" (không mũi tên)",p[0],p[1])})}
+}
+function line(pl,z){cx.beginPath();pl.forEach((q,k)=>{const p=S(q[0],q[1],z);k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.stroke()}
+function focusSeg(j){const z=+($("elev").value||2800);fit(PL[j].map(q=>[q[0],q[1],is3d?z:0]));sc=Math.min(sc,0.12);const b=bbox(PL[j].map(q=>[q[0],q[1],is3d?z:0])),r=cv.getBoundingClientRect();ox=r.width/2-(b[0]+b[2])/2*sc;oy=r.height/2+(b[1]+b[3])/2*sc;draw()}
+let drag=null;cv.onmousedown=e=>{drag=[e.clientX,e.clientY,e.shiftKey||is3d&&e.button==0&&e.altKey];cv.style.cursor="grabbing"};
+window.onmouseup=()=>{drag=null;cv.style.cursor="grab"};
+window.onmousemove=e=>{if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(is3d&&e.shiftKey){yaw+=dx*0.01;pitch=Math.max(0.15,Math.min(1.45,pitch+dy*0.01))}else{ox+=dx;oy+=dy}drag[0]=e.clientX;drag[1]=e.clientY;draw();return}
+  if(!scanned||e.target!==cv){$("hov").style.display="none";return}const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z=is3d?+($("elev").value||2800):0;let bi=-1,bd=8;
+  PL.forEach((pl,i)=>{for(let k=0;k+1<pl.length;k++){const a=S(pl[k][0],pl[k][1],z),b=S(pl[k+1][0],pl[k+1][1],z),d=dSeg([mx,my],a,b);if(d<bd){bd=d;bi=i}}});
+  const h=$("hov");if(bi<0){h.style.display="none";return}const s=segs[bi];h.style.display="block";h.style.left=mx+12+"px";h.style.top=my+10+"px";h.innerHTML=`<b>Tuyến ${bi+1}</b> · ${segType(s)||"CHƯA CÓ SIZE"} · ${s.len.toFixed(2)} m · ${srcLbl[s.src][0]}`};
+cv.onclick=e=>{if(!scanned)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z=is3d?+($("elev").value||2800):0;let bi=-1,bd=8;PL.forEach((pl,i)=>{for(let k=0;k+1<pl.length;k++){const d=dSeg([mx,my],S(pl[k][0],pl[k][1],z),S(pl[k+1][0],pl[k+1][1],z));if(d<bd){bd=d;bi=i}}});if(bi>=0){sel=bi;render();draw();const tr=document.querySelector(`#segRows tr[data-j="${bi}"]`);tr&&tr.scrollIntoView({block:"nearest"})}};
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=e.deltaY<0?1.2:1/1.2;ox=mx-(mx-ox)*f;oy=my-(my-oy)*f;sc*=f;draw()},{passive:false});
+$("bFit").onclick=()=>{fit();draw()};
+$("b3d").onclick=()=>{is3d=!is3d;$("b3d").textContent=is3d?"Mặt Bằng 2D":"Xem 3D";$("mode").textContent=is3d?"3D · Shift + kéo chuột để xoay":"MẶT BẰNG 2D";fit();draw()};
+$("bScan").onclick=scan;
+$("bPick").onclick=$("bBox").onclick=()=>dlg("HDTOOL","Trong Revit: pick hoặc khoanh vùng các nét ống gas trên CAD Link, tool chỉ nhận diện phần đã chọn. Bản xem trước dùng [Quét Toàn Bộ CAD].");
+$("bBuild").onclick=()=>{const ne=segs.reduce((a,s)=>a+s.elb.length,0);dlg("HDTOOL - Dựng ống gas xong",`Đã dựng <b>${segs.length}</b> tuyến ống gas Ø41.3 ở cao độ <b>${$("elev").value} mm</b> so với sàn.<br>Cút chếch: <b>${ne}</b> · Refnet: <b>${RF.length+autoRef.length}</b> (${autoRef.length} tự đặt).<br>Chưa dựng được: 0.<br><span style="color:#515154">(Bản xem trước - nội dung báo cáo thật lấy từ Revit.)</span>`)};
+function dlg(t,m){$("dT").textContent=t;$("dM").innerHTML=m;$("ov").style.display="flex"}
+$("dOk").onclick=()=>$("ov").style.display="none";
+const closeWin=()=>{$("win").classList.add("hide")};
+$("bClose").onclick=$("x").onclick=closeWin;
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if($("ov").style.display=="flex")$("ov").style.display="none";else closeWin()}});
+$("rbGas").onclick=()=>{$("win").classList.remove("hide");fit();draw()};
+window.onresize=()=>{fit();draw()};
+fit();draw();
+</script>
+</body>
+</html>

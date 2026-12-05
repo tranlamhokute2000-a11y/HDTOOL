@@ -1,0 +1,39 @@
+# Build outputs & installers
+Build/
+Installer/*
+!Installer/Setup.cs
+!Installer/app.ico
+!Installer/hadomee_logo.png
+*.exe
+*.zip
+*.dll
+*.pdb
+
+# Temporary & OS files
+*.tmp
+*.log
+Thumbs.db
+[Dd]esktop.ini
+
+# Visual Studio / IDE
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Scratch scripts
+scratch/
+
+# Node.js
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+
+
+
+# Cong cu chay lai Dung Ong Gio: dua du lieu ban ve len (Sep cho phep 2026-11-28), bo ket qua chay
+.agents/tools/cad-duct-replay/data/*/ket-qua/
+!.agents/tools/cad-duct-replay/data/*/CadDuct_scan.log
