@@ -135,3 +135,39 @@ Tài liệu này là quy tắc bắt buộc Antigravity phải tuân thủ trong
     2. **Tầng 2 - `ProcessCmdKey` & `OnKeyDown`**: Bắt `(keyData & Keys.KeyCode) == Keys.Escape`, lập tức dọn dẹp và gọi `this.Close()` / `DialogResult = DialogResult.Cancel`.
     3. **Tầng 3 - Tự động Focus (`OnShown` & `ShowModeless`)**: Tự động gọi `this.Activate()` và `this.Focus()` để Form luôn nhận Keyboard Focus sẵn sàng bắt phím ESC.
   - **TUYỆT ĐỐI CẤM VIẾT LOGIC CHẶN ĐÓNG FORM KHI ẤN ESC**: Kể cả khi ô DataGridView đang ở chế độ gõ chữ (Editing Mode) hay đang có highlight, ấn phím ESC là hủy chỉnh sửa và THOÁT/ĐÓNG FORM NGAY LẬP TỨC!
+
+---
+
+## 9. GIAO DIỆN WEB PORTAL + ICON 3D KIỂU REVIT (CHUẨN HIỆN HÀNH TỪ VERSION 144 — LỆNH SẾP HỒ)
+
+- Mẫu chốt: `PreviewStudio/HDTool_WebPortal.html`. Mọi Preview Studio / form / icon mới lấy mẫu này; không quay lại kiểu Mac Sáng 3 nút tròn hay khung Windows + header gradient.
+- Thanh trên xanh đen (logo HD, đường dẫn HDTOOL / Nhóm / Công cụ, chip ESC, Sáng | Tối, nút cửa sổ phẳng), đầu trang trắng có icon + bước dạng viên thuốc, nền xám nhạt chia thẻ trắng bo 10px, màu chính chàm #4F46E5, tab gạch chân, bảng tiêu đề xám.
+- Icon: **3D kiểu Revit** (`Source/HDToolIcons3D.cs`: khối isometric 3 mặt sáng / vừa / tối, ống tròn đổ bóng, viền xám đậm). Không dùng ô màu gradient "hoạt hình" hay nét phẳng.
+- Ô chọn dài xếp 2 tầng (nhãn trên, ô dưới) để không cắt chữ.
+
+## 10. MỌI BẢNG BIỂU CHỌN NHIỀU Ô KIỂU EXCEL (VERSION 147 — LỆNH SẾP HỒ, ÁP CẢ CHO BẢNG LÀM SAU NÀY)
+
+- Mọi `DataGridView`: **Shift + bấm** chọn dải, **Ctrl + bấm** thêm / bớt dòng, **Ctrl + A** chọn tất cả; bấm ô tích nằm trong vùng đang chọn = tích / bỏ tích **cả vùng** (giữ vùng chọn); phím cách = tích / bỏ tích các dòng đang chọn; chuột phải = Tích / Bỏ tích / Đặt giá trị cột chọn sẵn cho các dòng đang chọn.
+- Đã có sẵn `HDToolGridMulti` (`Source/HDToolGridMulti.cs`) tự gắn cho mọi bảng qua `HDToolTheme`. Bảng mới: KHÔNG tắt `MultiSelect`, không tự chặn chuột trái ở ô tích; làm mới bảng trong `CellValueChanged` phải dùng `HDToolGridMulti.Defer(this, ...)` thay `BeginInvoke`; đọc trạng thái tích qua `CellValueChanged` (không chỉ `CellContentClick`); gán `Row.Tag` để vùng chọn được giữ lại sau khi dựng lại bảng.
+
+## 11. SẾP THỬ TRÊN REVIT 2025
+
+- Sếp thử tool trong **Revit 2025** (`%APPDATA%\Autodesk\Revit\Addins\2025\HDTOOL`), DLL vẫn build theo API Revit 2024 (`Build.ps1` cần Revit 2024 cài ở `C:\Program Files\Autodesk\Revit 2024`).
+- Chẩn đoán lỗi: xem `Revit.exe` đang mở và journal ở `%LOCALAPPDATA%\Autodesk\Revit\Autodesk Revit 2025\Journals` (dòng `Execute external command:...HDTool.*`), nhật ký tool ở `%LOCALAPPDATA%\HDTOOL\Logs`.
+- Sau **Cập nhật Tool**, cửa sổ công cụ mở từ trước vẫn chạy mã cũ: phải đóng rồi mở lại từ Ribbon.
+- Mô phỏng ngoài Revit trên .NET của 2025 cần runtimeconfig `net10.0-windows`.
+
+## 12. TIẾT KIỆM TOKEN (LỆNH SẾP HỒ)
+
+- Bắt đầu từ `.agents/SESSION_STATE.md` và `SKILL.md`, không đọc lại cả dự án. Tìm bằng Grep trước, chỉ đọc đúng đoạn cần; không đọc lại file đã có trong ngữ cảnh.
+- Lệnh build / biên dịch / chụp: luôn lọc output (`Select-String "error|warning"`, `tail`), không in log dài.
+- Ảnh chụp chỉ khi cần kiểm tra giao diện, tối đa 1–2 ảnh; ưu tiên kiểm tra bằng chữ.
+- Sửa code bằng thay đổi nhỏ, không viết lại cả file. Trả lời ngắn, không nhắc lại việc đã làm. Phiên đã dài thì khuyên Sếp mở phiên mới hoặc /compact.
+- Nhắc push: chỉ hỏi lúc 16h50 và chỉ ngày có thay đổi (xem mục 5); sau commit chỉ báo mã commit.
+
+## 13. LÀM VIỆC TRÊN NHIỀU MÁY (CÔNG TY / NHÀ)
+
+- Repo: `https://github.com/tranlamhokute2000-a11y/HDTOOL` (nhánh `main`). Máy mới: clone về rồi đọc `AGENTS.md`, `SKILL.md`, `.agents/SESSION_STATE.md` là đủ bối cảnh.
+- **Đầu buổi**: `git pull` lấy bản mới nhất TRƯỚC khi sửa / build (Build.ps1 tự tăng `VERSION.txt` — hai máy build lệch nhau sẽ trùng số Version).
+- **Cuối buổi**: khi Sếp bảo "push", commit + push để máy kia lấy về.
+- Bộ cài `.exe` / `.zip` không có trên GitHub (`.gitignore`): máy mới chạy `Build.ps1` để tạo lại.
