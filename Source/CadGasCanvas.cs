@@ -29,6 +29,7 @@ namespace HDTool
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             BackColor = Color.FromArgb(16, 21, 31);
             Cursor = Cursors.Hand;
+            _flashT.Tick += (s, e) => { if (++_flashTick >= FlashTicks) _flashT.Stop(); Invalidate(); };
         }
 
         private PointF Proj(double x, double y, double z)
@@ -143,6 +144,8 @@ namespace HDTool
                             g.DrawLine(ap, a, b2);
                         }
                 }
+                DrawFocus(g, k);
+
                 // Chú thích
                 string[] lg = { "Ống chưa có size (chọn tay)", "Refnet theo block CAD", "Refnet tool tự đặt", "Mũi tên: hướng vào từ dàn nóng" };
                 Color[] lc = { Color.FromArgb(255, 77, 77), Color.FromArgb(255, 176, 32), Color.FromArgb(34, 211, 238), Color.FromArgb(200, 200, 200) };
@@ -155,6 +158,68 @@ namespace HDTool
                 }
             }
         }
+
+        // ===== Làm nổi bật tuyến đang chọn: viền vàng nhấp nháy + vòng định vị (V140) =====
+        private readonly Timer _flashT = new Timer { Interval = 60 };
+        private int _flashTick;
+        private const int FlashTicks = 45;
+
+        /// <summary>Cho tuyến đang chọn nhấp nháy ~2,7 giây rồi giữ viền sáng cố định.</summary>
+        public void Flash()
+        {
+            _flashTick = 0; _flashT.Stop(); _flashT.Start(); Invalidate();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) { _flashT.Stop(); _flashT.Dispose(); _tip.Dispose(); }
+            base.Dispose(disposing);
+        }
+
+        private void DrawFocus(Graphics g, float k)
+        {
+            if (Network == null || SelectedRun < 0 || SelectedRun >= Network.Runs.Count) return;
+            GasRun r = Network.Runs[SelectedRun];
+            PointF[] pts = r.Pts.Select(S).ToArray();
+            if (pts.Length < 2) return;
+            bool on = _flashT.Enabled;
+            double ph = on ? (Math.Sin(_flashTick * 0.55) + 1) / 2 : 0.55;
+            using (Pen glow = new Pen(Color.FromArgb((int)(80 + 130 * ph), 255, 184, 0), (float)(14 + 10 * ph) * k))
+            { glow.LineJoin = LineJoin.Round; glow.StartCap = glow.EndCap = LineCap.Round; g.DrawLines(glow, pts); }
+            string tn = TypeNameOf != null ? TypeNameOf(r) : "";
+            bool bad = string.IsNullOrEmpty(tn);
+            using (Pen core = new Pen(bad ? Color.FromArgb(255, 77, 77) : (TypeColor != null ? TypeColor(tn) : Color.FromArgb(96, 165, 250)), 5 * k))
+            { core.LineJoin = LineJoin.Round; g.DrawLines(core, pts); }
+            // Tâm vòng định vị: điểm giữa theo chiều dài tuyến
+            double tot = 0; for (int i = 0; i + 1 < pts.Length; i++) tot += Dist(pts[i], pts[i + 1]);
+            PointF m = pts[0]; double acc = 0;
+            for (int i = 0; i + 1 < pts.Length; i++)
+            {
+                double d = Dist(pts[i], pts[i + 1]);
+                if (acc + d >= tot / 2 && d > 0) { float t = (float)((tot / 2 - acc) / d); m = new PointF(pts[i].X + (pts[i + 1].X - pts[i].X) * t, pts[i].Y + (pts[i + 1].Y - pts[i].Y) * t); break; }
+                acc += d;
+            }
+            float r0 = 16 * k;
+            if (on)
+            {
+                double t = (_flashTick % 15) / 15.0;
+                float rr = r0 + (float)(t * 34) * k;
+                using (Pen wave = new Pen(Color.FromArgb((int)(220 * (1 - t)), 255, 140, 0), 3 * k)) g.DrawEllipse(wave, m.X - rr, m.Y - rr, 2 * rr, 2 * rr);
+            }
+            using (Pen ring = new Pen(Color.FromArgb(240, 255, 140, 0), 2.5f * k)) g.DrawEllipse(ring, m.X - r0, m.Y - r0, 2 * r0, 2 * r0);
+            string lb = "Tuyến #" + (r.Id + 1) + " · " + (bad ? "CHƯA CÓ SIZE / TYPE" : tn);
+            using (Font fb = new Font("Segoe UI", 9f, FontStyle.Bold))
+            {
+                SizeF sz = g.MeasureString(lb, fb);
+                RectangleF rc = new RectangleF(m.X + r0 + 6 * k, m.Y - r0 - sz.Height - 2 * k, sz.Width + 12 * k, sz.Height + 4 * k);
+                if (rc.Right > Width - 4) rc.X = m.X - r0 - 6 * k - rc.Width;
+                if (rc.Y < 24 * k) rc.Y = m.Y + r0 + 4 * k;
+                using (Brush bb = new SolidBrush(bad ? Color.FromArgb(230, 50, 40) : Color.FromArgb(255, 140, 0))) g.FillRectangle(bb, rc);
+                g.DrawString(lb, fb, Brushes.White, rc.X + 6 * k, rc.Y + 2 * k);
+            }
+        }
+
+        private static double Dist(PointF a, PointF b) { double dx = b.X - a.X, dy = b.Y - a.Y; return Math.Sqrt(dx * dx + dy * dy); }
 
         private int HitRun(Point m)
         {
@@ -180,7 +245,7 @@ namespace HDTool
             if (!_moved && e.Button == MouseButtons.Left)
             {
                 int h = HitRun(e.Location);
-                if (h >= 0) { SelectedRun = h; Invalidate(); if (RunClicked != null) RunClicked(h); }
+                if (h >= 0) { SelectedRun = h; Flash(); if (RunClicked != null) RunClicked(h); }
             }
         }
         protected override void OnMouseMove(MouseEventArgs e)

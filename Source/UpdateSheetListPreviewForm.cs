@@ -257,6 +257,15 @@ namespace HDTool
                 }
             };
             dgvPreview.CellContentClick += DgvPreview_CellContentClick;
+            // V147: tích hàng loạt (HDToolGridMulti) đổi giá trị ô -> đồng bộ lại mục
+            dgvPreview.CellValueChanged += (s, e) =>
+            {
+                if (_isUpdatingCheck || e.RowIndex < 0 || e.ColumnIndex != colCheck.Index) return;
+                SheetUpdateItem it = dgvPreview.Rows[e.RowIndex].Tag as SheetUpdateItem;
+                if (it == null) return;
+                it.IsSelected = Convert.ToBoolean(dgvPreview.Rows[e.RowIndex].Cells[colCheck.Index].Value);
+                UpdateSummaryLabel();
+            };
             dgvPreview.CellMouseDown += DgvPreview_CellMouseDown;
             dgvPreview.KeyDown += DgvPreview_KeyDown;
             dgvPreview.ColumnHeaderMouseClick += (s, e) =>

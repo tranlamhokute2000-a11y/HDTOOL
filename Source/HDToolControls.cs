@@ -41,6 +41,19 @@ namespace HDTool
         {
             return TextRenderer.MeasureText(g, t ?? "", f, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         }
+
+        /// <summary>Web Portal (V144): ô xám viền mảnh + icon 3D kiểu Revit; khoá chưa có bản 3D thì vẽ icon nét màu mực.</summary>
+        public static void IconTile(Graphics g, Rectangle tr, string key, int ic, bool tile)
+        {
+            if (tile)
+            {
+                int rad = S(g, 8);
+                FillRound(g, tr, rad, HDToolTheme.Surface2);
+                StrokeRound(g, tr, rad, HDToolTheme.Line, 1f);
+            }
+            RectangleF r = new RectangleF(tr.X + (tr.Width - ic) / 2f, tr.Y + (tr.Height - ic) / 2f, ic, ic);
+            if (!HDToolIcons3D.Draw(g, key, r)) HDToolIcons.Draw(g, key, r, HDToolTheme.Text2, HDToolTheme.ToolColor(key));
+        }
     }
 
     /// <summary>Dải đầu cửa sổ: nền chuyển màu, ô icon công cụ, tiêu đề, mô tả, các chip bên phải (vd. "v110", "ESC đóng").</summary>
@@ -62,7 +75,9 @@ namespace HDTool
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            if (HDToolTheme.IsPremium) HDToolTheme.FillHeaderGradient(g, ClientRectangle);
+            bool portal = HDToolTheme.IsMac;
+            if (portal) g.Clear(HDToolTheme.Header); // Web Portal: đầu trang phẳng trắng (tối: xám than)
+            else if (HDToolTheme.IsPremium) HDToolTheme.FillHeaderGradient(g, ClientRectangle);
             else
             {
                 g.Clear(HDToolTheme.Header);
@@ -71,16 +86,15 @@ namespace HDTool
             using (Pen p = new Pen(HDToolTheme.HeaderLine)) g.DrawLine(p, 0, Height - 1, Width, Height - 1);
 
             int pad = HDDraw.S(g, 18);
-            int tile = HDDraw.S(g, 42);
+            int tile = HDDraw.S(g, 44);
             Rectangle tr = new Rectangle(pad, (Height - tile) / 2, tile, tile);
-            if (HDToolTheme.IsDark)
+            if (portal) HDDraw.IconTile(g, tr, IconKey, HDDraw.S(g, 32), true);
+            else
             {
-                HDDraw.FillRound(g, tr, HDDraw.S(g, HDToolTheme.RadiusSm), Color.FromArgb(40, 255, 255, 255));
-                HDDraw.StrokeRound(g, tr, HDDraw.S(g, HDToolTheme.RadiusSm), Color.FromArgb(70, 255, 255, 255), 1f);
+                HDDraw.FillRound(g, tr, HDDraw.S(g, HDToolTheme.RadiusSm), HDToolTheme.HeaderAccent);
+                int ic = HDDraw.S(g, 26);
+                HDToolIcons.Draw(g, IconKey, new RectangleF(tr.X + (tile - ic) / 2f, tr.Y + (tile - ic) / 2f, ic, ic), Color.White, Color.White);
             }
-            else HDDraw.FillRound(g, tr, HDDraw.S(g, HDToolTheme.RadiusSm), HDToolTheme.HeaderAccent); // nền sáng: ô icon màu nhấn để icon trắng nổi rõ
-            int ic = HDDraw.S(g, 26);
-            HDToolIcons.Draw(g, IconKey, new RectangleF(tr.X + (tile - ic) / 2f, tr.Y + (tile - ic) / 2f, ic, ic), Color.White, Color.White);
 
             // Chip bên phải
             int right = Width - pad;
@@ -93,9 +107,9 @@ namespace HDTool
                     Size ts = HDDraw.Measure(g, t, HDToolTheme.Caption);
                     int h = ts.Height + HDDraw.S(g, 8), w = ts.Width + HDDraw.S(g, 20);
                     Rectangle cr = new Rectangle(right - w, (Height - h) / 2, w, h);
-                    HDDraw.FillRound(g, cr, h / 2, Color.FromArgb(34, 255, 255, 255));
-                    HDDraw.StrokeRound(g, cr, h / 2, Color.FromArgb(70, 255, 255, 255), 1f);
-                    TextRenderer.DrawText(g, t, HDToolTheme.Caption, cr, HDToolTheme.HeaderText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
+                    HDDraw.FillRound(g, cr, h / 2, portal ? HDToolTheme.Surface2 : Color.FromArgb(34, 255, 255, 255));
+                    HDDraw.StrokeRound(g, cr, h / 2, portal ? HDToolTheme.Line : Color.FromArgb(70, 255, 255, 255), 1f);
+                    TextRenderer.DrawText(g, t, HDToolTheme.Caption, cr, portal ? HDToolTheme.Text2 : HDToolTheme.HeaderText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
                     right = cr.Left - HDDraw.S(g, 8);
                 }
             }
@@ -277,9 +291,7 @@ namespace HDTool
                     HDDraw.S(g, 7), HDToolTheme.SurfaceHover);
             }
             Rectangle tr = new Rectangle(pad, (Height - tile) / 2, tile, tile);
-            HDDraw.FillRound(g, tr, HDDraw.S(g, 7), tc);
-            int ic = HDDraw.S(g, 20);
-            HDToolIcons.Draw(g, IconKey, new RectangleF(tr.X + (tile - ic) / 2f, tr.Y + (tile - ic) / 2f, ic, ic), Color.White, Color.White);
+            HDDraw.IconTile(g, tr, IconKey, HDDraw.S(g, 22), true);
 
             int x = tr.Right + HDDraw.S(g, 12);
             int right = Width - pad;
@@ -315,20 +327,26 @@ namespace HDTool
             int lift = hot && HDToolTheme.IsPremium ? HDDraw.S(g, 2) : 0;
             Rectangle card = new Rectangle(0, HDDraw.S(g, 2) - lift, Width - 1, Height - 1 - HDDraw.S(g, 4));
 
-            if (HDToolTheme.IsPremium)
+            bool portal = HDToolTheme.IsMac;
+            if (portal)
+            {
+                // Web Portal: bóng mềm ánh màu chính khi rê chuột, viền màu chính
+                Rectangle sh = card; sh.Offset(0, HDDraw.S(g, hot ? 3 : 1));
+                HDDraw.FillRound(g, sh, rad, hot ? Color.FromArgb(HDToolTheme.IsDark ? 90 : 40, HDToolTheme.Accent) : Color.FromArgb(HDToolTheme.IsDark ? 60 : 14, 15, 23, 42));
+            }
+            else if (HDToolTheme.IsPremium)
             {
                 Rectangle sh = card; sh.Offset(0, HDDraw.S(g, hot ? 4 : 2));
                 HDDraw.FillRound(g, sh, rad, Color.FromArgb(hot ? 90 : 55, 0, 0, 0));
             }
-            HDDraw.FillRound(g, card, rad, hot ? HDToolTheme.SurfaceHover : HDToolTheme.Surface);
-            HDDraw.StrokeRound(g, new Rectangle(card.X, card.Y, card.Width + 1, card.Height + 1), rad, hot ? HDToolTheme.Mix(HDToolTheme.Line, tc, 0.6) : HDToolTheme.Line, 1f);
+            HDDraw.FillRound(g, card, rad, portal ? HDToolTheme.Surface : (hot ? HDToolTheme.SurfaceHover : HDToolTheme.Surface));
+            HDDraw.StrokeRound(g, new Rectangle(card.X, card.Y, card.Width + 1, card.Height + 1), rad,
+                hot ? (portal ? HDToolTheme.Accent : HDToolTheme.Mix(HDToolTheme.Line, tc, 0.6)) : HDToolTheme.Line, 1f);
 
             int pad = HDDraw.S(g, 12);
             int tile = HDDraw.S(g, 40);
             Rectangle tr = new Rectangle(card.X + pad, card.Y + pad, tile, tile);
-            HDDraw.FillRound(g, tr, HDDraw.S(g, HDToolTheme.RadiusSm), HDToolTheme.Mix(HDToolTheme.Surface, tc, hot ? 0.30 : 0.20));
-            int ic = HDDraw.S(g, 24);
-            HDToolIcons.Draw(g, IconKey, new RectangleF(tr.X + (tile - ic) / 2f, tr.Y + (tile - ic) / 2f, ic, ic), HDToolTheme.Mix(tc, Color.White, 0.25), HDToolTheme.Mix(tc, Color.White, 0.25));
+            HDDraw.IconTile(g, tr, IconKey, HDDraw.S(g, 30), true);
 
             int x = tr.Right + HDDraw.S(g, 12);
             int right = card.Right - pad;
@@ -343,12 +361,41 @@ namespace HDTool
             }
             int w = Math.Max(10, right - x);
             Size t1 = HDDraw.Measure(g, "Ag", HDToolTheme.CardTitle);
-            TextRenderer.DrawText(g, Title, HDToolTheme.CardTitle, new Rectangle(x, tr.Y - HDDraw.S(g, 1), w, t1.Height), HDToolTheme.Text, HDDraw.One);
+            int ty = OpenButton ? tr.Y + (tile - t1.Height) / 2 : tr.Y - HDDraw.S(g, 1);
+            TextRenderer.DrawText(g, Title, HDToolTheme.CardTitle, new Rectangle(x, ty, w, t1.Height), HDToolTheme.Text, HDDraw.One);
             int dy = tr.Y + t1.Height + HDDraw.S(g, 2);
             int dw = Math.Max(10, card.Right - pad - x);
-            TextRenderer.DrawText(g, Description, HDToolTheme.Caption, new Rectangle(x, dy, dw, card.Bottom - dy - HDDraw.S(g, 6)), HDToolTheme.Text3,
+            int bottom = card.Bottom - HDDraw.S(g, 6);
+            if (OpenButton)
+            {
+                // Chân thẻ Portal: nhãn nhóm (trái) + nút "Mở công cụ" (phải)
+                Size bs = HDDraw.Measure(g, "Mở công cụ", HDToolTheme.BodyBold);
+                int bh = bs.Height + HDDraw.S(g, 12);
+                Rectangle br = new Rectangle(card.Right - pad - bs.Width - HDDraw.S(g, 24), card.Bottom - pad - bh, bs.Width + HDDraw.S(g, 24), bh);
+                HDDraw.FillRound(g, br, HDDraw.S(g, 7), hot ? HDToolTheme.AccentHover : HDToolTheme.Accent);
+                TextRenderer.DrawText(g, "Mở công cụ", HDToolTheme.BodyBold, br, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
+                if (!string.IsNullOrEmpty(Badge))
+                {
+                    Size ps = HDDraw.Measure(g, Badge, HDToolTheme.Caption);
+                    int ph = ps.Height + HDDraw.S(g, 6);
+                    Rectangle pr = new Rectangle(card.X + pad, br.Y + (bh - ph) / 2, Math.Min(ps.Width + HDDraw.S(g, 16), Math.Max(20, br.X - card.X - pad * 2)), ph);
+                    HDDraw.FillRound(g, pr, ph / 2, HDToolTheme.AccentSoft);
+                    TextRenderer.DrawText(g, Badge, HDToolTheme.Caption, pr, HDToolTheme.Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | HDDraw.One);
+                }
+                bottom = br.Y - HDDraw.S(g, 6);
+                // Mô tả xuống dưới dòng icon, chiếm cả bề ngang thẻ
+                dy = Math.Max(dy, tr.Bottom + HDDraw.S(g, 8));
+                x = card.X + pad;
+                dw = Math.Max(10, card.Right - pad - x);
+            }
+            TextRenderer.DrawText(g, Description, HDToolTheme.Caption, new Rectangle(x, dy, dw, Math.Max(4, bottom - dy)), HDToolTheme.Text2,
                 TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         }
+
+        /// <summary>Web Portal (Menu): chân thẻ có nhãn nhóm + nút "Mở công cụ"; mô tả nằm dưới dòng icon.</summary>
+        public bool OpenButton;
+        /// <summary>Nhãn nhỏ ở chân thẻ (vd. "MEP", "Căn chỉnh").</summary>
+        public string Badge = "";
     }
 
     /// <summary>Lưới thẻ tự co giãn: xếp các control con thành N cột đều nhau, chỉ tính control đang hiện.</summary>
@@ -490,16 +537,25 @@ namespace HDTool
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            HDDraw.ClearParent(g, this);
+            Color fill = OnTopBar ? HDToolTheme.TopHover : HDToolTheme.Input;
+            Color ink = OnTopBar ? HDToolTheme.TopText : HDToolTheme.Text;
+            Color sub = OnTopBar ? HDToolTheme.TopSub : HDToolTheme.Text3;
+            if (OnTopBar) g.Clear(HDToolTheme.TopBar); else HDDraw.ClearParent(g, this);
+            // Giữ màu ô chữ thật theo nền (bộ khoác áo / đổi Sáng-Tối có thể ghi đè)
+            if (Box.BackColor != fill) Box.BackColor = fill;
+            if (Box.ForeColor != ink) Box.ForeColor = ink;
+            if (_hint.BackColor != fill) _hint.BackColor = fill;
+            if (_hint.ForeColor != sub) _hint.ForeColor = sub;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            int rad = HDDraw.S(g, HDToolTheme.RadiusSm);
+            int rad = HDDraw.S(g, OnTopBar ? 8 : HDToolTheme.RadiusSm);
             Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
-            HDDraw.FillRound(g, r, rad, HDToolTheme.Input);
+            HDDraw.FillRound(g, r, rad, fill);
             bool foc = Box.Focused;
-            HDDraw.StrokeRound(g, new Rectangle(0, 0, Width, Height), rad, foc ? HDToolTheme.Accent : HDToolTheme.LineStrong, foc ? 2f : 1f);
+            HDDraw.StrokeRound(g, new Rectangle(0, 0, Width, Height), rad,
+                foc ? HDToolTheme.Accent : (OnTopBar ? Color.FromArgb(51, 65, 85) : HDToolTheme.LineStrong), foc ? 2f : 1f);
             // Kính lúp
             float s = HDDraw.Scale(g);
-            using (Pen p = new Pen(HDToolTheme.Text3, Math.Max(1.4f, 1.6f * s)))
+            using (Pen p = new Pen(sub, Math.Max(1.4f, 1.6f * s)))
             {
                 float cx = 18 * s, cy = Height / 2f - 1 * s, rr = 6 * s;
                 g.DrawEllipse(p, cx - rr, cy - rr, rr * 2, rr * 2);
@@ -509,11 +565,14 @@ namespace HDTool
             {
                 Size ks = HDDraw.Measure(g, KeyHint, HDToolTheme.MonoSmall);
                 Rectangle kr = new Rectangle(Width - ks.Width - HDDraw.S(g, 22), (Height - ks.Height - HDDraw.S(g, 6)) / 2, ks.Width + HDDraw.S(g, 12), ks.Height + HDDraw.S(g, 6));
-                HDDraw.FillRound(g, kr, HDDraw.S(g, 4), HDToolTheme.Surface2);
-                HDDraw.StrokeRound(g, kr, HDDraw.S(g, 4), HDToolTheme.Line, 1f);
-                TextRenderer.DrawText(g, KeyHint, HDToolTheme.MonoSmall, kr, HDToolTheme.Text3, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
+                if (!OnTopBar) HDDraw.FillRound(g, kr, HDDraw.S(g, 4), HDToolTheme.Surface2);
+                HDDraw.StrokeRound(g, kr, HDDraw.S(g, 4), OnTopBar ? Color.FromArgb(71, 85, 105) : HDToolTheme.Line, 1f);
+                TextRenderer.DrawText(g, KeyHint, HDToolTheme.MonoSmall, kr, sub, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
             }
         }
+
+        /// <summary>Web Portal: ô tìm nằm trên thanh trên xanh đen (nền TopHover, chữ sáng).</summary>
+        public bool OnTopBar;
     }
 
     /// <summary>Thanh thông tin bo góc nền nhấn nhạt: nhãn + giá trị đậm + chi tiết Consolas.</summary>
@@ -614,6 +673,7 @@ namespace HDTool
             using (Pen p = new Pen(HDToolTheme.Line)) g.DrawLine(p, 0, Height - 1, Width, Height - 1);
             if (_steps.Length == 0) return;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (HDToolTheme.IsMac) { PaintPills(g); return; }
             int pad = HDDraw.S(g, 18), d = HDDraw.S(g, 24), cy = Height / 2;
             // Đo tổng chiều rộng chữ để chia đều phần đường nối
             int[] tw = new int[_steps.Length];
@@ -663,6 +723,45 @@ namespace HDTool
                     if (l2 > l1)
                         using (Pen lp = new Pen(done ? HDToolTheme.Ok : HDToolTheme.Line, Math.Max(1.5f, 2f * HDDraw.Scale(g)))) g.DrawLine(lp, l1, cy, l2, cy);
                     x += seg;
+                }
+            }
+        }
+
+        /// <summary>Web Portal: mỗi bước là một viên thuốc (vòng số + chữ), bước xong vòng xanh ✓, bước hiện tại nền AccentSoft viền chính.</summary>
+        private void PaintPills(Graphics g)
+        {
+            int pad = HDDraw.S(g, 18), d = HDDraw.S(g, 22), gap = HDDraw.S(g, 6), sep = HDDraw.S(g, 14);
+            int ph = d + HDDraw.S(g, 10), y = (Height - ph) / 2, x = pad;
+            float sc = HDDraw.Scale(g);
+            for (int i = 0; i < _steps.Length; i++)
+            {
+                bool done = i < _current, cur = i == _current;
+                Font tf = cur ? HDToolTheme.BodyBold : HDToolTheme.Body;
+                int tw = HDDraw.Measure(g, _steps[i], tf).Width;
+                Rectangle pr = new Rectangle(x, y, HDDraw.S(g, 5) + d + HDDraw.S(g, 7) + tw + HDDraw.S(g, 12), ph);
+                HDDraw.FillRound(g, pr, ph / 2, cur ? HDToolTheme.AccentSoft : HDToolTheme.Surface);
+                HDDraw.StrokeRound(g, pr, ph / 2, cur ? HDToolTheme.Accent : HDToolTheme.Line, 1f);
+                Rectangle cr = new Rectangle(pr.X + HDDraw.S(g, 5), pr.Y + (ph - d) / 2, d, d);
+                Color fill = done ? HDToolTheme.Ok : (cur ? HDToolTheme.Accent : HDToolTheme.Surface2);
+                using (SolidBrush b = new SolidBrush(fill)) g.FillEllipse(b, cr);
+                if (!done && !cur) using (Pen p = new Pen(HDToolTheme.Line)) g.DrawEllipse(p, cr);
+                if (done)
+                {
+                    using (Pen ck = new Pen(Color.White, Math.Max(1.6f, 2f * sc)))
+                    {
+                        float s = d / 24f;
+                        g.DrawLines(ck, new PointF[] { new PointF(cr.X + 7 * s, cr.Y + 12.5f * s), new PointF(cr.X + 10.5f * s, cr.Y + 16 * s), new PointF(cr.X + 17 * s, cr.Y + 8.5f * s) });
+                    }
+                }
+                else TextRenderer.DrawText(g, (i + 1).ToString(), HDToolTheme.MonoSmall, cr, cur ? Color.White : HDToolTheme.Text2,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
+                TextRenderer.DrawText(g, _steps[i], tf, new Rectangle(cr.Right + HDDraw.S(g, 7), pr.Y, tw + 4, ph),
+                    cur ? HDToolTheme.Accent : (done ? HDToolTheme.Text : HDToolTheme.Text2), TextFormatFlags.VerticalCenter | HDDraw.One);
+                x = pr.Right;
+                if (i < _steps.Length - 1)
+                {
+                    using (Pen lp = new Pen(done ? HDToolTheme.Ok : HDToolTheme.Line)) g.DrawLine(lp, x + gap, Height / 2, x + gap + sep, Height / 2);
+                    x += gap * 2 + sep;
                 }
             }
         }
@@ -742,13 +841,15 @@ namespace HDTool
             for (int i = 0; i < r.Length; i++)
             {
                 bool sel = i == _selected;
+                bool portal = HDToolTheme.IsMac;
                 if (sel)
                 {
-                    HDDraw.FillRound(g, r[i], Math.Max(0, rad - HDDraw.S(g, 2)), HDToolTheme.AccentSoft);
-                    HDDraw.StrokeRound(g, r[i], Math.Max(0, rad - HDDraw.S(g, 2)), HDToolTheme.Mix(HDToolTheme.AccentSoft, HDToolTheme.Accent, 0.5), 1f);
+                    // Web Portal: mục chọn nền Surface nổi + chữ màu chính đậm
+                    HDDraw.FillRound(g, r[i], Math.Max(0, rad - HDDraw.S(g, 2)), portal ? HDToolTheme.Surface : HDToolTheme.AccentSoft);
+                    HDDraw.StrokeRound(g, r[i], Math.Max(0, rad - HDDraw.S(g, 2)), portal ? HDToolTheme.LineStrong : HDToolTheme.Mix(HDToolTheme.AccentSoft, HDToolTheme.Accent, 0.5), 1f);
                 }
                 else if (i == _hover) HDDraw.FillRound(g, r[i], Math.Max(0, rad - HDDraw.S(g, 2)), HDToolTheme.SurfaceHover);
-                TextRenderer.DrawText(g, _items[i], sel ? HDToolTheme.BodyBold : HDToolTheme.Body, r[i], sel ? HDToolTheme.Text : HDToolTheme.Text2,
+                TextRenderer.DrawText(g, _items[i], sel ? HDToolTheme.BodyBold : HDToolTheme.Body, r[i], sel ? (portal ? HDToolTheme.Accent : HDToolTheme.Text) : HDToolTheme.Text2,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | HDDraw.One);
             }
         }
@@ -867,9 +968,13 @@ namespace HDTool
             HDDraw.StrokeRound(g, new Rectangle(0, 0, Width, Height), rad, HDToolTheme.Line, 1f);
             int pad = HDDraw.S(g, 14), d = HDDraw.S(g, 42);
             Rectangle cr = new Rectangle(pad, (Height - d) / 2, d, d);
-            using (SolidBrush b = new SolidBrush(HDToolTheme.Mix(HDToolTheme.Surface, c, 0.22))) g.FillEllipse(b, cr);
-            int ic = HDDraw.S(g, 22);
-            HDToolIcons.Draw(g, IconKey, new RectangleF(cr.X + (d - ic) / 2f, cr.Y + (d - ic) / 2f, ic, ic), HDToolTheme.Mix(c, Color.White, 0.2), c);
+            if (HDToolIcons3D.Has(IconKey)) HDDraw.IconTile(g, cr, IconKey, HDDraw.S(g, 30), true);
+            else
+            {
+                using (SolidBrush b = new SolidBrush(HDToolTheme.Mix(HDToolTheme.Surface, c, 0.22))) g.FillEllipse(b, cr);
+                int ic = HDDraw.S(g, 22);
+                HDToolIcons.Draw(g, IconKey, new RectangleF(cr.X + (d - ic) / 2f, cr.Y + (d - ic) / 2f, ic, ic), HDToolTheme.Mix(c, Color.White, 0.2), c);
+            }
             int x = cr.Right + HDDraw.S(g, 12), w = Math.Max(10, Width - x - pad);
             Size ls = HDDraw.Measure(g, "Ag", HDToolTheme.Caption);
             Size vs = HDDraw.Measure(g, _value ?? "", HDToolTheme.Readout);
@@ -942,9 +1047,8 @@ namespace HDTool
             int d = HDDraw.S(g, 84);
             int cy = Height / 2 - HDDraw.S(g, 60);
             Rectangle cr = new Rectangle((Width - d) / 2, cy - d / 2, d, d);
-            using (SolidBrush b = new SolidBrush(HDToolTheme.Mix(HDToolTheme.Surface, c, 0.18))) g.FillEllipse(b, cr);
-            int ic = HDDraw.S(g, 44);
-            HDToolIcons.Draw(g, IconKey, new RectangleF(cr.X + (d - ic) / 2f, cr.Y + (d - ic) / 2f, ic, ic), c, c);
+            using (SolidBrush b = new SolidBrush(HDToolTheme.Surface2)) g.FillEllipse(b, cr);
+            HDDraw.IconTile(g, cr, IconKey, HDDraw.S(g, 52), false);
             Size ts = HDDraw.Measure(g, Title, HDToolTheme.Title);
             int y = cr.Bottom + HDDraw.S(g, 12);
             TextRenderer.DrawText(g, Title, HDToolTheme.Title, new Rectangle(0, y, Width, ts.Height + 2), HDToolTheme.Text, TextFormatFlags.HorizontalCenter | HDDraw.One);
@@ -1059,7 +1163,7 @@ namespace HDTool
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.Clear(HDToolTheme.Surface2);
+            g.Clear(HDToolTheme.Surface);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int y = HDDraw.S(g, 4);
             int pad = HDDraw.S(g, 8);
@@ -1078,17 +1182,15 @@ namespace HDTool
                 }
                 it.Bounds = new Rectangle(pad, y, Width - pad * 2, rowH);
                 bool sel = it.Key == SelectedKey;
-                if (sel) HDDraw.FillRound(g, it.Bounds, HDDraw.S(g, 7), HDToolTheme.Accent);
-                else if (it == _hover) HDDraw.FillRound(g, it.Bounds, HDDraw.S(g, 7), HDToolTheme.SurfaceHover);
+                // Web Portal: mục chọn nền AccentSoft + chữ màu chính đậm (không tô đặc màu chính)
+                if (sel) HDDraw.FillRound(g, it.Bounds, HDDraw.S(g, 8), HDToolTheme.AccentSoft);
+                else if (it == _hover) HDDraw.FillRound(g, it.Bounds, HDDraw.S(g, 8), HDToolTheme.SurfaceHover);
 
                 int x = it.Bounds.X + HDDraw.S(g, 8);
                 if (it.IconKey.Length > 0)
                 {
                     Rectangle tr = new Rectangle(x, y + (rowH - tile) / 2, tile, tile);
-                    Color tc = it.IconKey == "menu" ? HDToolTheme.Text3 : HDToolTheme.ToolColor(it.IconKey);
-                    HDDraw.FillRound(g, tr, HDDraw.S(g, 6), tc);
-                    int ic = HDDraw.S(g, 15);
-                    HDToolIcons.Draw(g, it.IconKey, new RectangleF(tr.X + (tile - ic) / 2f, tr.Y + (tile - ic) / 2f, ic, ic), Color.White, Color.White);
+                    HDDraw.IconTile(g, tr, it.IconKey, tile, false);
                     x = tr.Right + HDDraw.S(g, 9);
                 }
                 int right = it.Bounds.Right - HDDraw.S(g, 8);
@@ -1096,11 +1198,11 @@ namespace HDTool
                 {
                     Size cs = HDDraw.Measure(g, it.Count, HDToolTheme.Caption);
                     TextRenderer.DrawText(g, it.Count, HDToolTheme.Caption, new Rectangle(right - cs.Width, y, cs.Width, rowH),
-                        sel ? HDToolTheme.Mix(HDToolTheme.AccentInk, HDToolTheme.Accent, 0.2) : HDToolTheme.Text3, TextFormatFlags.VerticalCenter | HDDraw.One);
+                        sel ? HDToolTheme.Accent : HDToolTheme.Text3, TextFormatFlags.VerticalCenter | HDDraw.One);
                     right -= cs.Width + HDDraw.S(g, 6);
                 }
-                TextRenderer.DrawText(g, it.Text, HDToolTheme.Body, new Rectangle(x, y, Math.Max(10, right - x), rowH),
-                    sel ? HDToolTheme.AccentInk : HDToolTheme.Text, TextFormatFlags.VerticalCenter | HDDraw.One);
+                TextRenderer.DrawText(g, it.Text, sel ? HDToolTheme.BodyBold : HDToolTheme.Body, new Rectangle(x, y, Math.Max(10, right - x), rowH),
+                    sel ? HDToolTheme.Accent : HDToolTheme.Text, TextFormatFlags.VerticalCenter | HDDraw.One);
                 y += rowH + HDDraw.S(g, 2);
             }
             using (Pen p = new Pen(HDToolTheme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);

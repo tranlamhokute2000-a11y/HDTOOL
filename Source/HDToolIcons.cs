@@ -56,7 +56,8 @@ namespace HDTool
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                     g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-                    Draw(g, key, new RectangleF(0, 0, px, px), ink, acc);
+                    RectangleF rr = new RectangleF(0, 0, px, px);
+                    if (!HDToolIcons3D.Draw(g, key, rr)) Draw(g, key, rr, ink, acc); // V144: ưu tiên icon 3D kiểu Revit
                 }
                 return ToImageSource(bmp);
             }
@@ -222,6 +223,7 @@ namespace HDTool
                     case "duct": DrawDuct(c); break;
                     case "cad2duct": DrawCadToDuct(c); break;
                     case "cad2gas": DrawCadToGas(c); break;
+                    case "cad2water": DrawCadToWater(c); break;
                     case "sheetlist": DrawSheetList(c); break;
                     case "sheetsync": DrawSheetSync(c); break;
                     case "layers": DrawLayers(c); break;
@@ -346,6 +348,18 @@ namespace HDTool
             Poly(c, c.Ink, 2f, false, 15, 24, 18, 20, 29, 20);
             Rect(c, c.Acc, 1.4f, 15, 3, 14, 9);
             Txt(c, c.Acc, "GAS", 5.4f, 22, 7.6f);
+        }
+
+        private static void DrawCadToWater(Ctx c)
+        {
+            // Nét CAD đứt -> mũi tên -> ống có tê + giọt nước
+            Dashed(c, c.Ink, 1.4f, new float[] { 2.5f, 1.8f }, 3, 6, 12, 6);
+            Poly(c, c.Acc, 1.6f, false, 6, 10, 6, 15, 12, 15);
+            Poly(c, c.Acc, 1.6f, false, 10, 13, 12, 15, 10, 17);
+            Line(c, c.Ink, 2f, 3, 24, 29, 24);
+            Line(c, c.Ink, 2f, 16, 24, 16, 29);
+            Line(c, c.Ink, 2f, 24, 24, 24, 19);
+            Poly(c, c.Acc, 1.6f, true, 22, 3, 18.5f, 8.5f, 19, 11, 22, 12.5f, 25, 11, 25.5f, 8.5f);
         }
 
         private static void DrawSheetBase(Ctx c, bool thirdLine)

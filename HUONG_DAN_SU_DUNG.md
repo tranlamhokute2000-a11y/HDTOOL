@@ -4,7 +4,7 @@
 
 ## 1. GIỚI THIỆU TỔNG QUAN
 
-**HDTOOL (Version 84)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
+**HDTOOL (Version 147)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
 
 > [!NOTE]
 > **ĐẶC QUYỀN TRẢI NGHIỆM TỰ DO TRÊN BẢN VẼ & ẤN PHÍM `ESC` THOÁT LỆNH TỨC THÌ (VERSION 84)**:
@@ -232,13 +232,46 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
 3. Bấm **OK** để xác nhận. Mọi Type và đối tượng đã vẽ của Family đổi theo; thông số Type trong dự án được giữ nguyên.
 - Không đổi được: Tag / ký hiệu chú thích, Family In-Place. Nếu Revit từ chối, tool hiện lý do.
 
+## Chọn nhiều dòng trong bảng kiểu Excel (Version 147, mọi bảng của HDTOOL)
+- **Shift + bấm**: chọn liền một dải dòng (từ dòng đang đứng tới dòng bấm). **Ctrl + bấm**: thêm / bớt từng dòng. **Ctrl + A**: chọn tất cả.
+- **Bấm ô tích** của một dòng nằm trong vùng đang chọn -> tích / bỏ tích **cả vùng**, vùng chọn vẫn giữ để làm tiếp. **Phím cách**: còn dòng chưa tích thì tích hết, đã tích hết thì bỏ hết. Chuột phải: **Tích / Bỏ tích cho n dòng đang chọn**, **Chọn tất cả dòng**, **Bỏ chọn**.
+- Bảng có cột chọn sẵn (Size...): chuột phải -> **Đặt "Size" cho n dòng đang chọn** rồi chọn giá trị. Ô khoá (không sửa được) không bị đổi.
+
+## Giao diện Web Portal (Version 144–146)
+- Mọi cửa sổ HDTOOL có **thanh trên xanh đen**: bên trái là logo **HD** và đường dẫn **HDTOOL / Nhóm / Tên công cụ**; bên phải là nhắc **ESC để đóng**, ô **Sáng | Tối** và 3 nút cửa sổ (thu nhỏ, phóng to, đóng — rê chuột vào nút đóng thấy nền đỏ). Kéo thanh trên để di chuyển cửa sổ, nhấp đúp để phóng to, kéo mép để đổi kích thước.
+- Dưới thanh trên là đầu trang trắng: icon công cụ, tên, mô tả và các bước thao tác dạng viên (bước xong có dấu ✓ xanh, bước đang làm viền tím).
+- Icon trên Ribbon, Menu và trong cửa sổ vẽ kiểu **3D như Revit** (ống tròn, khối hộp có bóng đổ).
+- Bấm **Sáng | Tối** để đổi giao diện; các cửa sổ đang mở đổi màu ngay, lần mở sau tool nhớ lựa chọn.
+- **Menu HDTOOL (Portal, Version 146)**: ô **Tìm công cụ** nằm trên thanh trên (gõ chữ ở đâu cũng được, Enter mở kết quả đầu, Ctrl+F nhảy vào ô tìm). Cột trái chọn **Tất cả công cụ** hoặc từng nhóm Panel, mục **Gần đây** mở lại công cụ vừa dùng. Bên phải là 4 ô số liệu và các thẻ công cụ theo nhóm: bấm cả thẻ hoặc nút **Mở công cụ**; phím **1–9** mở nhanh 9 thẻ đầu.
+
+## Dựng ống cấp nước từ CAD (Version 139–143)
+Nút **Dựng Ống Cấp Nước Từ CAD** ở Panel 2 (cạnh nút gas), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
+1. Chọn **CAD Link** (hoặc **Pick CAD**), bấm **Quét Toàn Bộ CAD**. Lần đầu tool đọc DWG mất vài chục giây, các lần sau dùng lại.
+2. Thẻ **Layer ống → Hệ thống Revit**: tool tự tick layer có ghi chú size ống và đoán hệ lạnh / nóng. Bỏ tick layer không phải ống, đổi hệ nếu sai, thêm layer ở ô **Thêm layer khác**. Hệ Sếp đã chọn cho layer được tool nhớ: lần sau layer đó (hoặc layer cùng loại lạnh / nóng) tự chọn lại hệ lần trước, không về mặc định. Muốn dựng 1 phần: **Quét vùng (Box)** hoặc **Pick chọn tuyến**.
+3. Thẻ **Loại ống & van**: ghi chú `d20`, `D25`, `Ø32` = ống **PPR** (ghép theo đường kính ngoài); `DN25` = ống **thép** (ghép theo size danh định). Chọn family van nếu bản vẽ có block van (chưa có thì **Load...**).
+4. Kiểm tra bảng bên phải:
+   - **Ghi chú**: mỗi size ghép với Pipe Type và size Revit nào (dòng đỏ = Pipe Type không có size đó).
+   - **Đoạn ống**: dòng đỏ = chưa có size, chọn ở cột **Size**. Bấm vào dòng nào (kể cả ô Size) thì mặt bằng tự zoom tới ống đó, ống nhấp nháy vàng kèm vòng cam và nhãn "Đoạn #n"; dòng đang chọn có viền xanh, vạch cam bên trái; dòng vàng = size lấy từ ống chính sang nhánh tê, nên kiểm tra. Bỏ tick **Dựng** để bỏ cả nhóm nét.
+   - **Đầu ống** (trục đứng, Version 142): tool KHÔNG tự tích trục đứng nữa. Bật **Chọn trục đứng** trên thanh mặt bằng (mặt bằng tự về 2D, bảng sang tab Đầu ống). Bấm vào vòng tròn đầu ống cụt để tích / bỏ; kéo khung để quét chọn nhiều điểm (giữ **Shift** để chọn thêm); kéo chuột phải để di chuyển mặt bằng. Điểm vừa chọn có vòng cam nét đứt.
+   - Thanh dưới bảng: nhập **Cao độ đầu** rồi bấm **Áp cao độ**, **Sinh cút chân**, **Bỏ cút** hoặc **Bỏ trục đứng**. Các nút áp cho các điểm vừa quét chọn; chưa quét chọn thì áp cho mọi trục đứng đã tích.
+   - **Bấm thẳng trên mặt bằng (Version 147)**: ở chế độ **Xem**, bấm vào đầu trục đứng (vòng tròn có ▲/▼ cao độ) hoặc ô vuông cuối cút để **sinh / bỏ cút chân** tại điểm đó. **Chuột phải** vào đầu ống để chọn **Hướng cút** (Đông / Tây / Bắc / Nam), **Bỏ trục đứng**, hoặc với đầu ống cụt chưa là trục: **Thành trục đứng + sinh cút chân**. Rê chuột lên đầu ống sẽ hiện ghi chú đang có cút hay không; bảng Đầu ống tự chọn dòng của điểm vừa đổi.
+   - Cao độ đầu lớn hơn cao độ ống ngang = trục **▲ Lên** (xanh), nhỏ hơn = **▼ Xuống** (cam). Cột **Cút** tích để sinh cút ở chân trục (đầu xa của ống đứng), **Hướng cút** chọn → Đông / ← Tây / ↑ Bắc / ↓ Nam (mặc định theo hướng ống ngang đi ra). Sửa cao độ từng điểm ngay trong cột **Cao độ**.
+   - **Cảnh báo**: lỗi phải sửa trước khi dựng; mục Kiểm tra / Thông tin không chặn nút Dựng.
+5. Thẻ **Thiết lập Revit**: chọn **Tầng**, nhập **Cao độ tim ống ngang so với tầng** (bắt buộc).
+6. Bấm **Dựng Mô Hình Revit 3D**.
+- Size đọc theo thứ tự: mũi tên ghi chú → chữ nằm dọc trên thân ống → chữ cạnh đầu ống. Đoạn không ghi chú lấy size theo ống thẳng / qua cút, rồi sang nhánh tê; dừng ở côn.
+- Cút, tê, côn, chữ thập theo Routing Preferences của Pipe Type. Côn chỉ đặt ở chỗ có block côn trên CAD; đổi size mà không có côn sẽ báo đỏ.
+- Nét kiến trúc (nhóm nét không có ghi chú size, côn, van) hiện màu xám và không dựng. Ống giao chéo không có điểm nối thì đi vượt cùng cao độ.
+- Đoạn cụt quá ngắn ở đầu ống được kéo dài đủ đặt cút (tắt được bằng công tắc).
+- Bấm Dựng lần 2 sẽ hỏi trước để không dựng chồng. Có lỗi thì gửi nhật ký `%LOCALAPPDATA%\HDTOOL\Logs\CadWater_scan.log` và `CadWater_build.log`.
+
 ## Dựng ống gas (VRV) từ CAD (Version 131–136)
 Nút **Dựng Ống Gas Từ CAD** nằm ở Panel 2, cạnh nút ống gió. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
 Giao diện (Version 136): thanh 4 bước trên cùng cho biết đang ở bước nào; cột trái là thẻ **1 Nguồn CAD & nhận diện** và thẻ **3 Thiết lập Revit**; 5 ô số liệu (Đoạn ống, Tổng dài, Refnet, Cút chếch, Chưa có Type); giữa là mặt bằng xem trước (2D/3D); phải là bảng 2 tab **Ghi chú → Type** / **Danh sách đoạn**. Dòng trạng thái dưới cùng nói rõ còn thiếu gì, nút **DỰNG MÔ HÌNH REVIT 3D** chỉ sáng khi đủ điều kiện.
 1. Chọn **CAD Link** và **Layer** ống gas (tool tự chọn layer có chữ GAS).
 2. Bấm **Quét Toàn Bộ CAD**, **Quét Vùng** (quét 1 khung trên bản vẽ) hoặc **Chọn Tuyến Ống** (click 1 nét, lấy cả mạng nối với nét đó).
 3. Bảng **Ghi chú CAD -> Type**: tool tự ghép ghi chú (`Ø9.5x15.9`...) với type ống gas có sẵn (`D9.52/15.9`...). Sửa nếu ghép sai.
-4. Tuyến **màu đỏ nét đứt** là tuyến chưa có cỡ ống: click vào nó trên khung xem trước (bảng tự chuyển sang tab Danh sách đoạn) rồi chọn type ở cột Type Revit.
+4. Tuyến **màu đỏ nét đứt** là tuyến chưa có cỡ ống: click vào nó trên khung xem trước (bảng tự chuyển sang tab Danh sách đoạn) rồi chọn type ở cột Type Revit. Ngược lại, bấm vào dòng nào trong Danh sách đoạn (kể cả ô Type) thì khung xem trước tự zoom tới tuyến đó, tuyến nhấp nháy vàng kèm vòng cam (Version 140).
 5. Ở thẻ **3 Thiết lập Revit**: chọn **Hệ thống ống**, **Tầng**, nhập **Cao độ tim ống (mm) so với sàn** (trống thì chữ đỏ), chọn **Refnet** (chưa có thì bấm **Load...** chọn `FAMILY\DAIKIN Refnet_ThangTam.rfa`).
 6. Bấm **DỰNG MÔ HÌNH REVIT 3D**.
 - Mỗi nét CAD thành 1 ống. Đường kính luôn là 41.3, cỡ ống thật nằm ở tên type.

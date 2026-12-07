@@ -342,7 +342,7 @@ namespace HDTool
             FormBorderStyle oldStyle = FormBorderStyle;
             try
             {
-                int th = (int)Math.Round(38 * MacScale());
+                int th = (int)Math.Round(46 * MacScale()); // V144: thanh trên Web Portal cao 46px
                 _macSizable = oldStyle == FormBorderStyle.Sizable || oldStyle == FormBorderStyle.SizableToolWindow;
                 SuspendLayout();
                 FormBorderStyle = FormBorderStyle.None;
@@ -386,11 +386,62 @@ namespace HDTool
             }
         }
 
+        /// <summary>Nút cửa sổ phẳng ở góc phải thanh trên (0 đóng, 1 thu nhỏ, 2 phóng to); thứ tự từ phải: đóng, phóng to, thu nhỏ. Nút không dùng -> Empty.</summary>
         private System.Drawing.Rectangle MacLightRect(int i)
         {
+            if (!MacLightEnabled(i)) return System.Drawing.Rectangle.Empty;
+            int bw = (int)Math.Round(44 * MacScale());
+            int x = ClientSize.Width;
+            int[] order = { 0, 2, 1 };
+            foreach (int k in order)
+            {
+                if (!MacLightEnabled(k)) continue;
+                x -= bw;
+                if (k == i) return new System.Drawing.Rectangle(x, 0, bw, _macTitleH);
+            }
+            return System.Drawing.Rectangle.Empty;
+        }
+
+        /// <summary>Bề rộng (px @96 DPI) dành sẵn trên thanh trên, bên trái công tắc Sáng | Tối, để Form đặt control con (vd. ô tìm của Menu). 0 = không dùng.</summary>
+        protected int TitleSlotWidth;
+
+        /// <summary>Vị trí ô dành sẵn trên thanh trên (Empty nếu không dùng / Form không có thanh trên Portal).</summary>
+        protected System.Drawing.Rectangle TitleSlotRect()
+        {
+            if (_macTitleH <= 0 || TitleSlotWidth <= 0) return System.Drawing.Rectangle.Empty;
             float s = MacScale();
-            int d = (int)Math.Round(12 * s), gap = (int)Math.Round(8 * s), x0 = (int)Math.Round(14 * s);
-            return new System.Drawing.Rectangle(x0 + i * (d + gap), (_macTitleH - d) / 2, d, d);
+            System.Drawing.Rectangle ttr = ThemeToggleRect();
+            int right = (ttr.IsEmpty ? MacButtonsLeft() : ttr.X) - (int)Math.Round(10 * s);
+            int w = (int)Math.Round(TitleSlotWidth * s), h = (int)Math.Round(32 * s);
+            int minLeft = (int)Math.Round(300 * s); // chừa chỗ cho logo + đường dẫn
+            if (right - w < minLeft) w = Math.Max((int)Math.Round(140 * s), right - minLeft);
+            return new System.Drawing.Rectangle(right - w, (_macTitleH - h) / 2, w, h);
+        }
+
+        private int MacButtonsLeft()
+        {
+            int x = ClientSize.Width;
+            for (int i = 0; i < 3; i++) { System.Drawing.Rectangle r = MacLightRect(i); if (!r.IsEmpty) x = Math.Min(x, r.X); }
+            return x;
+        }
+
+        /// <summary>Đường dẫn kiểu Portal: nhóm công cụ (đoán theo tiêu đề) + tên công cụ (bỏ tiền tố "HDTOOL - ").</summary>
+        private void MacCrumb(out string group, out string title)
+        {
+            title = (Text ?? "").Trim();
+            string up = title.ToUpperInvariant();
+            if (up.StartsWith("HDTOOL"))
+            {
+                title = title.Substring(6).TrimStart(' ', '-', '–', '—', ':', '|');
+                up = title.ToUpperInvariant();
+            }
+            if (title.Length == 0) title = "Menu";
+            group = "";
+            if (up.Contains("CAD") || up.Contains("DỰNG")) group = "Dựng Mô Hình Từ CAD";
+            else if (up.Contains("GRID") || up.Contains("LEVEL") || up.Contains("CROP") || up.Contains("CĂN CHỈNH")) group = "Căn Chỉnh Đối Tượng";
+            else if (up.Contains("THỐNG KÊ") || up.Contains("KHỐI LƯỢNG")) group = "Khối Lượng MEP";
+            else if (up.Contains("SHEET") || up.Contains("DANH MỤC") || up.Contains("BẢN VẼ")) group = "Bản Vẽ & Sheet";
+            else if (up.Contains("CẬP NHẬT") || up.Contains("MENU") || up.Contains("CÀI ĐẶT")) group = "Hệ Thống";
         }
 
         private bool MacLightEnabled(int i)
@@ -403,47 +454,149 @@ namespace HDTool
             base.OnPaint(e);
             if (_macTitleH <= 0) return;
             System.Drawing.Graphics g = e.Graphics;
-            int w = ClientSize.Width;
-            using (System.Drawing.SolidBrush b = new System.Drawing.SolidBrush(HDToolTheme.Header))
-                g.FillRectangle(b, 0, 0, w, _macTitleH);
-            using (System.Drawing.Pen p = new System.Drawing.Pen(HDToolTheme.HeaderLine))
-                g.DrawLine(p, 0, _macTitleH - 1, w, _macTitleH - 1);
+            int w = ClientSize.Width, th = _macTitleH;
+            float s = MacScale();
+            // V144 Web Portal: thanh trên xanh đen
+            using (System.Drawing.SolidBrush b = new System.Drawing.SolidBrush(HDToolTheme.TopBar))
+                g.FillRectangle(b, 0, 0, w, th);
 
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            System.Drawing.Color[] fill = {
-                System.Drawing.Color.FromArgb(255, 95, 87), System.Drawing.Color.FromArgb(254, 188, 46), System.Drawing.Color.FromArgb(40, 200, 64) };
-            bool hoverAny = _macHot >= 0;
+            // Nút cửa sổ phẳng (đóng: rê chuột nền đỏ)
             for (int i = 0; i < 3; i++)
             {
                 System.Drawing.Rectangle r = MacLightRect(i);
-                System.Drawing.Color c = MacLightEnabled(i) ? fill[i] : System.Drawing.Color.FromArgb(206, 206, 210);
-                using (System.Drawing.SolidBrush b = new System.Drawing.SolidBrush(c)) g.FillEllipse(b, r);
-                using (System.Drawing.Pen p = new System.Drawing.Pen(System.Drawing.Color.FromArgb(40, 0, 0, 0))) g.DrawEllipse(p, r);
-                if (hoverAny && MacLightEnabled(i))
+                if (r.IsEmpty) continue;
+                bool hot = _macHot == i;
+                if (hot)
+                    using (System.Drawing.SolidBrush b = new System.Drawing.SolidBrush(i == 0 ? System.Drawing.Color.FromArgb(220, 38, 38) : HDToolTheme.TopHover))
+                        g.FillRectangle(b, r);
+                System.Drawing.Color ink = hot && i == 0 ? System.Drawing.Color.White : HDToolTheme.TopText;
+                float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, k = 5f * s;
+                using (System.Drawing.Pen p = new System.Drawing.Pen(ink, Math.Max(1f, 1.2f * s)))
                 {
-                    // Hiện ký hiệu khi rê chuột vào cụm nút (giống macOS)
-                    using (System.Drawing.Pen p = new System.Drawing.Pen(System.Drawing.Color.FromArgb(150, 60, 0, 0), Math.Max(1f, r.Width / 9f)))
+                    g.SmoothingMode = i == 0 ? System.Drawing.Drawing2D.SmoothingMode.AntiAlias : System.Drawing.Drawing2D.SmoothingMode.None;
+                    if (i == 0) { g.DrawLine(p, cx - k, cy - k, cx + k, cy + k); g.DrawLine(p, cx - k, cy + k, cx + k, cy - k); }
+                    else if (i == 1) g.DrawLine(p, cx - k, cy, cx + k, cy);
+                    else if (WindowState == FormWindowState.Maximized)
                     {
-                        float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, k = r.Width * 0.22f;
-                        if (i == 0) { g.DrawLine(p, cx - k, cy - k, cx + k, cy + k); g.DrawLine(p, cx - k, cy + k, cx + k, cy - k); }
-                        else if (i == 1) g.DrawLine(p, cx - k * 1.2f, cy, cx + k * 1.2f, cy);
-                        else { g.DrawLine(p, cx - k * 1.2f, cy, cx + k * 1.2f, cy); g.DrawLine(p, cx, cy - k * 1.2f, cx, cy + k * 1.2f); }
+                        g.DrawRectangle(p, cx - k, cy - k + 2 * s, 2 * k - 2 * s, 2 * k - 2 * s);
+                        g.DrawLines(p, new System.Drawing.PointF[] { new System.Drawing.PointF(cx - k + 2 * s, cy - k), new System.Drawing.PointF(cx + k, cy - k), new System.Drawing.PointF(cx + k, cy + k - 2 * s) });
                     }
+                    else g.DrawRectangle(p, cx - k, cy - k, 2 * k, 2 * k);
                 }
             }
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
 
-            int left = MacLightRect(2).Right + 12;
-            System.Drawing.Rectangle tr = new System.Drawing.Rectangle(left, 0, Math.Max(10, w - left * 2), _macTitleH);
-            using (System.Drawing.Font f = new System.Drawing.Font("Segoe UI", 9f, System.Drawing.FontStyle.Bold))
+            // Công tắc Sáng | Tối + (ô dành sẵn cho control con, vd. ô tìm Menu) + chip "ESC để đóng"
+            PaintThemeToggle(g);
+            System.Drawing.Rectangle ttr = ThemeToggleRect();
+            int right = ttr.IsEmpty ? MacButtonsLeft() : ttr.X;
+            System.Drawing.Rectangle slot = TitleSlotRect();
+            if (!slot.IsEmpty) right = slot.X;
+            using (System.Drawing.Font cf = new System.Drawing.Font("Segoe UI", 8.25f))
             {
-                TextRenderer.DrawText(g, Text, f, tr, HDToolTheme.HeaderText,
-                    TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+                string esc = "ESC để đóng";
+                System.Drawing.Size es = TextRenderer.MeasureText(g, esc, cf, System.Drawing.Size.Empty, TextFormatFlags.NoPadding);
+                int ew = es.Width + (int)Math.Round(18 * s), eh = (int)Math.Round(22 * s);
+                if (w >= (int)(640 * s))
+                {
+                    System.Drawing.Rectangle er = new System.Drawing.Rectangle(right - ew - (int)Math.Round(10 * s), (th - eh) / 2, ew, eh);
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    HDDraw.StrokeRound(g, er, eh / 2, System.Drawing.Color.FromArgb(51, 65, 85), 1f);
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
+                    TextRenderer.DrawText(g, esc, cf, er, HDToolTheme.TopSub, TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                    right = er.X;
+                }
+            }
+
+            // Logo HD + HDTOOL / Nhóm / Công cụ
+            int x = (int)Math.Round(14 * s), lg = (int)Math.Round(26 * s);
+            System.Drawing.Rectangle lr = new System.Drawing.Rectangle(x, (th - lg) / 2, lg, lg);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            HDDraw.FillRound(g, lr, (int)Math.Round(7 * s), HDToolTheme.Accent);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
+            TextFormatFlags one = TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
+            using (System.Drawing.Font lf = new System.Drawing.Font("Segoe UI", 8.25f, System.Drawing.FontStyle.Bold))
+                TextRenderer.DrawText(g, "HD", lf, lr, System.Drawing.Color.White, one | TextFormatFlags.HorizontalCenter);
+            x = lr.Right + (int)Math.Round(10 * s);
+            string group, title;
+            MacCrumb(out group, out title);
+            int maxR = right - (int)Math.Round(12 * s);
+            using (System.Drawing.Font bf = new System.Drawing.Font("Segoe UI", 9.75f, System.Drawing.FontStyle.Bold))
+            using (System.Drawing.Font nf = new System.Drawing.Font("Segoe UI", 9f))
+            using (System.Drawing.Font tf = new System.Drawing.Font("Segoe UI", 9f, System.Drawing.FontStyle.Bold))
+            {
+                string[] parts = group.Length > 0 ? new string[] { "HDTOOL", "/", group, "/", title } : new string[] { "HDTOOL", "/", title };
+                if (group.Length > 0)
+                {
+                    // Không đủ chỗ thì bỏ tên nhóm để tên công cụ luôn hiện đủ
+                    int need = 0;
+                    for (int i = 0; i < parts.Length; i++)
+                        need += TextRenderer.MeasureText(g, parts[i], i == 0 ? bf : (i == parts.Length - 1 ? tf : nf), System.Drawing.Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + (int)Math.Round(8 * s);
+                    if (x + need > maxR) parts = new string[] { "HDTOOL", "/", title };
+                }
+                for (int i = 0; i < parts.Length && x < maxR; i++)
+                {
+                    bool last = i == parts.Length - 1;
+                    System.Drawing.Font f = i == 0 ? bf : (last ? tf : nf);
+                    System.Drawing.Color c = i == 0 || last ? HDToolTheme.TopText : (parts[i] == "/" ? System.Drawing.Color.FromArgb(71, 85, 105) : HDToolTheme.TopSub);
+                    int pw = TextRenderer.MeasureText(g, parts[i], f, System.Drawing.Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
+                    int avail = maxR - x;
+                    TextRenderer.DrawText(g, parts[i], f, new System.Drawing.Rectangle(x, 0, Math.Min(pw + 2, avail), th), c, one | TextFormatFlags.EndEllipsis);
+                    x += pw + (int)Math.Round(8 * s);
+                }
             }
             using (System.Drawing.Pen p = new System.Drawing.Pen(HDToolTheme.LineStrong))
                 g.DrawRectangle(p, 0, 0, w - 1, ClientSize.Height - 1);
         }
 
+
+        // ===================== CÔNG TẮC SÁNG | TỐI TRÊN THANH TIÊU ĐỀ (V140) =====================
+        private bool _themeHot;
+
+        /// <summary>Ô công tắc "Sáng | Tối" ở góc phải thanh tiêu đề (chỉ hiện ở cửa sổ đủ rộng).</summary>
+        private System.Drawing.Rectangle ThemeToggleRect()
+        {
+            float s = MacScale();
+            int tw = (int)Math.Round(112 * s), th = (int)Math.Round(22 * s);
+            if (_macTitleH <= 0 || ClientSize.Width < (int)(520 * s)) return System.Drawing.Rectangle.Empty;
+            return new System.Drawing.Rectangle(MacButtonsLeft() - tw - (int)Math.Round(10 * s), (_macTitleH - th) / 2, tw, th);
+        }
+
+        private void PaintThemeToggle(System.Drawing.Graphics g)
+        {
+            System.Drawing.Rectangle r = ThemeToggleRect();
+            if (r.IsEmpty) return;
+            bool dark = HDToolTheme.MacDark;
+            int rad = r.Height;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            // V144: viên thuốc tối trên thanh xanh đen, nửa đang chọn tô màu chính
+            HDDraw.FillRound(g, r, rad / 2, _themeHot ? System.Drawing.Color.FromArgb(51, 65, 85) : HDToolTheme.TopHover);
+            HDDraw.StrokeRound(g, r, rad / 2, System.Drawing.Color.FromArgb(51, 65, 85), 1f);
+            int half = r.Width / 2;
+            System.Drawing.Rectangle on = dark ? new System.Drawing.Rectangle(r.X + half, r.Y + 2, half - 2, r.Height - 4)
+                                               : new System.Drawing.Rectangle(r.X + 2, r.Y + 2, half - 2, r.Height - 4);
+            HDDraw.FillRound(g, on, (r.Height - 4) / 2, HDToolTheme.Accent);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
+            using (System.Drawing.Font f = new System.Drawing.Font("Segoe UI", 8.25f, System.Drawing.FontStyle.Bold))
+            {
+                TextFormatFlags tf = TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+                TextRenderer.DrawText(g, "Sáng", f, new System.Drawing.Rectangle(r.X, r.Y, half, r.Height), dark ? HDToolTheme.TopSub : System.Drawing.Color.White, tf);
+                TextRenderer.DrawText(g, "Tối", f, new System.Drawing.Rectangle(r.X + half, r.Y, r.Width - half, r.Height), dark ? System.Drawing.Color.White : HDToolTheme.TopSub, tf);
+            }
+        }
+
+        /// <summary>Sau khi đổi Sáng/Tối: cập nhật màu viền cửa sổ (Windows 11) và vẽ lại thanh tiêu đề.</summary>
+        public void RefreshThemeChrome()
+        {
+            try
+            {
+                System.Drawing.Color bc = HDToolTheme.LineStrong;
+                int border = bc.R | (bc.G << 8) | (bc.B << 16);
+                if (_macTitleH > 0) DwmSetWindowAttribute(Handle, 34, ref border, 4);
+            }
+            catch { }
+            Invalidate(true);
+        }
         protected override void OnTextChanged(EventArgs e)
         {
             base.OnTextChanged(e);
@@ -455,8 +608,7 @@ namespace HDTool
             for (int i = 0; i < 3; i++)
             {
                 System.Drawing.Rectangle r = MacLightRect(i);
-                r.Inflate(3, 3);
-                if (r.Contains(pt)) return i;
+                if (!r.IsEmpty && r.Contains(pt)) return i;
             }
             return -1;
         }
@@ -465,16 +617,17 @@ namespace HDTool
         {
             base.OnMouseMove(e);
             if (_macTitleH <= 0) return;
-            System.Drawing.Rectangle group = System.Drawing.Rectangle.Union(MacLightRect(0), MacLightRect(2));
-            group.Inflate(4, 4);
-            int hot = group.Contains(e.Location) ? 1 : -1;
-            if (hot != _macHot) { _macHot = hot; Invalidate(new System.Drawing.Rectangle(0, 0, group.Right + 4, _macTitleH)); }
+            int hot = MacHitLight(e.Location);
+            if (hot != _macHot) { _macHot = hot; Invalidate(new System.Drawing.Rectangle(0, 0, ClientSize.Width, _macTitleH)); }
+            System.Drawing.Rectangle tgr = ThemeToggleRect();
+            bool th = !tgr.IsEmpty && tgr.Contains(e.Location);
+            if (th != _themeHot) { _themeHot = th; Cursor = th ? Cursors.Hand : Cursors.Default; Invalidate(new System.Drawing.Rectangle(0, 0, ClientSize.Width, _macTitleH)); }
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            if (_macTitleH > 0 && _macHot >= 0) { _macHot = -1; Invalidate(new System.Drawing.Rectangle(0, 0, ClientSize.Width, _macTitleH)); }
+            if (_macTitleH > 0 && (_macHot >= 0 || _themeHot)) { _macHot = -1; _themeHot = false; Cursor = Cursors.Default; Invalidate(new System.Drawing.Rectangle(0, 0, ClientSize.Width, _macTitleH)); }
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -483,6 +636,7 @@ namespace HDTool
             if (_macTitleH <= 0 || e.Button != MouseButtons.Left || e.Y >= _macTitleH) return;
             int light = MacHitLight(e.Location);
             if (light >= 0) return; // xử lý ở OnMouseUp
+            if (ThemeToggleRect().Contains(e.Location)) return; // công tắc Sáng/Tối: xử lý ở OnMouseUp
             if (e.Clicks == 2 && MaximizeBox && _macSizable) { ToggleMacMaximize(); return; }
             ReleaseCapture();
             SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); // WM_NCLBUTTONDOWN + HTCAPTION: kéo cửa sổ
@@ -492,6 +646,8 @@ namespace HDTool
         {
             base.OnMouseUp(e);
             if (_macTitleH <= 0 || e.Button != MouseButtons.Left) return;
+            System.Drawing.Rectangle tgu = ThemeToggleRect();
+            if (!tgu.IsEmpty && tgu.Contains(e.Location)) { HDToolTheme.SetDark(!HDToolTheme.MacDark); return; }
             int light = MacHitLight(e.Location);
             if (light < 0 || !MacLightEnabled(light)) return;
             if (light == 0) Close();

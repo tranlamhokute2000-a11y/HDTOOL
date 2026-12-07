@@ -1,9 +1,44 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-04
-- **Phiên bản hiện tại**: **Version 138** (`HDTOOL_Setup_Version_138.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_137.exe` và `HDTOOL_Setup_Version_138.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-07
+- **Phiên bản hiện tại**: **Version 147** (`HDTOOL_Setup_Version_147.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_146.exe` và `HDTOOL_Setup_Version_147.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 000000000. VỪA LÀM — Bấm điểm cút trên mặt bằng + bảng chọn nhiều ô kiểu Excel cho mọi bảng (2026-12-07, Version 147, CHỜ THỬ TRONG REVIT 2025)
+- Sếp yêu cầu: (1) bấm vào điểm sinh cút trên mặt bằng Cấp nước để bỏ hoặc thêm cút; (2) mọi bảng giữ Shift / Ctrl chọn hàng loạt rồi tích / bỏ tích như Excel — áp cho TẤT CẢ bảng hiện có và MỌI bảng phát triển sau này.
+- Đã làm: `Source/HDToolGridMulti.cs` (mới; tự gắn cho mọi DataGridView trong `HDToolTheme.Skin`; Shift/Ctrl chọn, bấm ô tích trong vùng = cả vùng, phím cách, menu chuột phải Tích/Bỏ tích/Đặt giá trị ComboBox, `Defer` gộp làm mới bảng); `CadToWaterForm`/`CadToGasForm` đổi `BeginInvoke(FillTables)` -> `HDToolGridMulti.Defer`; `UpdateSheetListPreviewForm` thêm đồng bộ `CellValueChanged`; `CadWaterCanvas` (bấm đầu trục đứng = bật/tắt cút, chuột phải = menu hướng cút / thêm-bỏ trục đứng, quầng rê chuột + tooltip, `TakeLastEnd` để form chọn dòng). Không làm Preview Studio vì không đổi bố cục, chỉ thêm thao tác.
+- Kiểm tra ngoài Revit: `.agents/tools/ui-snap/ThuBang.cs` 12/12 đạt; `ChupNuoc.cs` (thêm bước V147): bấm đầu trục -> Elbow False, bấm lại -> True; bảng Đầu ống chọn 3 dòng bấm ô Cút -> bỏ 3/3, vẫn chọn 3 dòng (grid_multi.png). Shift/Ctrl + bấm chưa giả lập được (cần phím thật) — xem trên Revit. Build V147 0 lỗi. CHƯA commit.
+## 00000000. ĐÃ LÀM — Giao diện Web Portal + icon 3D kiểu Revit cho toàn bộ HDTOOL (2026-12-07, Version 144–145, SẾP ĐÃ CHỐT PREVIEW + "chốt code", CHỜ THỬ TRONG REVIT 2025)
+- Sếp yêu cầu làm lại giao diện toàn bộ form theo phong cách Web Portal; icon kiểu 3D Revit (chê ô màu "hoạt hình" và nét phẳng). Mẫu chốt: `PreviewStudio/HDTool_WebPortal.html`. Các phát triển về sau theo phong cách này.
+- Đã làm: `HDToolIcons3D.cs` (mới, icon 3D); `HDToolTheme.cs` (token `W(sáng, tối, ...)` bảng màu Portal + `TopBar/TopText/TopSub/TopHover`, bỏ `MD`, thêm `HDToolComboBorder` viền ComboBox Flat ở chế độ Sáng); `HDToolExternalEvent.cs` (thanh trên xanh đen 46px: logo HD, đường dẫn HDTOOL / Nhóm / Công cụ, chip ESC, Sáng|Tối, nút cửa sổ phẳng); `HDToolControls.cs` (`HDDraw.IconTile`, Header trắng phẳng + icon 3D, StepBar viên thuốc, Segmented chọn chữ Accent, ToolCard/KpiCard/EmptyState/Sidebar icon 3D); `HDToolIcons.Ribbon` ưu tiên 3D; `App.cs` sửa tooltip Nước (trục đứng chọn tay + cút chân).
+- Kiểm tra ngoài Revit (`ChupNuoc.cs`, cả Sáng và Tối, đã trả lại theme.txt của Sếp = dark): thanh trên, đầu trang, bước, KPI, bảng hiện đủ chữ. Build V144 rồi V145 (thêm viền ComboBox) 0 lỗi. CHƯA thử trong Revit, CHƯA commit.
+- V146 (Sếp: "Làm Menu luôn"): `HDToolMainForm` dựng lại thành trang Portal — ô tìm trên thanh trên (`HDToolBaseForm.TitleSlotWidth/TitleSlotRect` + `HDToolSearchBox.OnTopBar`, `PlaceSearch`), cột trái Điều hướng / Nhóm Panel / Gần đây + khung phiên bản, 4 ô số liệu, lưới thẻ 3/2/1 cột (`HDToolToolCard.OpenButton` + `Badge`: nhãn nhóm + nút "Mở công cụ"), bỏ chân trang, tắt cuộn ngang. Công cụ chụp mới `.agents/tools/ui-snap/ChupMenu.cs` (Sáng, tìm "ong", 1 nhóm, cửa sổ hẹp 800px, Tối): đủ chữ, không cắt. Build V146 0 lỗi. CHƯA thử trong Revit, CHƯA commit. Lưu ý: ảnh chụp DrawToBitmap không hiện chữ gợi ý "Tìm công cụ..." khi ô trống (lỗi thứ tự vẽ của DrawToBitmap) — cần nhìn trên Revit thật.
+
+## 0000000. VỪA LÀM — Trục đứng chọn tay + cút chân trục (2026-12-07, Version 142–143, SẾP ĐÃ CHỐT PREVIEW, CHỜ THỬ TRONG REVIT 2025)
+- Sếp yêu cầu: bỏ tự nhận diện trục đứng; tích / quét chọn điểm nút trục đứng đi lên hoặc xuống rồi nhập cao độ; nút sinh cút ở chân trục (như hình ống đứng có cút quay ngang). Chốt: chỉ đầu ống cụt, hướng cút chọn tay từng điểm (Đông/Tây/Bắc/Nam), chọn trên mặt bằng trong form.
+- Đã làm: `CadWaterRecognize` (bỏ tự tick leader / khung bình NL, thêm `WEnd.Elbow/ElbowDir`, `SnapDir/DirVec/DirName`); `CadWaterCanvas` (PickMode: bấm / kéo khung / Shift, chuột phải pan, vẽ ▲▼ cao độ + cút, hướng dẫn và chú thích tự xuống dòng); `CadToWaterForm` (seg "Xem | Chọn trục đứng", bỏ ô "Cao độ đầu ống đứng mặc định", bảng Đầu ống 7 cột, `pickBar` + `ApplyPick`, KPI "Trục đứng"); `CadWaterBuilder` (`FootElbow`: ống mồi ngang -> `NewElbowFitting` -> xoá ống mồi, đếm `FootElbows`). Preview: `PreviewStudio/HDTool_CadNuoc_GiaoDienMoi.html`.
+- Kiểm tra ngoài Revit (`ChupNuoc.cs` -> pick1.png, pick3d.png): 0 đầu tự tick; quét khung chọn 4 điểm, cao độ 1200 ▼ Xuống, sinh 4 cút, đổi hướng 1 điểm sang Bắc; 3D thấy trục + cút; tiêu đề cột / hướng dẫn / chú thích không bị cắt. V142 build xong, sửa chữ bị cắt -> build V143 0 lỗi. CHƯA thử trong Revit, CHƯA commit.
+- Rủi ro khi thử Revit: cút chân cần Routing Preferences có cút cho size đó; ống mồi xoá xong cút còn 1 đầu hở (đúng ý đồ).
+
+## 000000. ĐÃ LÀM — Nhớ hệ Revit đã chọn cho từng layer (2026-12-07, Version 141, CHỜ THỬ TRONG REVIT 2025)
+- Form Nước: đổi ô hệ của layer -> ghi `%APPDATA%\HDTOOL\cadwater_systems.txt` (theo layer + theo loại Lạnh/Nóng); lần sau tự chọn lại (`RememberedSysIndex`/`RememberSys` trong `CadToWaterForm.cs`). Chạy thử ngoài Revit: ghi file đúng (đã sao lưu/trả lại file nhớ thật). Build V141 0 lỗi. CHƯA commit.
+
+## 00000. ĐÃ LÀM — Chọn dòng soi ống + công tắc Sáng | Tối (2026-12-07, Version 140, SẾP ĐÃ CHỐT PREVIEW + CODE, CHỜ THỬ TRONG REVIT 2025)
+- Sếp yêu cầu: bấm dòng chưa có size để sửa thì mặt bằng zoom tới ống đó và ống sáng lên (làm cả cho form Gas); thêm nút bật/tắt giao diện Sáng / Tối.
+- Đã làm: `CadWaterCanvas` / `CadGasCanvas` thêm `Flash()` + `DrawFocus` (viền vàng nhấp nháy, vòng cam lan tỏa, nhãn "Đoạn #n"). `CadToWaterForm` (gridRuns, gridEnds) và `CadToGasForm` (gridRuns): `CellMouseDown` bấm ô nào cũng zoom + nhấp nháy, phím mũi tên qua `SelectionChanged` + `ContainsFocus`. `HDToolTheme.StrongRowSelect` (viền Accent + vạch cam dòng chọn).
+- Sáng | Tối: `HDToolTheme.MacDark` + `SetDark` (lưu `%APPDATA%\HDTOOL\theme.txt`, đổi màu ngay mọi cửa sổ đang mở bằng `Recolor`), `HDToolNative.LightTheme`; công tắc vẽ trên thanh tiêu đề Mac trong `HDToolBaseForm` (`HDToolExternalEvent.cs`). Canvas Nước theo `IsDark`.
+- Preview Studio `HDTool_CadNuoc_GiaoDienMoi.html`: thêm công tắc trên thanh tiêu đề, hiệu ứng nhấp nháy, bấm ô Size cũng zoom.
+- Kiểm tra ngoài Revit: `ChupNuoc.cs` (đã thêm chụp focus.png, dark0/dark1.png, light0.png) -> zoom đúng đoạn #29 thiếu size, tối/sáng đổi qua lại đúng. Build V140 0 lỗi. CHƯA thử trong Revit, CHƯA commit.
+- Còn lưu ý: ô combo Size trong bảng ở chế độ Tối vẽ nút xổ xuống màu sáng (giới hạn WinForms). Form Gas chưa chụp kiểm tra ngoài Revit (chỉ biên dịch).
+## 0000. ĐÃ LÀM — Nút mới "Dựng Ống Cấp Nước Từ CAD" (2026-12-07, Version 139, CHỜ SẾP THỬ TRONG REVIT 2025)
+- Đã code C# theo Preview Studio Mac Sáng Sếp chốt (`PreviewStudio/HDTool_CadNuoc_GiaoDienMoi.html`). Build V139 0 lỗi, đã đồng bộ Addins 2024/2025/2027. CHƯA thử trong Revit, CHƯA commit.
+- File mới: `Source/CadToWaterCommand.cs`, `CadToWaterForm.cs`, `CadWaterCanvas.cs`, `CadWaterService.cs`, `CadWaterRecognize.cs`, `CadWaterBuilder.cs`. Sửa: `App.cs` (nút `cmdHDToolCadToWater` panel 2 + `EnsureCadToWaterButtonDynamic`), `HDToolIcons.cs` (icon `cad2water`), `HDToolTheme.cs` (màu), `HDToolMainForm.cs` (mục Menu).
+- Yêu cầu Sếp đã chốt + thuật toán: xem SKILL.md mục Panel 2 số 5 (đầy đủ). Tóm tắt: nét đơn = tim ống, layer -> System Type; `D··` = PPR (đường kính ngoài), `DN··` = thép (danh định); ghi chú ưu tiên mũi tên > chữ trên thân > chữ cạnh đầu; lan truyền thẳng/cút rồi nhánh T (vàng), dừng ở côn; côn chỉ tại block; nhóm nét không ghi chú/côn/van -> xám; đầu ống có leader thiết bị / trong khung bình NL -> tick ống đứng; van tại block van (BreakCurve + nối 2 đầu); đoạn cụt ngắn kéo dài.
+- Chạy thử ngoài Revit khớp preview: `.agents/tools/cad-water-replay/ChayLaiNuoc.ps1 -Dwg "mau ban ve cap nuoc_01.dwg"` -> 55 đoạn, 17 cút, 14 tê, 7 côn, 4 van, 4 giao vượt, 7/20 đầu tick, 1 đoạn thiếu size. `ChupNuoc.cs` chụp form 4 tab: đủ chữ, KPI trải ngang vùng phải.
+- Phát hiện mới: chữ CAD mẫu là **TCVN3** -> `DecodeCad` giải mã sang Unicode (đọc cache Latin1).
+- Rủi ro cần xem khi Sếp thử: phụ kiện trên đoạn ngắn giữa côn và tê; van family khác nhau (tham số size, trục đầu nối); tê giảm size trên ống chính; Routing Preferences không có size PPR (báo trong tab Ghi chú / log).
+- Việc tiếp: Sếp thử Revit 2025 -> sửa theo `%LOCALAPPDATA%\HDTOOL\Logs\CadWater_build.log`.
 
 ## 000. Dọn dự án (2026-12-05)
 - Đã gỡ hẳn ứng dụng Văn phòng 3D `office-3d/` (Sếp: không liên quan tool): xoá thư mục `office-3d`, `MoVanPhongAgent3D.bat`, quy tắc `.agents/rules/01-event-log.md` và nhật ký `work/*/events.jsonl`. Không đụng mã HDTOOL, không cần build lại. Chưa commit.

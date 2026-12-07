@@ -361,12 +361,10 @@ namespace HDTool
             gridRuns.CurrentCellDirtyStateChanged += (s1_, e1_) => { if (gridRuns.IsCurrentCellDirty) gridRuns.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             gridMap.CellValueChanged += GridMap_CellValueChanged;
             gridRuns.CellValueChanged += GridRuns_CellValueChanged;
-            gridRuns.SelectionChanged += (s1_, e1_) =>
-            {
-                if (_filling || gridRuns.CurrentRow == null || _net == null) return;
-                int id = gridRuns.CurrentRow.Index;
-                if (id != canvas.SelectedRun) { canvas.SelectedRun = id; canvas.FitRun(id); }
-            };
+            // Bấm / gõ vào bất kỳ ô nào của dòng (kể cả ô chọn Type) -> canvas zoom tới tuyến + nhấp nháy (V140)
+            gridRuns.CellMouseDown += (s1_, e1_) => { if (e1_.RowIndex >= 0) FocusRunRow(e1_.RowIndex, true); };
+            gridRuns.SelectionChanged += (s1_, e1_) => { if (!_filling && gridRuns.ContainsFocus && gridRuns.CurrentRow != null) FocusRunRow(gridRuns.CurrentRow.Index, false); };
+            HDToolTheme.StrongRowSelect(gridRuns);
             bLoad.Click += (s1_, e1_) => LoadRefnetFamily();
             btnBuild.Click += (s1_, e1_) => Build();
             bClose.Click += (s1_, e1_) => Close();
@@ -714,7 +712,7 @@ namespace HDTool
             string k = gridMap.Rows[e.RowIndex].Tag as string; if (k == null) return;
             string v = Convert.ToString(gridMap.Rows[e.RowIndex].Cells[2].Value);
             _keyType[k] = v == NONE ? "" : v;
-            BeginInvoke((MethodInvoker)FillTables);
+            HDToolGridMulti.Defer(this, FillTables);
         }
 
         private void GridRuns_CellValueChanged(object sender, DataGridViewCellEventArgs e)
@@ -726,7 +724,15 @@ namespace HDTool
             if (v == NONE) v = "";
             string mapped; _keyType.TryGetValue(r.Key ?? "", out mapped);
             r.ManualType = (r.HasLabel && v == mapped) ? "" : v;
-            BeginInvoke((MethodInvoker)(() => { FillTables(); SelectRunRow(id); }));
+            HDToolGridMulti.Defer(this, () => { FillTables(); SelectRunRow(id); });
+        }
+
+        /// <summary>Dòng bảng Tuyến ống -> zoom canvas tới tuyến đó và cho nhấp nháy. force = người dùng bấm chuột (luôn nhấp nháy lại).</summary>
+        private void FocusRunRow(int id, bool force)
+        {
+            if (_net == null || id < 0 || id >= _net.Runs.Count) return;
+            if (!force && id == canvas.SelectedRun) return;
+            canvas.SelectedRun = id; canvas.FitRun(id); canvas.Flash();
         }
 
         private void SelectRunRow(int id)

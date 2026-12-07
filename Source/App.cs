@@ -101,6 +101,11 @@ namespace HDTool
                 cmdHDToolCadToGas_Data.LargeImage = HDToolIcons.Ribbon("cad2gas", 32);
                 cmdHDToolCadToGas_Data.Image = HDToolIcons.Ribbon("cad2gas", 16);
                 panel_2.AddItem(cmdHDToolCadToGas_Data);
+                PushButtonData cmdHDToolCadToWater_Data = new PushButtonData("cmdHDToolCadToWater", "Dựng Ống Cấp\nNước Từ CAD", assemblyPath, "HDTool.CadToWaterCommand");
+                cmdHDToolCadToWater_Data.ToolTip = WaterTooltip;
+                cmdHDToolCadToWater_Data.LargeImage = HDToolIcons.Ribbon("cad2water", 32);
+                cmdHDToolCadToWater_Data.Image = HDToolIcons.Ribbon("cad2water", 16);
+                panel_2.AddItem(cmdHDToolCadToWater_Data);
 
                 // ==================================================================
                 // PANEL 3 : QUẢN LÝ BẢN VẼ & SHEET
@@ -274,6 +279,7 @@ namespace HDTool
                 }
                 EnsureCadToDuctButtonDynamic(uiapp, panels);
                 EnsureCadToGasButtonDynamic(uiapp, panels);
+                EnsureCadToWaterButtonDynamic(uiapp, panels);
                 EnsureExportCadButtonDynamic(uiapp, panels);
                 EnsureFamilyPaletteButtonDynamic(uiapp, panels);
             }
@@ -337,6 +343,40 @@ namespace HDTool
         }
 
         public const string GasTooltip = "[HDTOOL] Nhận diện tuyến ống gas VRV 1 nét theo layer trong CAD Link, đọc ghi chú size (ưu tiên mũi tên, lan truyền qua cút, dừng ở refnet), dựng ống theo Type gas có sẵn (Ø41.3), cút chếch theo Routing Preferences và bộ chia DAIKIN Refnet.";
+
+        public const string WaterTooltip = "[HDTOOL] Dựng hệ thống cấp nước sinh hoạt lạnh / nóng từ CAD Link theo layer (nét đơn = tim ống). Size theo ghi chú: mũi tên > chữ trên thân ống > chữ cạnh đầu ống, lan truyền thẳng / qua cút / sang nhánh tê, dừng ở côn. D·· = ống PPR (đường kính ngoài), DN·· = ống thép. Cút, tê, côn theo Routing Preferences; van tại block van; trục đứng chọn tay (khoanh vùng, cao độ, lên / xuống) + cút chân trục.";
+
+        /// <summary>Bơm nút Dựng Ống Cấp Nước Từ CAD vào Panel Khối Lượng MEP khi Hot Reload</summary>
+        public static void EnsureCadToWaterButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)
+        {
+            try
+            {
+                if (uiapp == null) return;
+                if (panels == null) panels = uiapp.GetRibbonPanels("HDTOOL");
+                if (panels == null) return;
+                foreach (RibbonPanel p in panels)
+                {
+                    if (!p.Name.Equals("Khối Lượng MEP", StringComparison.OrdinalIgnoreCase)) continue;
+                    foreach (RibbonItem it in p.GetItems())
+                        if (it != null && it.Name.Equals("cmdHDToolCadToWater", StringComparison.OrdinalIgnoreCase)) return;
+                    string assemblyPath = Assembly.GetExecutingAssembly().Location;
+                    foreach (RibbonItem ri in p.GetItems())
+                    {
+                        PushButton pb = ri as PushButton;
+                        if (pb != null && !string.IsNullOrEmpty(pb.AssemblyName) && System.IO.File.Exists(pb.AssemblyName)) { assemblyPath = pb.AssemblyName; break; }
+                    }
+                    string cls = HDToolHotSlots.ResolveClass("HDTool.CadToWaterCommand");
+                    if (cls == null) return;
+                    PushButtonData btnData = new PushButtonData("cmdHDToolCadToWater", "Dựng Ống Cấp\nNước Từ CAD", assemblyPath, cls);
+                    btnData.ToolTip = WaterTooltip;
+                    btnData.LargeImage = HDToolIcons.Ribbon("cad2water", 32);
+                    btnData.Image = HDToolIcons.Ribbon("cad2water", 16);
+                    p.AddItem(btnData);
+                    break;
+                }
+            }
+            catch { }
+        }
 
         /// <summary>Bơm nút Dựng Ống Gas Từ CAD vào Panel Khối Lượng MEP khi Hot Reload</summary>
         public static void EnsureCadToGasButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)

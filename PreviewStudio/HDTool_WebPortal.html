@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HDTOOL - Preview Studio · Giao diện Web Portal (Version 144)</title>
+<style>
+:root{
+  --pri:#4F46E5; --priH:#4338CA; --priSoft:#EEF2FF; --priText:#3730A3;
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F8FAFC; --line:#E4E7EF; --line2:#EEF1F6;
+  --text:#0F172A; --text2:#475569; --text3:#94A3B8;
+  --top:#0F172A; --topText:#E2E8F0; --topSub:#94A3B8; --topLine:#1E293B; --topHover:#1E293B;
+  --ok:#16A34A; --okSoft:#DCFCE7; --warn:#D97706; --warnSoft:#FEF3C7; --err:#DC2626; --errSoft:#FEE2E2;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.05);
+  --r:10px;
+}
+body.dark{
+  --bg:#0B1120; --surface:#111827; --surface2:#0F172A; --line:#1F2937; --line2:#172033;
+  --text:#E5E7EB; --text2:#A3AEC2; --text3:#64748B;
+  --top:#020617; --topText:#E2E8F0; --topSub:#7C8AA5; --topLine:#111827; --topHover:#1E293B;
+  --priSoft:#1E1B4B; --priText:#C7D2FE; --okSoft:#052E16; --warnSoft:#3A2605; --errSoft:#3B0A0A;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;background:#D9DEE7;color:var(--text);transition:background .2s}
+body.dark{background:#05070D}
+button{font-family:inherit;font-size:13px;cursor:pointer}
+input,select{font-family:inherit;font-size:13px}
+
+/* ===== Thanh studio ===== */
+.studio{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #CBD2DE;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+body.dark .studio{background:#0F172A;border-color:#1F2937;color:#E5E7EB}
+.studio h1{font-size:15px;margin:0;white-space:nowrap}
+.studio .sub{color:#64748B;font-size:12px}
+.tabs{display:flex;gap:4px;background:#EEF1F6;padding:3px;border-radius:9px}
+body.dark .tabs{background:#1E293B}
+.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:7px;color:#475569;white-space:nowrap}
+body.dark .tabs button{color:#A3AEC2}
+.tabs button.on{background:#fff;color:#0F172A;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+body.dark .tabs button.on{background:#334155;color:#fff}
+.sw{display:flex;gap:6px;align-items:center;color:#64748B;font-size:12px}
+.sw i{width:20px;height:20px;border-radius:6px;display:inline-block;cursor:pointer;border:2px solid transparent}
+.sw i.on{border-color:#0F172A;box-shadow:0 0 0 2px #fff inset}
+body.dark .sw i.on{border-color:#fff}
+.chot{margin-left:auto;background:#16A34A;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:700;white-space:nowrap}
+.stage{padding:22px;display:flex;justify-content:center}
+.view{display:none}.view.on{display:block}
+.note{max-width:1360px;margin:0 auto 14px;color:#334155;font-size:12.5px;line-height:1.55;background:#fff;border:1px solid #CBD2DE;border-radius:10px;padding:10px 14px}
+body.dark .note{background:#111827;border-color:#1F2937;color:#A3AEC2}
+.note b{color:inherit}
+
+/* ===== Icon ô app (dùng cho Ribbon, Menu, Header form) ===== */
+.ic{--ink:#1E293B;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+body.dark .ic{--ink:#CBD5E1}
+.ic svg{width:100%;height:100%;fill:none;stroke:none;overflow:visible}
+.ic svg .a{stroke:var(--acc);stroke-width:1.8}
+.ic svg .f{fill:var(--acc);stroke:none}
+.ic svg .fa{fill:var(--acc);stroke:var(--acc)}
+.ic svg .d{stroke-dasharray:3 2}
+.ic.s32{width:32px;height:32px}
+.ic.s16{width:16px;height:16px}
+.ic.s16 svg{stroke-width:2.1}.ic.s16 svg .a{stroke-width:2.4}
+.ic.s28,.ic.s40{background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+.ic.s28{width:28px;height:28px;padding:4px}
+.ic.s40{width:40px;height:40px;padding:6px}
+.revit .ic{--ink:#1E293B}
+.ic.err{--acc:#DC2626}
+
+/* ===== Ribbon Revit mô phỏng ===== */
+.revit{width:1360px;background:#fff;border:1px solid #B9C1CE;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.rv-tabs{display:flex;background:#2B3442;color:#E3E7EE;font-size:12.5px}
+.rv-tabs span{padding:6px 12px}
+.rv-tabs .file{background:#1E6FC9;color:#fff}
+.rv-tabs .act{background:#F3F5F8;color:#0F172A;font-weight:600}
+.ribbon{display:flex;background:#F3F5F8;border-bottom:1px solid #C9CFD8;min-height:112px}
+.panel{display:flex;flex-direction:column;border-right:1px solid #D3D8E0}
+.panel .btns{display:flex;gap:2px;padding:6px 6px 0;flex:1;align-items:flex-start}
+.panel .ttl{font-size:11.5px;color:#334155;text-align:center;padding:3px 8px 4px;background:#E7EBF1;white-space:nowrap}
+.rb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 6px;border-radius:5px;min-width:62px;border:1px solid transparent;position:relative}
+.rb:hover{background:#DCEBFB;border-color:#9CC3EE}
+.rb .lb{font-size:11.5px;text-align:center;line-height:1.2;color:#0F172A;white-space:nowrap}
+.rb .tip{display:none;position:absolute;top:100%;left:0;z-index:9;width:300px;background:#fff;border:1px solid #B9C1CE;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:10px 12px;border-radius:6px;font-size:12px;color:#334155;line-height:1.45;text-align:left;white-space:normal}
+.rb:hover .tip{display:block}
+.rb .tip b{display:flex;align-items:center;gap:8px;color:#0F172A;margin-bottom:6px;font-size:12.5px}
+.rv-body{height:150px;background:repeating-linear-gradient(0deg,#fff 0 23px,#F1F4F8 23px 24px)}
+.legend16{display:flex;gap:18px;align-items:center;padding:12px 16px;border-top:1px solid #E2E6EC;background:#FAFBFC;font-size:12px;color:#475569;flex-wrap:wrap}
+.legend16 span{display:flex;align-items:center;gap:6px}
+
+/* ===== Khung cửa sổ Web Portal (dùng chung mọi form) ===== */
+.win{background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.28),0 0 0 1px rgba(15,23,42,.12);display:flex;flex-direction:column}
+.topbar{height:52px;background:var(--top);display:flex;align-items:center;gap:12px;padding:0 6px 0 14px;color:var(--topText);flex:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.brand .logo{width:28px;height:28px;border-radius:7px;background:var(--pri);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--topSub);white-space:nowrap;overflow:hidden}
+.crumb b{color:var(--topText);font-weight:600}
+.crumb .sep{opacity:.5}
+.tb-sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--topHover);border:1px solid #334155;border-radius:8px;padding:0 10px;height:32px;width:300px;color:var(--topSub)}
+.search input{background:transparent;border:0;outline:0;color:var(--topText);width:100%}
+.search kbd{font-size:10.5px;border:1px solid #475569;border-radius:4px;padding:0 5px;color:var(--topSub)}
+.theme{display:flex;background:var(--topHover);border-radius:8px;padding:3px;gap:2px}
+.theme button{border:0;background:transparent;color:var(--topSub);padding:4px 11px;border-radius:6px;font-size:12px}
+.theme button.on{background:var(--pri);color:#fff;font-weight:600}
+.esc{font-size:11.5px;color:var(--topSub);border:1px solid #334155;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.wc{display:flex}
+.wc span{width:42px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--topSub);border-radius:6px}
+.wc span:hover{background:var(--topHover);color:#fff}
+.wc span.x:hover{background:#DC2626;color:#fff}
+.wc svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.4;fill:none}
+
+/* trang + thẻ */
+.pagehead{display:flex;align-items:center;gap:14px;padding:16px 22px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.pagehead h2{margin:0;font-size:18px;font-weight:700}
+.pagehead p{margin:2px 0 0;color:var(--text2);font-size:12.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line2);font-weight:700}
+.card-h small{font-weight:400;color:var(--text3)}
+.card-b{padding:12px 14px}
+.lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin:0 0 6px}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px}
+.inp{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:0 10px}
+.inp:focus{outline:2px solid var(--priSoft);border-color:var(--pri)}
+.btn{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 14px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--priH);color:#fff}
+.btn.big{height:40px;padding:0 22px;font-size:14px}
+.btn.ghost{background:transparent}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okSoft);color:var(--ok)}.pill.warn{background:var(--warnSoft);color:var(--warn)}.pill.err{background:var(--errSoft);color:var(--err)}.pill.pri{background:var(--priSoft);color:var(--priText)}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--text2);padding:5px 11px;border-radius:6px;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--pri);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ptabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 12px}
+.ptabs button{border:0;background:transparent;padding:10px 10px 9px;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap}
+.ptabs button.on{color:var(--pri);border-color:var(--pri);font-weight:700}
+.ptabs .cnt{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:11px;margin-left:4px;color:var(--text2)}
+.ptabs button.on .cnt{background:var(--priSoft);border-color:transparent;color:var(--priText)}
+table.t{width:100%;border-collapse:collapse}
+table.t th{position:sticky;top:0;background:var(--surface2);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.t tr:hover td{background:var(--surface2)}
+table.t tr.sel td{background:var(--priSoft)}
+table.t tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+table.t tr.bad td{background:var(--errSoft)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.status{height:52px;flex:none;background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 18px}
+
+/* ===== Menu Portal ===== */
+.portal{width:1240px;height:780px}
+.pbody{flex:1;display:grid;grid-template-columns:232px 1fr;min-height:0}
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.nav .lbl{padding:6px 10px 6px;margin:6px 0 2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--text2);text-decoration:none;cursor:pointer;white-space:nowrap}
+.nav a:hover{background:var(--surface2);color:var(--text)}
+.nav a.on{background:var(--priSoft);color:var(--priText);font-weight:700}
+.nav a .n{margin-left:auto;font-size:11px;color:var(--text3)}
+.nav .foot{margin-top:auto;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:12px;color:var(--text2);line-height:1.5}
+.main{overflow:auto;padding:22px 26px}
+.hello{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
+.hello h2{margin:0;font-size:22px}
+.hello p{margin:4px 0 0;color:var(--text2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stat .v{font-size:20px;font-weight:700}
+.stat .k{font-size:12px;color:var(--text2)}
+.sec{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.sec h3{margin:0;font-size:14px}
+.sec .line{flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.tool{padding:14px;display:flex;flex-direction:column;gap:10px;transition:.15s;cursor:pointer}
+.tool:hover{border-color:var(--pri);transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,70,229,.14)}
+.tool .hd{display:flex;align-items:center;gap:12px}
+.tool .nm{font-weight:700;font-size:14px}
+.tool .ds{color:var(--text2);font-size:12.5px;line-height:1.5}
+.tool .ft{display:flex;align-items:center;gap:8px;margin-top:auto}
+.tool .ft .btn{height:30px;margin-left:auto}
+
+/* ===== Form mẫu: Cấp Nước ===== */
+.wform{width:1360px;height:860px}
+.fbody{flex:1;display:grid;grid-template-columns:330px minmax(0,1fr) 470px;grid-template-rows:auto minmax(0,1fr);gap:12px 14px;padding:14px;min-height:0}
+.fbody .side{grid-row:1/3}.fbody .kpis{grid-column:2/4}
+.side{overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.steps{display:flex;align-items:center;gap:6px;margin-left:auto}
+.st{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text2);font-size:12.5px;white-space:nowrap}
+.st i{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--line)}
+.st.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.cur{border-color:var(--pri);color:var(--priText);background:var(--priSoft);font-weight:700}
+.st.cur i{background:var(--pri);border-color:var(--pri);color:#fff}
+.st-sep{width:14px;height:1px;background:var(--line)}
+.layer{border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px}
+.layer .top{display:flex;align-items:center;gap:8px;font-weight:600}
+.layer .meta{font-size:11.5px;color:var(--text3);margin:3px 0 7px 22px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{padding:10px 12px;display:flex;gap:10px;align-items:center}
+.kpi .v{font-size:18px;font-weight:700}
+.kpi .k{font-size:11.5px;color:var(--text2);white-space:nowrap}
+.kpi .u{font-size:11.5px;color:var(--text3);font-weight:400}
+.mid{display:contents}
+.cvcard{flex:1;display:flex;flex-direction:column;min-height:0}
+.cvbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.cv{flex:1;position:relative;background:var(--surface2);border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.cv svg{width:100%;height:100%}
+.cvhint{position:absolute;left:10px;top:8px;font-size:11.5px;color:var(--text3)}
+.tcard{display:flex;flex-direction:column;min-height:0}
+.tscroll{flex:1;overflow:auto}
+.pk{border-top:1px solid var(--line2);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pk .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sum{padding:10px 12px;color:var(--text2);font-size:12px;line-height:1.5;border-top:1px solid var(--line2)}
+
+/* ===== Hộp thoại nhỏ ===== */
+.dlg{width:560px}
+.dlg .body{padding:20px 22px;display:flex;flex-direction:column;gap:14px;background:var(--surface)}
+.ver{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:72%;background:var(--pri);border-radius:99px}
+.chk{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text2)}
+.chk div{display:flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="studio">
+  <h1>HDTOOL Preview Studio · Web Portal</h1>
+  <span class="sub">Version 144 (chờ chốt)</span>
+  <div class="tabs" id="tabs">
+    <button class="on" data-v="v1">1. Thanh Ribbon</button>
+    <button data-v="v2">2. Menu HDTOOL (Portal)</button>
+    <button data-v="v3">3. Form công cụ mẫu</button>
+    <button data-v="v4">4. Hộp thoại nhỏ</button>
+  </div>
+  <div class="sw">Màu chính:
+    <i data-c="#4F46E5,#4338CA" style="background:#4F46E5" class="on" title="Chàm (mặc định)"></i>
+    <i data-c="#2563EB,#1D4ED8" style="background:#2563EB" title="Xanh dương"></i>
+    <i data-c="#0D9488,#0F766E" style="background:#0D9488" title="Xanh ngọc"></i>
+    <i data-c="#EA580C,#C2410C" style="background:#EA580C" title="Cam"></i>
+  </div>
+  <div class="sw">Giao diện: <div class="seg" id="thSt"><button class="on" data-d="0">Sáng</button><button data-d="1">Tối</button></div></div>
+  <button class="chot" id="chot">CHỐT &amp; XUẤT CẤU HÌNH</button>
+</div>
+
+<div class="stage">
+<!-- ================= 1. RIBBON ================= -->
+<div class="view on" id="v1">
+  <div class="note"><b>Thanh Ribbon:</b> Revit tự vẽ nền và khung Ribbon nên chỉ đổi được icon, tên nút, Panel. Icon mới kiểu <b>3D Revit</b>: khối isometric 3 mặt sáng / vừa / tối, ống tròn đổ bóng, viền mảnh xám đậm như icon gốc của Revit. Ống nước xanh, ống gas đồng, ống gió tôn mạ, van tay quay đỏ, Excel xanh lá, Σ = khối lượng, tờ giấy đỏ = bản vẽ CAD. Cùng bộ icon dùng lại trong Menu Portal và đầu form (đặt trong ô xám viền mảnh). Thứ tự nút, Panel giữ nguyên. Di chuột lên nút để xem Tooltip.</div>
+  <div class="revit">
+    <div class="rv-tabs"><span class="file">File</span><span>Architecture</span><span>Structure</span><span>Systems</span><span>Insert</span><span>Annotate</span><span>Analyze</span><span>Massing &amp; Site</span><span>Collaborate</span><span>View</span><span>Manage</span><span>Add-Ins</span><span class="act">HDTOOL</span><span>Modify</span></div>
+    <div class="ribbon" id="ribbon"></div>
+    <div class="legend16" id="leg16"></div>
+    <div class="rv-body"></div>
+  </div>
+</div>
+
+<!-- ================= 2. MENU PORTAL ================= -->
+<div class="view" id="v2">
+  <div class="note"><b>Menu HDTOOL = trang Portal:</b> thanh trên xanh đen (logo, đường dẫn, ô tìm công cụ, Sáng | Tối, nút cửa sổ phẳng kiểu web), cột trái điều hướng theo nhóm Panel, giữa là lưới thẻ công cụ (icon, tên, mô tả, nút Mở). Gõ vào ô tìm để lọc thẻ. Cửa sổ vẫn Modeless, ESC để đóng.</div>
+  <div class="win portal">
+    <div class="topbar">
+      <div class="brand"><div class="logo">HD</div>HDTOOL</div>
+      <div class="crumb"><span class="sep">/</span><b>Portal</b></div>
+      <div class="tb-sp"></div>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Tìm công cụ..."><kbd>Ctrl F</kbd></div>
+      <div class="theme thm"><button class="on" data-d="0">Sáng</button><button data-d="1">Tối</button></div>
+      <span class="esc">ESC để đóng</span>
+      <div class="wc"><span><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></span><span><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></span><span class="x"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></span></div>
+    </div>
+    <div class="pbody">
+      <div class="nav" id="nav"></div>
+      <div class="main" id="pmain"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 3. FORM MẪU ================= -->
+<div class="view" id="v3">
+  <div class="note"><b>Form công cụ (áp cho MỌI cửa sổ HDTOOL):</b> thanh trên xanh đen thay thanh tiêu đề Mac 3 nút tròn: logo, đường dẫn <i>HDTOOL / Nhóm Panel / Tên công cụ</i>, Sáng | Tối, nút cửa sổ phẳng. Dưới là đầu trang trắng (icon, tên, mô tả, các bước dạng viên thuốc), nội dung nền xám nhạt chia thẻ trắng bo 10px có bóng nhẹ, tiêu đề nhóm chữ in hoa nhỏ, bảng tiêu đề in hoa xám, tab gạch chân màu chính, chân trạng thái + nút chính. Bố cục từng form giữ nguyên, chỉ đổi giao diện.</div>
+  <div class="win wform">
+    <div class="topbar">
+      <div class="brand"><div class="logo">HD</div>HDTOOL</div>
+      <div class="crumb"><span class="sep">/</span>Khối Lượng MEP<span class="sep">/</span><b>Dựng Ống Cấp Nước Từ CAD</b></div>
+      <div class="tb-sp"></div>
+      <div class="theme thm"><button class="on" data-d="0">Sáng</button><button data-d="1">Tối</button></div>
+      <span class="esc">ESC để đóng</span>
+      <div class="wc"><span><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></span><span><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></span><span class="x"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></span></div>
+    </div>
+    <div class="pagehead">
+      <span class="ic s40" data-i="cad2water"></span>
+      <div><h2>Dựng Ống Cấp Nước Từ CAD</h2><p>Nét đơn CAD = tim ống · size theo ghi chú · không khoá Revit</p></div>
+      <div class="steps">
+        <span class="st done"><i>&#10003;</i>Quét CAD</span><span class="st-sep"></span>
+        <span class="st cur"><i>2</i>Kiểm tra size</span><span class="st-sep"></span>
+        <span class="st"><i>3</i>Thiết lập Revit</span><span class="st-sep"></span>
+        <span class="st"><i>4</i>Dựng mô hình</span>
+      </div>
+    </div>
+    <div class="fbody">
+      <div class="side">
+        <div class="card"><div class="card-b">
+          <p class="lbl">Nguồn CAD</p>
+          <div style="display:flex;gap:8px"><select class="inp"><option>mau ban ve cap nuoc_01.dwg</option></select><button class="btn">Pick CAD</button></div>
+        </div></div>
+        <div class="card"><div class="card-b">
+          <p class="lbl">Layer ống → Hệ thống Revit</p>
+          <div class="layer"><div class="top"><input type="checkbox" checked> Ekeh-jyosui <span class="pill pri" style="margin-left:auto">Lạnh</span></div><div class="meta">24 nét · 23 ghi chú size · 41 đoạn dựng</div><select class="inp"><option>Domestic Cold Water</option></select></div>
+          <div class="layer"><div class="top"><input type="checkbox" checked> 3 <span class="pill err" style="margin-left:auto">Nóng</span></div><div class="meta">12 nét · 5 ghi chú size · 14 đoạn dựng</div><select class="inp"><option>Domestic Hot Water</option></select></div>
+          <button class="btn pri" style="width:100%;margin-top:4px">Quét Toàn Bộ CAD</button>
+          <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1">Pick chọn tuyến</button><button class="btn" style="flex:1">Quét vùng (Box)</button></div>
+        </div></div>
+        <div class="card"><div class="card-b">
+          <p class="lbl">Thiết lập Revit</p>
+          <div class="fld"><label>Tầng</label><select class="inp"><option>LEVEL 01</option></select></div>
+          <div class="fld"><label>Cao độ tim ống ngang so với tầng *</label><div style="display:flex;gap:8px;align-items:center"><input class="inp" value="2900" style="width:110px"> <span style="color:var(--text3)">mm</span></div></div>
+        </div></div>
+      </div>
+      <div class="mid">
+        <div class="kpis">
+          <div class="card kpi"><span class="ic s28" data-i="hash"></span><div><div class="k">Đoạn ống</div><div class="v">55 <span class="u">đoạn</span></div></div></div>
+          <div class="card kpi"><span class="ic s28" data-i="ruler"></span><div><div class="k">Tổng chiều dài</div><div class="v">43.4 <span class="u">m</span></div></div></div>
+          <div class="card kpi"><span class="ic s28" data-i="pipe"></span><div><div class="k">Cút · Tê · Côn</div><div class="v">17·14·7</div></div></div>
+          <div class="card kpi"><span class="ic s28" data-i="valve"></span><div><div class="k">Trục đứng</div><div class="v">4 <span class="u">/ 20 đầu</span></div></div></div>
+          <div class="card kpi"><span class="ic s28" data-i="warn"></span><div><div class="k">Cần xử lý</div><div class="v" style="color:var(--err)">1 <span class="u">đoạn</span></div></div></div>
+        </div>
+        <div class="card cvcard">
+          <div class="cvbar">
+            <div class="seg"><button class="on">2D</button><button>3D</button></div>
+            <div class="seg"><button class="on">Màu size</button><button>Màu hệ</button></div>
+            <div class="seg"><button class="on">Xem</button><button>Chọn trục đứng</button></div>
+            <button class="btn" style="margin-left:auto;height:30px">Vừa khung</button>
+          </div>
+          <div class="cv">
+            <span class="cvhint">Lăn: zoom · Kéo: pan · Bấm đúp: vừa khung · Bấm vào ống để xem dòng</span>
+            <svg viewBox="0 0 560 420">
+              <g fill="none" stroke-linecap="round" stroke-width="3.5">
+                <path d="M70 60V160H470V60" stroke="#16A34A"/><path d="M120 60V130H420V60" stroke="#16A34A"/>
+                <path d="M200 130H360" stroke="#0EA5E9"/><path d="M280 130V250H480" stroke="#0EA5E9"/>
+                <path d="M200 160V330H330V290" stroke="#16A34A"/><path d="M360 290V400" stroke="#16A34A"/>
+                <path d="M250 200V260" stroke="#DC2626" stroke-dasharray="7 5"/>
+              </g>
+              <rect x="226" y="124" width="10" height="10" fill="#F59E0B"/><rect x="322" y="124" width="10" height="10" fill="#F59E0B"/>
+              <g fill="none" stroke="#EA580C" stroke-width="2"><circle cx="330" cy="290" r="7"/><circle cx="360" cy="290" r="7"/></g>
+              <g fill="#EA580C" font-size="11" font-weight="700"><text x="340" y="312">▼1200</text></g>
+              <circle cx="250" cy="230" r="22" fill="none" stroke="#FF8C00" stroke-width="2.5"/>
+              <rect x="276" y="200" width="160" height="22" rx="5" fill="#DC2626"/><text x="284" y="215" fill="#fff" font-size="12" font-weight="700">Đoạn #29 · CHƯA CÓ SIZE</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="card tcard">
+        <div class="ptabs"><button>Ghi chú<span class="cnt">3</span></button><button>Đoạn ống<span class="cnt">55</span></button><button class="on">Đầu ống<span class="cnt">20</span></button><button>Cảnh báo<span class="cnt">11</span></button></div>
+        <div class="tscroll">
+          <table class="t">
+            <thead><tr><th>Trục</th><th>Hệ</th><th>Size</th><th>Cao độ</th><th>Đi</th><th>Cút</th><th>Hướng cút</th></tr></thead>
+            <tbody id="ends"></tbody>
+          </table>
+        </div>
+        <div class="pk">
+          <div style="font-weight:700;color:var(--warn)">Đã quét chọn 4 điểm</div>
+          <div class="row"><span>Cao độ đầu</span><input class="inp" value="1200" style="width:80px"><span style="color:var(--text3)">mm</span><button class="btn pri">Áp cao độ</button></div>
+          <div class="row"><button class="btn">Sinh cút chân</button><button class="btn">Bỏ cút</button><button class="btn">Bỏ trục đứng</button></div>
+        </div>
+        <div class="sum">Bật [Chọn trục đứng] trên mặt bằng: bấm đầu ống để tích, kéo khung để quét chọn nhiều điểm.</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="pill err">● Còn 1 đoạn ống chưa có size (dòng đỏ): chọn ở cột Size bảng Đoạn ống.</span>
+      <div class="tb-sp"></div>
+      <button class="btn big">Đóng (ESC)</button>
+      <button class="btn pri big">Dựng Mô Hình Revit 3D</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 4. HỘP THOẠI NHỎ ================= -->
+<div class="view" id="v4">
+  <div class="note"><b>Hộp thoại nhỏ</b> (Cập Nhật Tool, thông báo, hỏi xác nhận): cùng thanh trên xanh đen nhưng gọn (form hẹp dưới 520px ẩn ô Sáng | Tối, chỉ còn tên + nút đóng), thân trắng, nút chính màu chính bên phải.</div>
+  <div class="win dlg">
+    <div class="topbar">
+      <div class="brand"><div class="logo">HD</div>HDTOOL</div>
+      <div class="crumb"><span class="sep">/</span><b>Cập Nhật Tool</b></div>
+      <div class="tb-sp"></div>
+      <span class="esc">ESC</span>
+      <div class="wc"><span class="x"><svg viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></span></div>
+    </div>
+    <div class="body">
+      <div class="ver"><span class="ic s40" data-i="update"></span><div style="flex:1"><div style="font-weight:700;font-size:15px">Đang nạp Version 144</div><div style="color:var(--text2);font-size:12.5px;margin:3px 0 8px">Hot Reload, không cần tắt Revit</div><div class="bar"><i></i></div></div></div>
+      <div class="chk"><div><span class="pill ok">OK</span> Đồng bộ HDTOOL.dll vào Addins 2024 / 2025</div><div><span class="pill ok">OK</span> Nạp lại Ribbon</div><div><span class="pill warn">Chờ</span> Đóng cửa sổ HDTOOL cũ đang mở</div></div>
+    </div>
+    <div class="status" style="justify-content:flex-end"><button class="btn">Để sau</button><button class="btn pri">Cập nhật ngay</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== Icon 3D kiểu Revit: khối isometric 3 mặt sáng / vừa / tối, ống tròn đổ bóng, viền mảnh xám đậm =====
+const O='#334155', N=v=>(+v).toFixed(2);
+const poly=(pts,fill)=>`<polygon points="${pts.map(p=>N(p[0])+','+N(p[1])).join(' ')}" fill="${fill}" stroke="${O}" stroke-width=".6" stroke-linejoin="round"/>`;
+// khối hộp: đỉnh đáy trước (cx,cy), a = cạnh sang trái-sau, b = cạnh sang phải-sau, h = cao, c = [nóc, mặt trái, mặt phải]
+function box(cx,cy,a,b,h,c){const L=[-.866*a,-.5*a],R=[.866*b,-.5*b],p0=[cx,cy],pL=[cx+L[0],cy+L[1]],pR=[cx+R[0],cy+R[1]],pLR=[pL[0]+R[0],pL[1]+R[1]],u=p=>[p[0],p[1]-h];
+  return poly([p0,pL,u(pL),u(p0)],c[1])+poly([p0,pR,u(pR),u(p0)],c[2])+poly([u(p0),u(pL),u(pLR),u(pR)],c[0]);}
+// ống tròn theo đường bất kỳ: viền + 3 lớp tối / vừa / sáng
+function tube(d,c,w){const sw=(col,k,t)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${N(k)}" stroke-linejoin="round"${t?` transform="translate(${N(-w*.1)},${N(-w*.14)})"`:''}/>`;return sw(O,w+1.1)+sw(c[0],w)+sw(c[1],w*.62)+sw(c[2],w*.22,1);}
+const WAT=['#1C5D93','#3D97D6','#D4EEFD'], GAS=['#7C2D12','#D9733A','#FDDCC2'], BLU=['#1E40AF','#3B82F6','#DBEAFE'];
+const DUCT=['#EEF5F8','#BFD5DE','#86A7B5'], ORG=['#FDE7C7','#F4B860','#C9822A'], PUR=['#EDE4FF','#A78BFA','#6D28D9'];
+const paper=(x,y,w,h,inner)=>`<path d="M${x+1.2} ${y+1.2}h${w}v${h}h-${w}z" fill="#94A3B8" opacity=".35"/><path d="M${x} ${y}h${w-3}l3 3v${h-3}h-${w}z" fill="#fff" stroke="#64748B" stroke-width=".7"/><path d="M${x+w-3} ${y}v3h3" fill="#E2E8F0" stroke="#64748B" stroke-width=".6"/>`+(inner||'');
+const badge=(x,y,s,col,t,fs)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2" fill="${col}" stroke="${O}" stroke-width=".5"/><rect x="${x+.8}" y="${y+.8}" width="${s-1.6}" height="${s/2-.8}" rx="1.4" fill="#fff" opacity=".18"/><text x="${x+s/2}" y="${y+s/2+fs*.36}" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="${fs}" fill="#fff">${t}</text>`;
+const arrow=(d,hx,hy,ang)=>`<path d="${d}" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round"/><polygon points="0,-2.6 4.2,0 0,2.6" fill="#2563EB" transform="translate(${hx},${hy}) rotate(${ang})"/>`;
+const cadLines=(x,y)=>`<path d="M${x+2} ${y+4}h7M${x+2} ${y+7}h7M${x+2} ${y+10}h4" stroke="#EF4444" stroke-width=".9"/>`;
+const wheel=(x,y)=>`<path d="M${x} ${y+5}v-5" stroke="#475569" stroke-width="1.2"/><ellipse cx="${x}" cy="${y}" rx="3.6" ry="1.5" fill="#DC2626" stroke="#7F1D1D" stroke-width=".6"/><ellipse cx="${x}" cy="${y-.4}" rx="2" ry=".6" fill="#FCA5A5"/>`;
+const IC={
+ grid:`<path d="M9 12.5V30M21 12.5V30" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 1.6"/><circle cx="9" cy="7" r="5.3" fill="url(#gBub)" stroke="#1D4ED8"/><circle cx="21" cy="7" r="5.3" fill="url(#gBub)" stroke="#1D4ED8"/><text x="9" y="9.6" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="7.5" fill="#1E3A8A">A</text><text x="21" y="9.6" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="7.5" fill="#1E3A8A">1</text><path d="M2 23h22" stroke="#475569" stroke-width="1.4"/>`+poly([[24,23],[30,19.5],[30,26.5]],'#F59E0B'),
+ crop:box(16,25.5,7.5,7.5,10,['#E0F2FE','#93C5FD','#3B82F6'])+`<rect x="3" y="3" width="26" height="26" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="4 2"/><path d="M2 2h4v1.6H3.6V6H2zM30 2h-4v1.6h2.4V6H30zM2 30h4v-1.6H3.6V26H2zM30 30h-4v-1.6h2.4V26H30z" fill="#2563EB"/>`,
+ pipe:tube('M2 9H11Q18 9 18 16V31',WAT,6)+`<rect x="9.5" y="5" width="2.6" height="8" fill="#1C5D93" stroke="${O}" stroke-width=".5"/>`+badge(20,1,11,'#2563EB','Σ',8),
+ duct:box(13,30,14,6,8,DUCT)+`<path d="M3 31.5h10" stroke="#475569" stroke-width=".8"/>`+badge(20,1,11,'#2563EB','Σ',8),
+ cad2duct:paper(2,2,13,15,cadLines(2,2))+box(23,31,10,6,7,DUCT)+arrow('M9 19Q9 25 13.5 25',15,25,0),
+ cad2gas:paper(2,2,13,15,cadLines(2,2))+tube('M9 26H17',GAS,3.6)+tube('M17 26L22 21H31',GAS,3)+tube('M17 26L22 31H31',GAS,3)+`<rect x="15.5" y="23.5" width="4" height="5" rx=".8" fill="#9A3412" stroke="${O}" stroke-width=".5"/>`+arrow('M5 18.5Q5 23 8 24.5',8.5,24.8,25),
+ cad2water:paper(2,2,11,13,cadLines(1,1))+tube('M10 19H20Q24 19 24 23V25Q24 29 28 29H31',WAT,4.6)+`<rect x="13.4" y="16" width="5" height="6" rx=".8" fill="#475569" stroke="${O}" stroke-width=".5"/>`+wheel(15.9,11.5)+arrow('M4 16.5Q4 19 6.5 19.5',7.5,19.6,8),
+ sheetlist:`<rect x="9" y="1.5" width="18" height="23" fill="#E2E8F0" stroke="#64748B" stroke-width=".7"/>`+paper(4,4,18,25,`<path d="M7 9h10M7 12h10M7 15h7" stroke="#94A3B8" stroke-width="1"/><rect x="4" y="22.5" width="18" height="6.5" fill="#DBEAFE" stroke="#64748B" stroke-width=".6"/><path d="M15 22.5v6.5" stroke="#64748B" stroke-width=".6"/>`)+badge(20,19,11,'#16A34A','X',8),
+ sheetsync:badge(2,4,14,'#16A34A','X',10)+paper(15,9,14,19,`<path d="M18 14h8M18 17h8M18 20h5" stroke="#94A3B8" stroke-width="1"/><rect x="15" y="23" width="14" height="5" fill="#DBEAFE" stroke="#64748B" stroke-width=".6"/>`)+arrow('M7 20Q7 28 13 28',14.5,28,0)+arrow('M22 6.5Q22 2.5 17.5 2.5',16.2,2.5,180),
+ layers:box(16,31,12,12,2.6,['#FCA5A5','#EF4444','#B91C1C'])+box(16,25,12,12,2.6,['#FDE68A','#F59E0B','#B45309'])+box(16,19,12,12,2.6,['#A5F3FC','#06B6D4','#0E7490']),
+ family:box(13,30.5,8.5,8.5,9,ORG)+box(25,24,4.5,4.5,10,PUR),
+ update:tube('M22 7.3A10 10 0 1 0 25.9 17.7',BLU,3.4)+poly([[22.3,17.4],[29.6,17.4],[25.9,11.8]],'#1D4ED8')+poly([[14,10],[18,10],[18,15],[21,15],[16,21],[11,15],[14,15]],'#16A34A'),
+ menu:[['#3B82F6','#1D4ED8',3,3],['#06B6D4','#0E7490',17,3],['#F59E0B','#B45309',3,17],['#A78BFA','#6D28D9',17,17]].map(c=>`<rect x="${c[2]}" y="${c[3]}" width="12" height="12" rx="2.5" fill="${c[1]}" stroke="${O}" stroke-width=".6"/><rect x="${c[2]}" y="${c[3]}" width="12" height="10" rx="2.5" fill="${c[0]}"/><rect x="${c[2]+1.5}" y="${c[3]+1.2}" width="9" height="3.2" rx="1.5" fill="#fff" opacity=".35"/>`).join(''),
+ hash:tube('M2 17H30',WAT,6)+`<rect x="9" y="12.5" width="3" height="9" fill="#1C5D93" stroke="${O}" stroke-width=".5"/><rect x="20" y="12.5" width="3" height="9" fill="#1C5D93" stroke="${O}" stroke-width=".5"/>`,
+ ruler:box(19,27,21,5,4,['#FEF3C7','#FBBF24','#B45309'])+`<path d="M4 18.5l1.6.9M7.5 16.5l1.6.9M11 14.5l1.6.9M14.5 12.5l1.6.9" stroke="#78350F" stroke-width=".8"/>`,
+ valve:tube('M2 22H30',WAT,5.5)+`<rect x="12.5" y="18" width="7" height="8" rx="1" fill="#475569" stroke="${O}" stroke-width=".5"/>`+wheel(16,12),
+ warn:`<path d="M16 3L30 28H2z" fill="url(#gWarn)" stroke="#7F1D1D" stroke-width=".8" stroke-linejoin="round"/><path d="M16 11v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23.5" r="1.6" fill="#fff"/>`
+};
+const ACC={};
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="gBub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#BFDBFE"/></radialGradient><linearGradient id="gWarn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F87171"/><stop offset="1" stop-color="#B91C1C"/></linearGradient></defs></svg>');
+const G={align:'Căn Chỉnh Đối Tượng',mep:'Khối Lượng MEP',sheet:'Quản Lý Bản Vẽ & Sheet',fam:'Thư Viện & Family',sys:'Hệ Thống & Menu'};
+const TOOLS=[
+ {g:'align',i:'grid',n:'Căn Chỉnh\nGrids / Level',d:'Căn đầu Grids / Level theo khung Crop View, tách riêng Grids hoặc Level (nút xổ xuống).',split:1},
+ {g:'align',i:'crop',n:'Tự Động\nCrop View',d:'Tạo và căn Crop View bao toàn bộ đối tượng trong View (3D, mặt bằng, mặt cắt, Viewport trên Sheet).'},
+ {g:'mep',i:'pipe',n:'Thống Kê\nỐng Nước',d:'Thống kê khối lượng ống nước & phụ kiện: gộp parameter, soi sáng mô hình, đưa vào Sheet.'},
+ {g:'mep',i:'duct',n:'Khối Lượng\nỐng Gió',d:'Khối lượng ống gió HVAC: diện tích tôn m², cút, côn, lượn, van gió VCD, miệng gió.'},
+ {g:'mep',i:'cad2duct',n:'Dựng Ống Gió\nTừ CAD',d:'Nhận diện tuyến, size WxH, cút, côn, chân rẽ Tap và dựng ống gió 3D từ CAD Link.'},
+ {g:'mep',i:'cad2gas',n:'Dựng Ống Gas\nTừ CAD',d:'Tuyến gas VRV 1 nét theo layer, size theo ghi chú, Type gas có sẵn, Refnet DAIKIN.'},
+ {g:'mep',i:'cad2water',n:'Dựng Ống Cấp\nNước Từ CAD',d:'Cấp nước lạnh / nóng theo layer, size theo ghi chú, cút tê côn, van, trục đứng chọn tay + cút chân.'},
+ {g:'sheet',i:'sheetlist',n:'Xuất Danh Mục\nBản Vẽ',d:'Xuất danh mục Sheet ra Excel (.xls, .csv) hoặc Clipboard.'},
+ {g:'sheet',i:'sheetsync',n:'Cập Nhật\nDanh Mục',d:'Cập nhật tên và thông tin Sheet trong Revit từ file Excel.'},
+ {g:'sheet',i:'layers',n:'Xuất CAD\nQuy Đổi Layer',d:'Xuất View / Sheet sang DWG, tự quy đổi Layer, màu, nét chuẩn MEP.'},
+ {g:'fam',i:'family',n:'Tổng Hợp\nFamily 3D',d:'Palette Family của dự án: ảnh 3D Isometric, tìm nhanh, kéo đặt vào bản vẽ.'},
+ {g:'sys',i:'update',n:'Cập Nhật\nTool',d:'Nạp lại tính năng mới (Hot Reload) không cần tắt Revit.'},
+ {g:'sys',i:'menu',n:'Menu\nHDTOOL',d:'Bảng điều khiển trung tâm: chọn công cụ mong muốn.'}
+];
+const icon=(i,g,s)=>`<span class="ic ${s}" style="--acc:${ACC[i]}"><svg viewBox="0 0 32 32">${IC[i]}</svg></span>`;
+document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML='<svg viewBox="0 0 32 32">'+IC[e.dataset.i]+'</svg>';if(!e.style.getPropertyValue('--acc'))e.style.setProperty('--acc',ACC[e.dataset.i]);});
+
+// Ribbon
+const rb=document.getElementById('ribbon');
+Object.keys(G).forEach(g=>{
+  const p=document.createElement('div');p.className='panel';
+  p.innerHTML='<div class="btns">'+TOOLS.filter(t=>t.g==g).map(t=>`<div class="rb">${icon(t.i,t.g,'s32')}<div class="lb">${t.n.replace('\n','<br>')}${t.split?' ▾':''}</div><div class="tip"><b>${icon(t.i,t.g,'s16')}${t.n.replace('\n',' ')}</b>[HDTOOL] ${t.d}</div></div>`).join('')+'</div><div class="ttl">'+G[g]+'</div>';
+  rb.appendChild(p);
+});
+document.getElementById('leg16').innerHTML='<b>Icon nhỏ 16px (menu xổ, Tooltip):</b>'+TOOLS.slice(0,7).map(t=>`<span>${icon(t.i,t.g,'s16')}${t.n.replace('\n',' ')}</span>`).join('');
+
+// Portal
+const nav=document.getElementById('nav');
+nav.innerHTML='<p class="lbl">Điều hướng</p><a class="on" data-g="all">'+icon('menu','sys','s16')+'Tất cả công cụ<span class="n">'+TOOLS.length+'</span></a><p class="lbl">Nhóm Panel</p>'+
+ Object.keys(G).map(g=>`<a data-g="${g}">${icon(TOOLS.find(t=>t.g==g).i,g,'s16')}${G[g]}<span class="n">${TOOLS.filter(t=>t.g==g).length}</span></a>`).join('')+
+ '<div class="foot"><b style="color:var(--text)">HDTOOL Version 144</b><br>Revit 2024 / 2025 · Modeless<br>ESC để đóng mọi cửa sổ</div>';
+let curG='all';
+function renderPortal(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  let h=`<div class="hello"><div><h2>Xin chào Sếp Hồ</h2><p>Chọn công cụ để mở. Mọi cửa sổ không khoá Revit, ấn ESC để đóng.</p></div></div>
+  <div class="stats">
+   <div class="card stat">${icon('menu','align','s40')}<div><div class="v">${TOOLS.length}</div><div class="k">Công cụ</div></div></div>
+   <div class="card stat">${icon('pipe','mep','s40')}<div><div class="v">5</div><div class="k">Công cụ MEP</div></div></div>
+   <div class="card stat">${icon('sheetlist','sheet','s40')}<div><div class="v">3</div><div class="k">Bản vẽ &amp; Sheet</div></div></div>
+   <div class="card stat">${icon('update','sys','s40')}<div><div class="v">V144</div><div class="k">Phiên bản đang chạy</div></div></div>
+  </div>`;
+  Object.keys(G).forEach(g=>{
+    if(curG!='all'&&curG!=g)return;
+    const l=TOOLS.filter(t=>t.g==g&&(!q||(t.n+' '+t.d).toLowerCase().includes(q)));
+    if(!l.length)return;
+    h+=`<div class="sec"><h3>${G[g]}</h3><span class="pill pri">${l.length}</span><div class="line"></div></div><div class="grid">`+
+     l.map(t=>`<div class="card tool"><div class="hd">${icon(t.i,t.g,'s40')}<div class="nm">${t.n.replace('\n',' ')}</div></div><div class="ds">${t.d}</div><div class="ft"><span class="pill ${t.g=='mep'?'ok':'pri'}">${t.g=='mep'?'MEP':G[t.g].split(' ')[0]}</span><button class="btn pri">Mở công cụ</button></div></div>`).join('')+'</div>';
+  });
+  document.getElementById('pmain').innerHTML=h;
+}
+nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;nav.querySelectorAll('a').forEach(x=>x.classList.remove('on'));a.classList.add('on');curG=a.dataset.g;renderPortal();});
+document.getElementById('q').addEventListener('input',renderPortal);
+renderPortal();
+
+// Bảng đầu ống
+const ends=[[0,'d20 ngắn','','','','← Tây'],[0,'d20','','','','← Tây'],[0,'d20','','','','→ Đông'],[0,'d20','','','','↑ Bắc'],[1,'d20','1200','▼ Xuống',1,'↑ Bắc'],[1,'?','1200','▼ Xuống',1,'↓ Nam'],[1,'d20','1200','▼ Xuống',1,'↑ Bắc'],[1,'d20','1200','▼ Xuống',1,'↑ Bắc'],[0,'d25','','','','← Tây'],[0,'d20','','','','→ Đông']];
+document.getElementById('ends').innerHTML=ends.map((r,i)=>`<tr class="${i==4?'sel':''}"><td><input type="checkbox" ${r[0]?'checked':''}></td><td><span class="dot" style="background:${i%3?'#0EA5E9':'#DC2626'}"></span></td><td style="${r[1].includes('ngắn')?'color:var(--warn)':''}">${r[1]}</td><td>${r[2]?'<input class="inp" style="width:62px;height:26px" value="'+r[2]+'">':''}</td><td style="color:#EA580C;font-weight:700">${r[3]}</td><td><input type="checkbox" ${r[4]?'checked':''} ${r[0]?'':'disabled'}></td><td><select class="inp" style="height:26px;width:76px;padding:0 4px" ${r[4]?'':'disabled'}><option>${r[5]}</option></select></td></tr>`).join('');
+
+// Tabs studio
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==b.dataset.v));});
+// Sáng / Tối đồng bộ mọi nút
+function setDark(d){document.body.classList.toggle('dark',d);document.querySelectorAll('.thm button,#thSt button').forEach(b=>b.classList.toggle('on',(b.dataset.d=='1')==d));}
+document.querySelectorAll('.thm,#thSt').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDark(b.dataset.d=='1');}));
+// Màu chính
+document.querySelectorAll('.sw i').forEach(s=>s.addEventListener('click',()=>{const [a,b]=s.dataset.c.split(',');document.documentElement.style.setProperty('--pri',a);document.documentElement.style.setProperty('--priH',b);document.querySelectorAll('.sw i').forEach(x=>x.classList.toggle('on',x==s));}));
+// Chốt
+document.getElementById('chot').addEventListener('click',()=>{
+  const cfg={style:'WebPortal',primary:getComputedStyle(document.documentElement).getPropertyValue('--pri').trim(),dark:document.body.classList.contains('dark'),
+    groups:{align:'#4F46E5',mep:'#0891B2',sheet:'#D97706',fam:'#7C3AED',sys:'#334155'},topbar:'#0F172A',ribbon:TOOLS.map(t=>({group:G[t.g],label:t.n.replace('\n',' '),icon:t.i}))};
+  const s=JSON.stringify(cfg,null,2);
+  navigator.clipboard&&navigator.clipboard.writeText(s).catch(()=>{});
+  alert('Đã chốt cấu hình Web Portal (đã chép vào Clipboard):\n\n'+s.slice(0,600)+'...');
+});
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Reflection;
@@ -23,9 +24,163 @@ namespace HDTool
     {
         public static HDToolThemeMode Mode = HDToolThemeMode.Mac;
         public static bool IsMac { get { return Mode == HDToolThemeMode.Mac; } }
-        public static bool IsDark { get { return Mode != HDToolThemeMode.Drafting && Mode != HDToolThemeMode.Mac; } }
+        public static bool IsDark { get { return (Mode == HDToolThemeMode.Mac && MacDark) || (Mode != HDToolThemeMode.Drafting && Mode != HDToolThemeMode.Mac); } }
         // IsPremium = kiểu hiện đại bo góc (Tối Cao Cấp hoặc Mac Sáng)
         public static bool IsPremium { get { return Mode == HDToolThemeMode.Premium || Mode == HDToolThemeMode.Mac; } }
+
+        // ===================== CHẾ ĐỘ SÁNG / TỐI (V140) =====================
+        /// <summary>Web Portal Tối: giữ thanh trên xanh đen, đổi toàn bộ màu nền/chữ sang tối. Nhớ trong %APPDATA%\HDTOOL\theme.txt.</summary>
+        public static bool MacDark = LoadDark();
+        /// <summary>Báo cho các cửa sổ đang mở khi đổi Sáng/Tối (để vẽ lại nút công tắc, canvas...).</summary>
+        public static event Action ThemeChanged;
+
+        private static string ThemeFile
+        {
+            get { return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HDTOOL", "theme.txt"); }
+        }
+
+        private static bool LoadDark()
+        {
+            try { return System.IO.File.Exists(ThemeFile) && System.IO.File.ReadAllText(ThemeFile).Trim().ToLowerInvariant() == "dark"; }
+            catch { return false; }
+        }
+
+        private static Color[] BackTokens()
+        {
+            return new Color[] { Bg, Surface, Surface2, SurfaceHover, Input, RowAlt, Header, HeaderGrad1, HeaderGrad2, HeaderGrad3, AccentSoft, OkSoft, WarnSoft, ErrSoft,
+                                 Line, LineStrong, HeaderLine, Accent, AccentHover, AccentDown, Ok, Warn, Err, Text, Text2, Text3, HeaderText, HeaderSub, HeaderAccent, AccentInk };
+        }
+
+        private static Color[] ForeTokens()
+        {
+            return new Color[] { Text, Text2, Text3, HeaderText, HeaderSub, HeaderAccent, Accent, AccentInk, Ok, Warn, Err, Line, LineStrong,
+                                 Bg, Surface, Surface2, SurfaceHover, Input, RowAlt, Header, AccentSoft, OkSoft, WarnSoft, ErrSoft, AccentHover, AccentDown };
+        }
+
+        private static Dictionary<int, Color> MapOf(Color[] a, Color[] b)
+        {
+            Dictionary<int, Color> m = new Dictionary<int, Color>();
+            for (int i = 0; i < a.Length && i < b.Length; i++) if (!m.ContainsKey(a[i].ToArgb())) m[a[i].ToArgb()] = b[i];
+            return m;
+        }
+
+        /// <summary>Bật/tắt giao diện Tối: lưu lựa chọn và đổi màu ngay mọi cửa sổ HDTOOL đang mở (không cần mở lại).</summary>
+        public static void SetDark(bool dark)
+        {
+            if (dark == MacDark) return;
+            Color[] b0 = BackTokens(), f0 = ForeTokens();
+            MacDark = dark;
+            Dictionary<int, Color> mb = MapOf(b0, BackTokens()), mf = MapOf(f0, ForeTokens());
+            try
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ThemeFile));
+                System.IO.File.WriteAllText(ThemeFile, dark ? "dark" : "light");
+            }
+            catch { }
+            System.Collections.Generic.List<Form> forms = new System.Collections.Generic.List<Form>();
+            foreach (Form f in Application.OpenForms) forms.Add(f);
+            foreach (Form f in forms)
+            {
+                if (f == null || f.IsDisposed || !(f is HDToolBaseForm)) continue;
+                try
+                {
+                    f.SuspendLayout();
+                    Recolor(f, mb, mf, dark);
+                }
+                catch { }
+                finally { try { f.ResumeLayout(true); ((HDToolBaseForm)f).RefreshThemeChrome(); } catch { } }
+            }
+            Action h = ThemeChanged;
+            if (h != null) try { h(); } catch { }
+        }
+
+        private static Color Remap(Color c, Dictionary<int, Color> m, bool fore, bool dark)
+        {
+            if (c.A == 0) return c;
+            Color r;
+            if (m.TryGetValue(c.ToArgb(), out r)) return r;
+            // Màu hệ thống mặc định (trắng/đen/xám) chưa được khoác áo -> đổi theo nền mới
+            if (c.GetSaturation() > 0.12f && !(c.R == c.G && c.G == c.B)) return c;
+            double lum = Lum(c);
+            if (fore) { if (dark && lum < 0.35) return Text; if (!dark && lum > 0.75) return Text; }
+            else { if (dark && lum > 0.85) return Surface; if (!dark && lum < 0.25) return Surface; }
+            return c;
+        }
+
+        private static void RemapStyle(DataGridViewCellStyle s, Dictionary<int, Color> mb, Dictionary<int, Color> mf, bool dark)
+        {
+            if (s == null) return;
+            if (!s.BackColor.IsEmpty) s.BackColor = Remap(s.BackColor, mb, false, dark);
+            if (!s.ForeColor.IsEmpty) s.ForeColor = Remap(s.ForeColor, mf, true, dark);
+            if (!s.SelectionBackColor.IsEmpty) s.SelectionBackColor = Remap(s.SelectionBackColor, mb, false, dark);
+            if (!s.SelectionForeColor.IsEmpty) s.SelectionForeColor = Remap(s.SelectionForeColor, mf, true, dark);
+        }
+
+        private static void Recolor(Control c, Dictionary<int, Color> mb, Dictionary<int, Color> mf, bool dark)
+        {
+            if (c == null) return;
+            bool input = c is TextBoxBase || c is ComboBox || c is ListBox || c is NumericUpDown || c is ListView || c is TreeView || c is DataGridView;
+            if (c is Form || input || IsSet(MiShouldBack, c)) c.BackColor = Remap(c.BackColor, mb, false, dark);
+            if (c is Form || input || IsSet(MiShouldFore, c)) c.ForeColor = Remap(c.ForeColor, mf, true, dark);
+
+            Button b = c as Button;
+            if (b != null && b.FlatStyle == FlatStyle.Flat)
+            {
+                if (!b.FlatAppearance.BorderColor.IsEmpty) b.FlatAppearance.BorderColor = Remap(b.FlatAppearance.BorderColor, mb, false, dark);
+                if (!b.FlatAppearance.MouseOverBackColor.IsEmpty) b.FlatAppearance.MouseOverBackColor = Remap(b.FlatAppearance.MouseOverBackColor, mb, false, dark);
+                if (!b.FlatAppearance.MouseDownBackColor.IsEmpty) b.FlatAppearance.MouseDownBackColor = Remap(b.FlatAppearance.MouseDownBackColor, mb, false, dark);
+            }
+            ComboBox cb = c as ComboBox;
+            if (cb != null) { cb.FlatStyle = dark ? FlatStyle.Standard : FlatStyle.Flat; if (dark) HDToolNative.DarkComboBox(cb); else HDToolNative.LightTheme(cb); }
+
+            DataGridView g = c as DataGridView;
+            if (g != null)
+            {
+                g.BackgroundColor = Remap(g.BackgroundColor, mb, false, dark);
+                g.GridColor = Remap(g.GridColor, mb, false, dark);
+                RemapStyle(g.DefaultCellStyle, mb, mf, dark);
+                RemapStyle(g.ColumnHeadersDefaultCellStyle, mb, mf, dark);
+                RemapStyle(g.RowHeadersDefaultCellStyle, mb, mf, dark);
+                RemapStyle(g.AlternatingRowsDefaultCellStyle, mb, mf, dark);
+                RemapStyle(g.RowsDefaultCellStyle, mb, mf, dark);
+                foreach (DataGridViewColumn col in g.Columns) if (col.HasDefaultCellStyle) RemapStyle(col.DefaultCellStyle, mb, mf, dark);
+                foreach (DataGridViewRow row in g.Rows)
+                {
+                    if (row.HasDefaultCellStyle) RemapStyle(row.DefaultCellStyle, mb, mf, dark);
+                    foreach (DataGridViewCell cell in row.Cells) if (cell.HasStyle) RemapStyle(cell.Style, mb, mf, dark);
+                }
+                g.CellFormatting -= AdaptCellColors;
+                if (dark) g.CellFormatting += AdaptCellColors;
+                if (dark) HDToolNative.DarkScrollbars(g); else HDToolNative.LightTheme(g);
+            }
+            else if (c is ScrollableControl && ((ScrollableControl)c).AutoScroll)
+            {
+                if (dark) HDToolNative.DarkScrollbars(c); else HDToolNative.LightTheme(c);
+            }
+            ToolStrip ts = c as ToolStrip;
+            if (ts != null) foreach (ToolStripItem it in ts.Items) { it.BackColor = Remap(it.BackColor, mb, false, dark); it.ForeColor = Remap(it.ForeColor, mf, true, dark); }
+
+            foreach (Control ch in c.Controls) Recolor(ch, mb, mf, dark);
+            if (c.ContextMenuStrip != null) Recolor(c.ContextMenuStrip, mb, mf, dark);
+        }
+
+        /// <summary>Dòng đang chọn trong bảng: viền nhấn màu Accent + vạch trái đậm, nhìn thấy ngay (V140).</summary>
+        public static void StrongRowSelect(DataGridView g)
+        {
+            if (g == null) return;
+            g.RowPostPaint += delegate(object s, DataGridViewRowPostPaintEventArgs e)
+            {
+                DataGridView dg = (DataGridView)s;
+                if (e.RowIndex < 0 || e.RowIndex >= dg.Rows.Count || !dg.Rows[e.RowIndex].Selected) return;
+                float k = dg.DeviceDpi / 96f;
+                Rectangle r = e.RowBounds;
+                r.Width = Math.Min(r.Width, dg.Columns.GetColumnsWidth(DataGridViewElementStates.Visible) + (dg.RowHeadersVisible ? dg.RowHeadersWidth : 0)) - 1;
+                r.Height -= 1;
+                using (Pen p = new Pen(Accent, 2 * k)) e.Graphics.DrawRectangle(p, r.X + k, r.Y + k, r.Width - 2 * k, r.Height - 2 * k);
+                using (SolidBrush br = new SolidBrush(Color.FromArgb(255, 140, 0))) e.Graphics.FillRectangle(br, r.X, r.Y, 5 * k, r.Height + 1);
+            };
+            g.SelectionChanged += delegate(object s, EventArgs e) { ((DataGridView)s).Invalidate(); };
+        }
 
         private static Color Pick(Color premium, Color blueprint, Color drafting)
         {
@@ -34,40 +189,50 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
         private static Color Pm(Color mac, Color premium, Color blueprint, Color drafting)
         {
-            return Mode == HDToolThemeMode.Mac ? mac : Pick(premium, blueprint, drafting);
+            return Mode == HDToolThemeMode.Mac ? (MacDark ? premium : mac) : Pick(premium, blueprint, drafting);
         }
 
         // ===================== MÀU (TOKEN) =====================
-        public static Color Bg           { get { return Pm(C(245, 245, 247), C(14, 16, 22), C(13, 21, 32), C(237, 241, 245)); } }
-        public static Color Surface      { get { return Pm(C(255, 255, 255), C(22, 26, 35), C(18, 28, 41), C(255, 255, 255)); } }
-        public static Color Surface2     { get { return Pm(C(242, 242, 245), C(27, 32, 48), C(23, 36, 51), C(245, 247, 250)); } }
-        public static Color SurfaceHover { get { return Pm(C(236, 236, 240), C(30, 36, 52), C(26, 40, 57), C(240, 244, 249)); } }
-        public static Color Header       { get { return Pm(C(236, 236, 238), C(31, 37, 87), C(10, 17, 26), C(16, 35, 58)); } }
-        public static Color HeaderGrad1  { get { return Pm(C(240, 240, 242), C(20, 26, 51), C(10, 17, 26), C(16, 35, 58)); } }
-        public static Color HeaderGrad2  { get { return Pm(C(236, 236, 238), C(31, 37, 87), C(10, 17, 26), C(16, 35, 58)); } }
-        public static Color HeaderGrad3  { get { return Pm(C(232, 232, 236), C(58, 31, 99), C(10, 17, 26), C(16, 35, 58)); } }
-        public static Color HeaderText   { get { return Pm(C(29, 29, 31), C(255, 255, 255), C(232, 241, 250), C(242, 246, 250)); } }
-        public static Color HeaderSub    { get { return Pm(C(110, 110, 115), C(184, 188, 210), C(157, 176, 196), C(157, 176, 196)); } }
-        public static Color HeaderLine   { get { return Pm(C(214, 214, 219), C(70, 74, 120), C(47, 72, 98), C(44, 70, 100)); } }
-        public static Color HeaderAccent { get { return Pm(C(0, 122, 255), C(125, 163, 255), C(43, 184, 232), C(43, 184, 232)); } }
-        public static Color Line         { get { return Pm(C(224, 224, 229), C(38, 44, 61), C(34, 52, 74), C(211, 219, 228)); } }
-        public static Color LineStrong   { get { return Pm(C(200, 200, 206), C(53, 60, 82), C(47, 72, 98), C(183, 195, 208)); } }
-        public static Color Text         { get { return Pm(C(29, 29, 31), C(236, 238, 245), C(227, 235, 243), C(14, 28, 43)); } }
-        public static Color Text2        { get { return Pm(C(72, 72, 78), C(170, 177, 197), C(157, 176, 196), C(70, 88, 107)); } }
-        public static Color Text3        { get { return Pm(C(134, 134, 139), C(113, 122, 147), C(102, 121, 143), C(122, 137, 153)); } }
-        public static Color Accent       { get { return Pm(C(0, 122, 255), C(91, 140, 255), C(43, 184, 232), C(11, 120, 166)); } }
-        public static Color AccentHover  { get { return Pm(C(30, 138, 255), C(125, 163, 255), C(82, 200, 240), C(10, 141, 194)); } }
-        public static Color AccentDown   { get { return Pm(C(0, 100, 215), C(70, 115, 230), C(30, 150, 192), C(8, 96, 133)); } }
-        public static Color AccentInk    { get { return Pm(C(255, 255, 255), C(10, 15, 31), C(4, 32, 44), C(255, 255, 255)); } }
-        public static Color AccentSoft   { get { return Pm(C(229, 240, 255), C(32, 43, 68), C(19, 58, 82), C(217, 238, 247)); } }
-        public static Color Ok           { get { return Pm(C(40, 167, 69), C(52, 211, 153), C(61, 214, 140), C(30, 158, 98)); } }
-        public static Color Warn         { get { return Pm(C(214, 122, 0), C(251, 191, 36), C(242, 179, 61), C(183, 121, 31)); } }
-        public static Color Err          { get { return Pm(C(230, 50, 40), C(248, 113, 113), C(242, 102, 94), C(200, 66, 59)); } }
-        public static Color OkSoft       { get { return Pm(C(230, 247, 235), C(26, 50, 50), C(18, 52, 40), C(226, 244, 235)); } }
-        public static Color WarnSoft     { get { return Pm(C(255, 244, 226), C(52, 47, 35), C(56, 44, 18), C(252, 243, 224)); } }
-        public static Color ErrSoft      { get { return Pm(C(255, 235, 233), C(51, 37, 45), C(60, 26, 26), C(251, 231, 229)); } }
-        public static Color RowAlt       { get { return Pm(C(248, 248, 250), C(24, 28, 39), C(21, 33, 50), C(246, 249, 252)); } }
-        public static Color Input        { get { return Pm(C(255, 255, 255), C(18, 22, 32), C(15, 24, 35), C(255, 255, 255)); } }
+        // V144 Web Portal: W(sáng, tối, premium, blueprint, drafting) — chế độ Mac dùng 2 cột đầu (portal sáng / portal tối)
+        private static Color W(Color light, Color dark, Color premium, Color blueprint, Color drafting)
+        {
+            return Mode == HDToolThemeMode.Mac ? (MacDark ? dark : light) : Pick(premium, blueprint, drafting);
+        }
+        public static Color Bg           { get { return W(C(244, 246, 251), C(11, 17, 32), C(14, 16, 22), C(13, 21, 32), C(237, 241, 245)); } }
+        public static Color Surface      { get { return W(C(255, 255, 255), C(17, 24, 39), C(22, 26, 35), C(18, 28, 41), C(255, 255, 255)); } }
+        public static Color Surface2     { get { return W(C(248, 250, 252), C(15, 23, 42), C(27, 32, 48), C(23, 36, 51), C(245, 247, 250)); } }
+        public static Color SurfaceHover { get { return W(C(241, 245, 249), C(30, 41, 59), C(30, 36, 52), C(26, 40, 57), C(240, 244, 249)); } }
+        public static Color Header       { get { return W(C(255, 255, 255), C(17, 24, 39), C(31, 37, 87), C(10, 17, 26), C(16, 35, 58)); } }
+        public static Color HeaderGrad1  { get { return W(C(255, 255, 255), C(17, 24, 39), C(20, 26, 51), C(10, 17, 26), C(16, 35, 58)); } }
+        public static Color HeaderGrad2  { get { return W(C(255, 255, 255), C(17, 24, 39), C(31, 37, 87), C(10, 17, 26), C(16, 35, 58)); } }
+        public static Color HeaderGrad3  { get { return W(C(255, 255, 255), C(17, 24, 39), C(58, 31, 99), C(10, 17, 26), C(16, 35, 58)); } }
+        public static Color HeaderText   { get { return W(C(15, 23, 42), C(229, 231, 235), C(255, 255, 255), C(232, 241, 250), C(242, 246, 250)); } }
+        public static Color HeaderSub    { get { return W(C(71, 85, 105), C(163, 174, 194), C(184, 188, 210), C(157, 176, 196), C(157, 176, 196)); } }
+        public static Color HeaderLine   { get { return W(C(228, 231, 239), C(31, 41, 55), C(70, 74, 120), C(47, 72, 98), C(44, 70, 100)); } }
+        public static Color HeaderAccent { get { return W(C(79, 70, 229), C(99, 102, 241), C(125, 163, 255), C(43, 184, 232), C(43, 184, 232)); } }
+        public static Color Line         { get { return W(C(228, 231, 239), C(31, 41, 55), C(38, 44, 61), C(34, 52, 74), C(211, 219, 228)); } }
+        public static Color LineStrong   { get { return W(C(203, 213, 225), C(51, 65, 85), C(53, 60, 82), C(47, 72, 98), C(183, 195, 208)); } }
+        public static Color Text         { get { return W(C(15, 23, 42), C(229, 231, 235), C(236, 238, 245), C(227, 235, 243), C(14, 28, 43)); } }
+        public static Color Text2        { get { return W(C(71, 85, 105), C(163, 174, 194), C(170, 177, 197), C(157, 176, 196), C(70, 88, 107)); } }
+        public static Color Text3        { get { return W(C(148, 163, 184), C(100, 116, 139), C(113, 122, 147), C(102, 121, 143), C(122, 137, 153)); } }
+        public static Color Accent       { get { return W(C(79, 70, 229), C(99, 102, 241), C(91, 140, 255), C(43, 184, 232), C(11, 120, 166)); } }
+        public static Color AccentHover  { get { return W(C(99, 102, 241), C(129, 140, 248), C(125, 163, 255), C(82, 200, 240), C(10, 141, 194)); } }
+        public static Color AccentDown   { get { return W(C(67, 56, 202), C(79, 70, 229), C(70, 115, 230), C(30, 150, 192), C(8, 96, 133)); } }
+        public static Color AccentInk    { get { return W(C(255, 255, 255), C(255, 255, 255), C(10, 15, 31), C(4, 32, 44), C(255, 255, 255)); } }
+        public static Color AccentSoft   { get { return W(C(238, 242, 255), C(30, 27, 75), C(32, 43, 68), C(19, 58, 82), C(217, 238, 247)); } }
+        public static Color Ok           { get { return W(C(22, 163, 74), C(34, 197, 94), C(52, 211, 153), C(61, 214, 140), C(30, 158, 98)); } }
+        public static Color Warn         { get { return W(C(217, 119, 6), C(245, 158, 11), C(251, 191, 36), C(242, 179, 61), C(183, 121, 31)); } }
+        public static Color Err          { get { return W(C(220, 38, 38), C(248, 113, 113), C(248, 113, 113), C(242, 102, 94), C(200, 66, 59)); } }
+        public static Color OkSoft       { get { return W(C(220, 252, 231), C(5, 46, 22), C(26, 50, 50), C(18, 52, 40), C(226, 244, 235)); } }
+        public static Color WarnSoft     { get { return W(C(254, 243, 199), C(58, 38, 5), C(52, 47, 35), C(56, 44, 18), C(252, 243, 224)); } }
+        public static Color ErrSoft      { get { return W(C(254, 226, 226), C(59, 10, 10), C(51, 37, 45), C(60, 26, 26), C(251, 231, 229)); } }
+        public static Color RowAlt       { get { return W(C(248, 250, 252), C(19, 27, 44), C(24, 28, 39), C(21, 33, 50), C(246, 249, 252)); } }
+        public static Color Input        { get { return W(C(255, 255, 255), C(15, 23, 42), C(18, 22, 32), C(15, 24, 35), C(255, 255, 255)); } }
+        // Thanh trên cùng xanh đen của Web Portal (logo HD + đường dẫn + nút cửa sổ)
+        public static Color TopBar       { get { return MacDark ? C(2, 6, 23) : C(15, 23, 42); } }
+        public static Color TopText      { get { return C(226, 232, 240); } }
+        public static Color TopSub       { get { return C(148, 163, 184); } }
+        public static Color TopHover     { get { return C(30, 41, 59); } }
         public static Color GridMinor    { get { return Pm(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(13, 43, 184, 232), Color.FromArgb(10, 11, 120, 166)); } }
         public static Color GridMajor    { get { return Pm(Color.FromArgb(0, 0, 0, 0), Color.FromArgb(0, 0, 0, 0), Color.FromArgb(26, 43, 184, 232), Color.FromArgb(20, 11, 120, 166)); } }
 
@@ -108,6 +273,7 @@ namespace HDTool
                 case "duct": return C(234, 88, 12);
                 case "cad2duct": return C(219, 39, 119);
                 case "cad2gas": return C(220, 38, 38);
+                case "cad2water": return C(2, 132, 199);
                 case "sheetlist": return C(22, 163, 74);
                 case "sheetsync": return C(5, 150, 105);
                 case "layers": return C(217, 119, 6);
@@ -362,6 +528,7 @@ namespace HDTool
             else if (c is DataGridView)
             {
                 StyleGrid((DataGridView)c);
+                HDToolGridMulti.Attach((DataGridView)c);   // V147: chọn nhiều ô kiểu Excel cho mọi bảng
             }
             else if (c is Button)
             {
@@ -417,6 +584,7 @@ namespace HDTool
                 if (!backSet || Lum(oldBack) > 0.6) cb.BackColor = Input;
                 if (!foreSet || Lum(oldFore) < 0.30) cb.ForeColor = Text;
                 if (IsDark) HDToolNative.DarkComboBox(cb);
+                HDToolComboBorder.Attach(cb); // viền rõ ở chế độ Sáng
             }
             else if (c is ListBox || c is ListView || c is TreeView)
             {
@@ -1110,12 +1278,69 @@ namespace HDTool
             else c.HandleCreated += delegate { apply(); };
         }
 
+        /// <summary>Trả control về giao diện Windows sáng (dùng khi tắt chế độ Tối).</summary>
+        public static void LightTheme(Control c)
+        {
+            if (c == null) return;
+            Action apply = delegate
+            {
+                try
+                {
+                    SetWindowTheme(c.Handle, "Explorer", null);
+                    foreach (Control child in c.Controls) if (child is ScrollBar) SetWindowTheme(child.Handle, "Explorer", null);
+                    c.Invalidate(true);
+                }
+                catch { }
+            };
+            if (c.IsHandleCreated) apply();
+            else c.HandleCreated += delegate { apply(); };
+        }
+
         public static void DarkComboBox(ComboBox cb)
         {
             if (cb == null) return;
             Action apply = delegate { try { SetWindowTheme(cb.Handle, "DarkMode_CFD", null); } catch { } };
             if (cb.IsHandleCreated) apply();
             else cb.HandleCreated += delegate { apply(); };
+        }
+    }
+
+    /// <summary>
+    /// V144 Web Portal: ComboBox kiểu Flat của WinForms vẽ viền trùng màu nền (trắng trên thẻ trắng = mất viền).
+    /// Bộ móc này vẽ đè viền LineStrong sau WM_PAINT / WM_PRINT để ô chọn luôn có khung rõ ở chế độ Sáng.
+    /// </summary>
+    public class HDToolComboBorder : NativeWindow
+    {
+        private static readonly ConditionalWeakTable<ComboBox, HDToolComboBorder> _hooks = new ConditionalWeakTable<ComboBox, HDToolComboBorder>();
+        private readonly ComboBox _cb;
+
+        private HDToolComboBorder(ComboBox cb)
+        {
+            _cb = cb;
+            if (cb.IsHandleCreated) AssignHandle(cb.Handle);
+            cb.HandleCreated += delegate { try { AssignHandle(_cb.Handle); } catch { } };
+            cb.HandleDestroyed += delegate { try { ReleaseHandle(); } catch { } };
+        }
+
+        public static void Attach(ComboBox cb)
+        {
+            HDToolComboBorder h;
+            if (cb == null || _hooks.TryGetValue(cb, out h)) return;
+            _hooks.Add(cb, new HDToolComboBorder(cb));
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg != 0x000F && m.Msg != 0x0317) return; // WM_PAINT, WM_PRINT
+            if (HDToolTheme.IsDark || _cb.FlatStyle != FlatStyle.Flat) return;
+            try
+            {
+                using (Graphics g = m.Msg == 0x0317 ? Graphics.FromHdc(m.WParam) : Graphics.FromHwnd(Handle))
+                using (Pen p = new Pen(_cb.Focused ? HDToolTheme.Accent : HDToolTheme.LineStrong))
+                    g.DrawRectangle(p, 0, 0, _cb.Width - 1, _cb.Height - 1);
+            }
+            catch { }
         }
     }
 
