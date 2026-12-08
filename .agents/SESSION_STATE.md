@@ -1,11 +1,24 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-08
-- **Phiên bản hiện tại**: **Version 170** (`HDTOOL_Setup_Version_170.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_169.exe` và `HDTOOL_Setup_Version_170.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 173** (`HDTOOL_Setup_Version_173.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_172.exe` và `HDTOOL_Setup_Version_173.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
 
-## 0000000000000000000000000000000. VỪA LÀM — Ống gió từ CAD: côn / cút đúng bản vẽ (2026-12-08, Version 170, CHỜ SẾP THỬ TRONG REVIT 2025)
+## 000000000000000000000000000000000. VỪA LÀM — Ống gió từ CAD: mọi Y gió = ống thẳng + côn + chân rẽ (2026-12-08, Version 172, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp (ảnh Y cong 650 -> 400 + nhánh 400 trái bị bỏ trống trong Revit): mọi Y chuyển về ống thẳng - côn - chân rẽ, ghi nhớ áp mọi trường hợp.
+- Nguyên nhân (nhật ký dựng Revit 16:44): thân Y bị đọc thành 2 ống giả 800x250 dài 400 + 450x250 dài 203, chân rẽ lỗi "opposite direction". Sửa `CadToDuctService.cs`: `RemoveJunctionGapFakes` / `IsJunctionGapFake` (trước `BuildGeometricTopology`), `ExtendMainDuctsForTaps` cho kéo ống chính qua chân rẽ khi nhánh nằm ngoài đầu ống phía côn. `MoPhong.cs`: gọi `RemoveJunctionGapFakes`, biến `HDT_DWG=1` (đọc thẳng DWG), `HDT_NOY=1` (tắt luật thân Y), `HDT_DAU=x,y,r` (in đầu ống sau căn đầu ống dựng Revit). Dữ liệu ongio01: thay nhật ký quét bằng bản Revit 16:43.
+- Thử: tes / tes2 / tang1 KHỚP CHUẨN; ongio01 bỏ đúng 2 ống giả, Y = 650 thẳng tới 9019 qua chân rẽ 400 (8659), côn 9019 -> 9219, ống 400.
+- V173: cặp côn kẹp quạt (8490; 7000) — Revit gộp ống 650 + côn dưới thành 1 hình 6 đỉnh -> `SplitDuctTaperPolygons` tách lại, thân quạt ra lại; `IsJunctionGapFake` không tính nét ngang vắt qua đoạn (trước đó bỏ nhầm ống 650 dài 547 ở chế độ DWG). `MoPhong.cs` gọi `SplitDuctTaperPolygons` (TACH-ONG-CON). Thử: 3 bản mẫu KHỚP CHUẨN, ongio01 57 ống 36 liên kết, 4 thân thiết bị. CHƯA COMMIT.
+
+## 00000000000000000000000000000000. Ống gió từ CAD: chỉ nhận WxH, khung tên quạt / ô cảm biến T không thành ống (2026-12-08, Version 171, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp (ảnh EAF-B1-Z2-1 / 510 L/S-150PA, ô T, 2xEAG-350x350): khung tên quạt, ô cảm biến nhiệt T bị dựng thành ống; chữ miệng gió bị hiểu là kích thước ống. Sếp chốt: kích thước ống chỉ WxH; nhìn hình trước, layer sau.
+- Sửa `CadDwgExtractor.cs`: `TryParseDuctSizeNote` (chỉ WxH, bỏ 2xEAG / FAL / EAL / L/S / Pa), `ClassifyBlockExclusion` khung chữ nhật + chữ -> `AnnotationBox`. `MoPhong.cs` lọc NOTE như tool + bổ sung khung chú thích từ DWG.
+- Thử: tes / tes2 / tang1 KHỚP CHUẨN; ongio01 99 -> 57 ống (bỏ 42 ống giả trong 10 KHUNG V + 2 KHUNG I + 11 CBND), 37 liên kết, 20 cần xác nhận; 11 chữ cửa gió bị bỏ. CHƯA COMMIT.
+
+## 0000000000000000000000000000000. Ống gió từ CAD: côn / cút đúng bản vẽ (2026-12-08, Version 170, CHỜ SẾP THỬ TRONG REVIT 2025)
 
 - Sếp: "Làm tiếp côn / cút". `CadToDuctService.cs`: `LinkDrawnTransitions` (côn vẽ nối 2 ống; 2 côn quay đầu nhỏ = thân thiết bị -> đoạn ống cỡ cổ `IsEquipmentBridge`), `TryUseDrawnTransitionFaces` (đầu ống theo mặt côn vẽ), `TrySetFittingLength` (chiều dài côn Revit = bản vẽ), nhật ký `VI-TRI CÔN/CÚT` lệch bản vẽ. Form: nhãn "Thân thiết bị giữa 2 côn".
 - Thử ngoài Revit: tes / tes2 / tang1 KHỚP CHUẨN; ongio01 99 ống, 42 liên kết, 7 côn vẽ dùng được, 56/99 cần xác nhận.

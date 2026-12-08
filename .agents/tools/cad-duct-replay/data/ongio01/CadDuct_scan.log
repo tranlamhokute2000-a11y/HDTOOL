@@ -1,5 +1,5 @@
-﻿Lần quét: 2026-12-08 15:06:44 | Layer: (Tự động - chỉ các Layer ống gió) | quét toàn bộ
-DIAG|DWG 'mau ban ve ong gio_01.dwg' (FreshExtract:6828ms): 30 text kích thước ống gió (lọc bỏ 8 miệng gió, 16 tiêu âm ATT; tổng 124 text CAD; 0 van gió; 141 vùng loại trừ).
+﻿Lần quét: 2026-12-08 16:43:48 | Layer: (Tự động - chỉ các Layer ống gió) | quét toàn bộ
+DIAG|DWG 'mau ban ve ong gio_01.dwg' (CacheHit): 19 text kích thước ống gió (lọc bỏ 8 miệng gió, 16 tiêu âm ATT, 11 chữ có số WxH nhưng không phải kích thước ống: tên cửa gió / quạt / lưu lượng; tổng 124 text CAD; 13 van gió; 164 vùng loại trừ).
 STAGE|truoc-loc|StraightDuct|1100x0|S=42619.9,50938.9|E=43950.1,50049.8|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|200x0|S=8814.6,6185.9|E=8164.6,6185.9|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|481x0|S=7647.5,6185.9|E=6549.5,6185.9|Chưa có ghi chú
@@ -113,7 +113,6 @@ STAGE|truoc-loc|StraightDuct|775x0|S=8714.7,6571.6|E=8264.5,6571.6|Chưa có ghi
 STAGE|truoc-loc|StraightDuct|2560x0|S=31514.5,49151.7|E=31261.2,49020.4|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|450x0|S=8189.6,8859.4|E=8189.6,8656.3|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|800x0|S=8414.6,8559.4|E=8814.6,8559.4|Chưa có ghi chú
-STAGE|truoc-loc|StraightDuct|2889x0|S=10615.9,84427.6|E=10825.8,84287.3|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|125x0|S=8538.0,7041.5|E=8693.7,7041.5|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|109x0|S=8289.8,7023.3|E=8449.6,7023.3|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|167x0|S=8428.6,7279.1|E=8559.0,7279.1|Chưa có ghi chú
@@ -121,8 +120,7 @@ STAGE|truoc-loc|StraightDuct|100x0|S=8428.6,7334.5|E=8559.0,7334.5|Chưa có ghi
 STAGE|truoc-loc|StraightDuct|262x0|S=8289.8,7242.6|E=8449.6,7242.6|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|310x0|S=8525.4,7220.1|E=8681.1,7232.7|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|225x0|S=8378.1,6991.1|E=8378.1,7351.8|Chưa có ghi chú
-STAGE|truoc-loc|StraightDuct|1535x0|S=7754.4,4672.9|E=8874.8,4672.9|Chưa có ghi chú
-STAGE|truoc-loc|StraightDuct|159x0|S=9891.7,82890.6|E=9682.2,83030.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|156x0|S=9769.8,83161.7|E=9979.7,83021.3|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|156x0|S=2953.1,76868.1|E=3205.6,76868.1|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|156x0|S=2036.9,69164.0|E=2289.4,69164.0|Chưa có ghi chú
 STAGE|truoc-loc|StraightDuct|125x0|S=30571.7,50122.5|E=30701.0,50035.9|Chưa có ghi chú
@@ -170,64 +168,21 @@ STAGE|sau-loc|StraightDuct|200x0|S=11095.3,11104.9|E=10093.8,11104.9|Chưa có g
 STAGE|sau-loc|StraightDuct|481x0|S=9698.7,11104.9|E=8600.7,11104.9|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|200x0|S=5574.3,-690.9|E=5574.3,1297.9|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|481x0|S=5574.3,1593.2|E=5574.3,2691.2|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=13360.8,84731.5|E=10197.0,86846.2|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=9826.6,86291.9|E=12990.3,84177.3|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=13175.6,84454.4|E=10011.8,86569.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=-283.4,78517.8|E=-4088.9,78517.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=-4088.9,77851.1|E=-283.4,77851.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=-283.4,78184.5|E=-4088.9,78184.5|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=13249.9,81124.2|E=13458.4,81436.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=8737.7,77345.7|E=8737.7,77720.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=5881.4,71665.7|E=5881.4,72040.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=-303.6,68187.2|E=-4109.0,68187.2|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=-4109.0,67520.5|E=-303.6,67520.5|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=-303.6,67853.8|E=-4109.0,67853.8|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|200x0|S=3935.5,68566.2|E=3435.5,68566.2|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=8362.8,68090.7|E=8362.8,68465.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=15250.6,68266.4|E=11445.1,68266.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=11445.1,67599.8|E=15250.6,67599.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=15250.6,67933.1|E=11445.1,67933.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=31896.5,44878.0|E=28091.1,44878.0|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=28091.1,44211.4|E=31896.5,44211.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=31896.5,44544.7|E=28091.1,44544.7|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=4635.9,30178.4|E=830.5,30178.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=830.5,29511.7|E=4635.9,29511.7|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=4635.9,29845.1|E=830.5,29845.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=-486.3,16452.0|E=-4291.8,16452.0|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=-4291.8,15785.3|E=-486.3,15785.3|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=-486.3,16118.6|E=-4291.8,16118.6|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|200x0|S=9225.0,14405.7|E=9225.0,13905.7|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=28402.9,50806.0|E=28402.9,51181.2|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=7541.3,10472.1|E=3735.8,10472.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=3735.8,9805.4|E=7541.3,9805.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=7541.3,10138.8|E=3735.8,10138.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=3162.9,10890.7|E=3162.9,11265.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=41310.1,44878.0|E=37504.7,44878.0|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=37504.7,44211.4|E=41310.1,44211.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=41310.1,44544.7|E=37504.7,44544.7|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|200x0|S=44175.3,45841.1|E=43675.3,45841.1|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=11432.9,40728.8|E=11432.9,41103.9|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=38962.9,47331.2|E=38962.9,47706.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=993.9,11405.8|E=993.9,11781.0|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=10135.8,4239.0|E=6330.4,4239.0|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|667x0|S=6330.4,3572.3|E=10135.8,3572.3|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1333x0|S=10135.8,3905.7|E=6330.4,3905.7|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|375x0|S=986.8,5065.7|E=986.8,5440.8|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|188x0|S=69645.3,15704.6|E=69832.9,15704.6|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|250x0|S=10375.3,23940.9|E=3880.5,23940.9|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|1075x0|S=43423.1,51594.5|E=43869.3,50475.0|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|775x0|S=8714.7,6571.6|E=8264.5,6571.6|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|2560x0|S=31514.5,49151.7|E=31261.2,49020.4|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|450x0|S=8189.6,8859.4|E=8189.6,8656.3|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|800x0|S=8414.6,8559.4|E=8814.6,8559.4|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|2889x0|S=10615.9,84427.6|E=10825.8,84287.3|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|125x0|S=8538.0,7041.5|E=8693.7,7041.5|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|109x0|S=8289.8,7023.3|E=8449.6,7023.3|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|167x0|S=8428.6,7279.1|E=8559.0,7279.1|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|100x0|S=8428.6,7334.5|E=8559.0,7334.5|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|262x0|S=8289.8,7242.6|E=8449.6,7242.6|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|310x0|S=8525.4,7220.1|E=8681.1,7232.7|Chưa có ghi chú
-STAGE|sau-loc|StraightDuct|1535x0|S=7754.4,4672.9|E=8874.8,4672.9|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|125x0|S=30571.7,50122.5|E=30701.0,50035.9|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|109x0|S=30375.6,50275.8|E=30508.4,50186.8|Chưa có ghi chú
 STAGE|sau-loc|StraightDuct|167x0|S=30348.6,49986.0|E=30457.0,49913.4|Chưa có ghi chú
@@ -235,19 +190,34 @@ STAGE|sau-loc|StraightDuct|100x0|S=30317.7,49939.9|E=30426.1,49867.4|Chưa có g
 STAGE|sau-loc|StraightDuct|262x0|S=30253.5,50093.5|E=30386.4,50004.6|Chưa có ghi chú
 KHOI-PHUC|0
 CAT-TAI-TRUC|0
+CON-VE|giua 2 ong|3831,23953|300/250
+CON-VE|doi dau, than thiet bi|9956,82944 > 9708,83111|co 315
+CON-VE|doi dau, than thiet bi|2930,76946 > 3229,76946|co 315
+CON-VE|doi dau, than thiet bi|10578,71798 > 10578,71498|co 315
 TRUC-DUNG|1 ky hieu, 1 ong dung
+VAN|MFD|5575,3575|KHONG-ONG|ong -|hộp van 481x0 dài 1098mm (không phải ống), không nằm trên ống nào
+VAN|NRD|3614,14641|DAT|ong 300x200|4 vạch cắt ngang ống (ký hiệu van)
+VAN|NRD|2021,72979|DAT|ong 400x200|2 vạch cắt ngang ống (ký hiệu van)
+VAN|NRD|43646,51035|KHONG-ONG|ong -|hộp van 1075x200 dài 1205mm (không phải ống), không nằm trên ống nào
+VAN|NRD|34905,56688|DAT|ong 500x600|4 vạch cắt ngang ống (ký hiệu van)
+VAN|NRD|1157,71544|DAT|ong 300x250|2 vạch cắt ngang ống (ký hiệu van)
+VAN|NRD|2021,76946|DAT|ong 550x250|2 vạch cắt ngang ống (ký hiệu van)
+VAN|NRD|9275,83400|DAT|ong 550x200|2 vạch cắt ngang ống (ký hiệu van)
+VAN|FD|72243,16526|KHONG-ONG
+VAN|FD|11541,42195|KHONG-ONG
+VAN|MFD|5574,2142|KHONG-ONG|ong -|hộp van 481x0 dài 1098mm (không phải ống), không nằm trên ống nào
+VAN|MFD|7098,6186|KHONG-ONG|ong -|hộp van 481x0 dài 1098mm (không phải ống), không nằm trên ống nào
+VAN|MFD|9150,11105|KHONG-ONG|ong -|hộp van 481x0 dài 1098mm (không phải ống), không nằm trên ống nào
 STAGE|cuoi|StraightDuct|200x0|S=8814.6,6185.9|E=8164.6,6185.9|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|481x0|S=7647.5,6185.9|E=6549.5,6185.9|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|481x0|S=5575.0,4123.7|E=5575.0,3025.7|Chưa có ghi chú
 STAGE|cuoi|StraightDuct|250x200|S=10625.3,24190.9|E=10625.3,31730.9|Text CAD: xqc;250x200
-STAGE|cuoi|StraightDuct|650x250|S=8489.6,8159.4|E=8489.6,7710.6|Lan truyền từ tuyến gần nhất (#86: 800x250)
+STAGE|cuoi|StraightDuct|650x250|S=8489.6,8159.4|E=8489.6,7710.6|Lan truyền từ tuyến gần nhất (#45: 800x250)
 STAGE|cuoi|StraightDuct|400x250|S=7964.6,8659.4|E=3153.5,8659.4|Text CAD: xqc;400x250
-STAGE|cuoi|StraightDuct|400x250|S=8614.6,8959.4|E=8614.6,10951.8|Lan truyền từ tuyến gần nhất (#86: 800x250)
+STAGE|cuoi|StraightDuct|400x250|S=8614.6,8959.4|E=8614.6,10951.8|Lan truyền từ tuyến gần nhất (#45: 800x250)
 STAGE|cuoi|StraightDuct|200x150|S=7216.1,31133.3|E=10400.3,31133.3|Text CAD: xqc;200x150
 STAGE|cuoi|StraightDuct|200x150|S=10625.3,31879.2|E=10625.3,33615.7|Lan truyền từ tuyến gần nhất (#10: 200x150)
 STAGE|cuoi|StraightDuct|200x150|S=10425.3,33815.7|E=6975.3,33815.7|Text CAD: xqc;200x150
 STAGE|cuoi|StraightDuct|550x200|S=10184.2,82790.8|E=12985.5,80918.5|Text CAD: xi1.0166;550x200
-STAGE|cuoi|StraightDuct|550x200|S=9479.0,83264.0|E=9180.2,83463.7|Lan truyền từ tuyến gần nhất (#11: 550x200)
+STAGE|cuoi|StraightDuct|550x200|S=9479.0,83264.0|E=9180.2,83463.7|Lan truyền từ tuyến gần nhất (#56: 315x200)
 STAGE|cuoi|StraightDuct|550x250|S=1907.4,76946.2|E=2654.5,76946.2|Lan truyền từ tuyến gần nhất (#20: 700x250)
 STAGE|cuoi|StraightDuct|300x250|S=1457.2,69242.1|E=1855.7,69242.1|Lan truyền từ tuyến gần nhất (#15: 300x250)
 STAGE|cuoi|StraightDuct|300x250|S=1157.2,69542.1|E=1157.3,71658.3|Lan truyền từ tuyến gần nhất (#20: 700x250)
@@ -261,7 +231,7 @@ STAGE|cuoi|StraightDuct|700x400|S=30027.4,49183.7|E=30027.4,46399.7|Leader CAD: 
 STAGE|cuoi|StraightDuct|300x200|S=41694.1,49137.8|E=42506.5,50353.2|Lan truyền từ tuyến gần nhất (#24: 300x200)
 STAGE|cuoi|StraightDuct|300x200|S=38978.6,46211.6|E=40064.5,47836.1|Text CAD: xi1.0166;300x200
 STAGE|cuoi|StraightDuct|400x200|S=10577.6,72578.5|E=10577.6,71997.7|Lan truyền từ tuyến gần nhất (#27: 400x200)
-STAGE|cuoi|StraightDuct|400x200|S=10577.6,71297.9|E=10577.6,67134.4|Lan truyền từ tuyến gần nhất (#25: 400x200)
+STAGE|cuoi|StraightDuct|400x200|S=10577.6,71297.9|E=10577.6,67134.4|Lan truyền từ tuyến gần nhất (#58: 315x200)
 STAGE|cuoi|StraightDuct|400x200|S=1907.4,72978.5|E=10177.6,72978.5|Text CAD: xqc;400x200
 STAGE|cuoi|StraightDuct|300x200|S=3613.9,14381.5|E=3613.9,23665.9|Text CAD: xqc;300x200
 STAGE|cuoi|StraightDuct|300x200|S=3613.9,12399.9|E=3613.9,13776.7|Lan truyền từ tuyến gần nhất (#30: 300x200)
@@ -269,71 +239,27 @@ STAGE|cuoi|StraightDuct|300x200|S=3313.9,12099.9|E=1789.4,12099.9|Text CAD: xqc;
 STAGE|cuoi|StraightDuct|300x200|S=1075.3,23965.9|E=3780.5,23965.9|Leader CAD: xqc;300x200, T/A
 STAGE|cuoi|StraightDuct|400x400|S=30577.4,46599.7|E=35941.9,46599.7|Text CAD: xi1.0166;400x400
 STAGE|cuoi|StraightDuct|200x0|S=11095.3,11104.9|E=10093.8,11104.9|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|481x0|S=9698.7,11104.9|E=8600.7,11104.9|Chưa có ghi chú
 STAGE|cuoi|StraightDuct|200x0|S=5574.3,-690.9|E=5574.3,1297.9|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|481x0|S=5574.3,1593.2|E=5574.3,2691.2|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|667x250|S=13360.8,84731.5|E=10197.0,86846.2|Lan truyền từ tuyến gần nhất (#18: 700x250)
-STAGE|cuoi|StraightDuct|667x250|S=9826.6,86291.9|E=12990.3,84177.3|Lan truyền từ tuyến gần nhất (#18: 700x250)
-STAGE|cuoi|StraightDuct|1333x200|S=13175.6,84454.4|E=10011.8,86569.1|Lan truyền từ tuyến gần nhất (#43: 375x200)
-STAGE|cuoi|StraightDuct|667x250|S=-283.4,78517.8|E=-4088.9,78517.8|Lan truyền từ tuyến gần nhất (#41: 667x250)
-STAGE|cuoi|StraightDuct|667x250|S=-4088.9,77851.1|E=-283.4,77851.1|Lan truyền từ tuyến gần nhất (#17: 700x250)
-STAGE|cuoi|StraightDuct|1333x250|S=-283.4,78184.5|E=-4088.9,78184.5|Lan truyền từ tuyến gần nhất (#41: 667x250)
-STAGE|cuoi|StraightDuct|375x200|S=13249.9,81124.2|E=13458.4,81436.1|Lan truyền từ tuyến gần nhất (#11: 550x200)
-STAGE|cuoi|StraightDuct|375x200|S=8737.7,77345.7|E=8737.7,77720.8|Lan truyền từ tuyến gần nhất (#19: 550x200)
-STAGE|cuoi|StraightDuct|375x200|S=5881.4,71665.7|E=5881.4,72040.8|Lan truyền từ tuyến gần nhất (#27: 400x200)
-STAGE|cuoi|StraightDuct|667x250|S=-303.6,68187.2|E=-4109.0,68187.2|Lan truyền từ tuyến gần nhất (#20: 700x250)
-STAGE|cuoi|StraightDuct|667x250|S=-4109.0,67520.5|E=-303.6,67520.5|Lan truyền từ tuyến gần nhất (#20: 700x250)
-STAGE|cuoi|StraightDuct|1333x250|S=-303.6,67853.8|E=-4109.0,67853.8|Lan truyền từ tuyến gần nhất (#15: 300x250)
 STAGE|cuoi|StraightDuct|200x0|S=3935.5,68566.2|E=3435.5,68566.2|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|375x200|S=8362.8,68090.7|E=8362.8,68465.8|Lan truyền từ tuyến gần nhất (#16: 300x200)
-STAGE|cuoi|StraightDuct|667x250|S=15250.6,68266.4|E=11445.1,68266.4|Lan truyền từ tuyến gần nhất (#20: 700x250)
-STAGE|cuoi|StraightDuct|667x250|S=11445.1,67599.8|E=15250.6,67599.8|Lan truyền từ tuyến gần nhất (#20: 700x250)
-STAGE|cuoi|StraightDuct|1333x200|S=15250.6,67933.1|E=11445.1,67933.1|Lan truyền từ tuyến gần nhất (#50: 375x200)
-STAGE|cuoi|StraightDuct|667x400|S=31896.5,44878.0|E=28091.1,44878.0|Lan truyền từ tuyến gần nhất (#22: 700x400)
-STAGE|cuoi|StraightDuct|667x400|S=28091.1,44211.4|E=31896.5,44211.4|Lan truyền từ tuyến gần nhất (#22: 700x400)
-STAGE|cuoi|StraightDuct|1333x400|S=31896.5,44544.7|E=28091.1,44544.7|Lan truyền từ tuyến gần nhất (#22: 700x400)
-STAGE|cuoi|StraightDuct|667x250|S=4635.9,30178.4|E=830.5,30178.4|Lan truyền từ tuyến gần nhất (#66: 650x250)
-STAGE|cuoi|StraightDuct|667x250|S=830.5,29511.7|E=4635.9,29511.7|Lan truyền từ tuyến gần nhất (#66: 650x250)
-STAGE|cuoi|StraightDuct|1333x150|S=4635.9,29845.1|E=830.5,29845.1|Lan truyền từ tuyến gần nhất (#8: 200x150)
-STAGE|cuoi|StraightDuct|667x250|S=-486.3,16452.0|E=-4291.8,16452.0|Lan truyền từ tuyến gần nhất (#66: 650x250)
-STAGE|cuoi|StraightDuct|667x250|S=-4291.8,15785.3|E=-486.3,15785.3|Lan truyền từ tuyến gần nhất (#66: 650x250)
-STAGE|cuoi|StraightDuct|1333x200|S=-486.3,16118.6|E=-4291.8,16118.6|Lan truyền từ tuyến gần nhất (#28: 300x200)
 STAGE|cuoi|StraightDuct|200x0|S=9225.0,14405.7|E=9225.0,13905.7|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|375x400|S=28402.9,50806.0|E=28402.9,51181.2|Lan truyền từ tuyến gần nhất (#32: 400x400)
-STAGE|cuoi|StraightDuct|667x250|S=7541.3,10472.1|E=3735.8,10472.1|Lan truyền từ tuyến gần nhất (#66: 650x250)
-STAGE|cuoi|StraightDuct|650x250|S=3735.8,9805.4|E=7541.3,9805.4|Leader CAD: xqc;650x250
-STAGE|cuoi|StraightDuct|1333x250|S=7541.3,10138.8|E=3735.8,10138.8|Lan truyền từ tuyến gần nhất (#66: 650x250)
-STAGE|cuoi|StraightDuct|375x200|S=3162.9,10890.7|E=3162.9,11265.8|Lan truyền từ tuyến gần nhất (#75: 375x200)
-STAGE|cuoi|StraightDuct|667x400|S=41310.1,44878.0|E=37504.7,44878.0|Lan truyền từ tuyến gần nhất (#22: 700x400)
-STAGE|cuoi|StraightDuct|667x400|S=37504.7,44211.4|E=41310.1,44211.4|Lan truyền từ tuyến gần nhất (#22: 700x400)
-STAGE|cuoi|StraightDuct|1333x200|S=41310.1,44544.7|E=37504.7,44544.7|Lan truyền từ tuyến gần nhất (#24: 300x200)
 STAGE|cuoi|StraightDuct|200x0|S=44175.3,45841.1|E=43675.3,45841.1|Chưa có ghi chú
-STAGE|cuoi|StraightDuct|375x400|S=11432.9,40728.8|E=11432.9,41103.9|Lan truyền từ tuyến gần nhất (#32: 400x400)
-STAGE|cuoi|StraightDuct|375x400|S=38962.9,47331.2|E=38962.9,47706.4|Lan truyền từ tuyến gần nhất (#32: 400x400)
-STAGE|cuoi|StraightDuct|375x200|S=993.9,11405.8|E=993.9,11781.0|Lan truyền từ tuyến gần nhất (#30: 300x200)
-STAGE|cuoi|StraightDuct|667x250|S=10135.8,4239.0|E=6330.4,4239.0|Lan truyền từ tuyến gần nhất (#5: 650x250)
-STAGE|cuoi|StraightDuct|667x250|S=6330.4,3572.3|E=10135.8,3572.3|Lan truyền từ tuyến gần nhất (#5: 650x250)
-STAGE|cuoi|StraightDuct|1333x250|S=10135.8,3905.7|E=6330.4,3905.7|Lan truyền từ tuyến gần nhất (#5: 650x250)
-STAGE|cuoi|StraightDuct|375x250|S=986.8,5065.7|E=986.8,5440.8|Lan truyền từ tuyến gần nhất (#6: 400x250)
-STAGE|cuoi|StraightDuct|188x150|S=69645.3,15704.6|E=69832.9,15704.6|Lan truyền từ tuyến gần nhất (#9: 200x150)
 STAGE|cuoi|StraightDuct|250x200|S=10375.3,23940.9|E=3880.5,23940.9|Text CAD: xqc;250x200
-STAGE|cuoi|StraightDuct|1075x200|S=43423.1,51594.5|E=43869.3,50475.0|Lan truyền từ tuyến gần nhất (#24: 300x200)
 STAGE|cuoi|StraightDuct|775x0|S=8714.7,6571.6|E=8264.5,6571.6|Chưa có ghi chú
 STAGE|cuoi|StraightDuct|2560x400|S=31514.5,49151.7|E=31261.2,49020.4|Lan truyền từ tuyến gần nhất (#22: 700x400)
-STAGE|cuoi|StraightDuct|450x250|S=8189.6,8859.4|E=8189.6,8656.3|Lan truyền từ tuyến gần nhất (#86: 800x250)
+STAGE|cuoi|StraightDuct|450x250|S=8189.6,8859.4|E=8189.6,8656.3|Lan truyền từ tuyến gần nhất (#45: 800x250)
 STAGE|cuoi|StraightDuct|800x250|S=8414.6,8559.4|E=8814.6,8559.4|Lan truyền từ tuyến gần nhất (#6: 400x250)
-STAGE|cuoi|StraightDuct|2889x200|S=10615.9,84427.6|E=10825.8,84287.3|Lan truyền từ tuyến gần nhất (#11: 550x200)
 STAGE|cuoi|StraightDuct|150x150|S=8615.8,6979.8|E=8615.8,7103.2|Lan truyền từ tuyến gần nhất (#8: 200x150)
 STAGE|cuoi|StraightDuct|160x150|S=8369.7,6968.6|E=8369.7,7078.0|Lan truyền từ tuyến gần nhất (#8: 200x150)
 STAGE|cuoi|StraightDuct|167x150|S=8428.6,7279.1|E=8559.0,7279.1|Lan truyền từ tuyến gần nhất (#8: 200x150)
 STAGE|cuoi|StraightDuct|125x250|S=8493.8,7284.2|E=8493.8,7384.9|Lan truyền từ tuyến gần nhất (#5: 650x250)
 STAGE|cuoi|StraightDuct|262x200|S=8289.8,7242.6|E=8449.6,7242.6|Lan truyền từ tuyến gần nhất (#30: 300x200)
 STAGE|cuoi|StraightDuct|310x200|S=8525.4,7220.1|E=8681.1,7232.7|Lan truyền từ tuyến gần nhất (#29: 300x200)
-STAGE|cuoi|StraightDuct|1535x250|S=7754.4,4672.9|E=8874.8,4672.9|Lan truyền từ tuyến gần nhất (#5: 650x250)
 STAGE|cuoi|StraightDuct|150x150|S=30602.0,50027.9|E=30670.7,50130.5|Lan truyền từ tuyến gần nhất (#9: 200x150)
 STAGE|cuoi|StraightDuct|160x150|S=30411.6,50185.9|E=30472.4,50276.8|Lan truyền từ tuyến gần nhất (#9: 200x150)
 STAGE|cuoi|StraightDuct|167x150|S=30253.5,50093.5|E=30457.0,49913.4|Lan truyền từ tuyến gần nhất (#9: 200x150)
 STAGE|cuoi|StraightDuct|125x600|S=30343.9,49861.8|E=30400.0,49945.5|Lan truyền từ tuyến gần nhất (#21: 500x600)
+STAGE|cuoi|StraightDuct|315x200|S=9955.6,82943.6|E=9707.6,83111.2|Lan truyền từ tuyến gần nhất (#11: 550x200)
+STAGE|cuoi|StraightDuct|315x200|S=10577.6,71797.7|E=10577.6,71498.4|Lan truyền từ tuyến gần nhất (#25: 400x200)
 STAGE|cuoi|StraightDuct|300x200|S=43285.0,50494.3|E=43285.0,50494.3|Trục đứng - lan truyền từ ống đấu vào 300x200
 STAGE|phu-kien|Elbow|200x0|S=10625.3,33615.7|E=10425.3,33815.7|Chưa có ghi chú
 STAGE|phu-kien|Elbow|250x0|S=10625.3,24190.9|E=10375.3,23940.9|Chưa có ghi chú
@@ -374,6 +300,9 @@ STAGE|phu-kien|TeeBranch|0x0|S=11990.8,72352.3|E=11990.8,72352.3|Chưa có ghi c
 STAGE|phu-kien|TeeBranch|0x0|S=9436.1,14313.1|E=9436.1,14313.1|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=9436.1,13982.1|E=9436.1,13982.1|Chưa có ghi chú
 STAGE|phu-kien|TakeoffTap|0x0|S=8492.4,7237.9|E=8492.4,7237.9|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=7918.3,5238.8|E=7918.3,5238.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=8324.4,5238.8|E=8324.4,5238.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=8749.8,5238.8|E=8749.8,5238.8|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=10991.6,11576.7|E=10991.6,11576.7|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=10585.5,11576.7|E=10585.5,11576.7|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=10160.2,11576.7|E=10160.2,11576.7|Chưa có ghi chú
@@ -389,16 +318,15 @@ STAGE|phu-kien|TeeBranch|0x0|S=6035.4,5257.0|E=6035.4,5257.0|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=6045.0,565.0|E=6045.0,565.0|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=6045.0,2.7|E=6045.0,2.7|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=6045.0,-559.6|E=6045.0,-559.6|Chưa có ghi chú
-STAGE|phu-kien|TeeBranch|0x0|S=9868.9,82999.1|E=9868.9,82999.1|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=3125.9,76948.2|E=3125.9,76948.2|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=2209.6,69244.0|E=2209.6,69244.0|Chưa có ghi chú
 STAGE|phu-kien|TakeoffTap|0x0|S=30424.6,49984.7|E=30424.6,49984.7|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=40211.2,48051.5|E=40211.2,48051.5|Chưa có ghi chú
-STAGE|phu-kien|TeeBranch|0x0|S=10579.5,71601.3|E=10579.5,71601.3|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=3615.9,14037.1|E=3615.9,14037.1|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=3797.1,9052.3|E=3797.1,9052.3|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=3797.1,8266.5|E=3797.1,8266.5|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=9007.5,10360.7|E=9007.5,10360.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=8611.2,10981.0|E=8611.2,10981.0|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=8221.7,10360.7|E=8221.7,10360.7|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=3932.3,13174.4|E=3932.3,13174.4|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=3267.4,13174.4|E=3267.4,13174.4|Chưa có ghi chú
@@ -425,6 +353,7 @@ STAGE|phu-kien|TeeBranch|0x0|S=30425.9,47893.2|E=30425.9,47893.2|Chưa có ghi c
 STAGE|phu-kien|TeeBranch|0x0|S=29629.0,47893.2|E=29629.0,47893.2|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=35107.1,46998.2|E=35107.1,46998.2|Chưa có ghi chú
 STAGE|phu-kien|TeeBranch|0x0|S=35107.1,46201.3|E=35107.1,46201.3|Chưa có ghi chú
+STAGE|phu-kien|Transition|550x250|S=2929.5,76946.2|E=3228.8,76946.2|Côn thu giữa 2 đoạn khác kích thước
 POLY|M-EAD|5875.3,83040.8;8875.3,82040.8;5875.3,82040.8;5875.3,83040.8
 POLY|M-EAD|42925.5,51396.2;42314.2,50481.6;43644.5,49592.5;44255.7,50507.1;42925.5,51396.2
 POLY|M-OAD|8814.6,6286.3;8814.6,6085.6;8164.6,6085.6;8164.6,6286.3;8814.6,6286.3
@@ -1374,7 +1303,6 @@ NOTE|xqc;700x250|1344.9,74945.1
 NOTE|xqc;300x200, T/A|-2249.3,23206.3|LDR=975.5,23965.9
 NOTE|xqc;250x200|5316.8,23974.2
 NOTE|xi1.0166;300x200|40111.7,46814.9
-NOTE|xi1.0166;2xEAG-1050x400 W/IS-988L/S BOG=FFL+2950|25547.9,47577.4|LDR=29827.4,47577.4
 NOTE|xqc;700x400|25698.6,49283.6|LDR=29677.4,48887.0
 NOTE|xi1.0166;400x400|32476.7,47118.1
 NOTE|xi1.0166;500x600-BOD=FFL+2850|32758.7,53499.0
@@ -1384,19 +1312,9 @@ NOTE|xqc;300x200|5613.1,70387.9
 NOTE|xi1.0166;550x200|11959.2,82365.8
 NOTE|xqc;200x150|8808.1,34168.9
 NOTE|xqc;200x150|9266.2,31574.3
-NOTE|xi1.0166;FAL-2000x400 W/IS-1915L/S BOL=FFL+2500|13733.2,695.0|LDR=5875.3,695.0
-NOTE|xi1.0166;FAL-800x250 W/IS-455L/S BOL=FFL+2700|13866.1,74124.9
-NOTE|xi1.0166;FAL-500x250 W/IS-160L/S BOL=FFL+2700|47471.5,52280.9|LDR=43971.0,45881.1
-NOTE|xi1.0166;FAL-1000x400 W/IS-970L/S|9917.0,12326.5
-NOTE|xi1.0166;2xEAG-700x300 W/IS-485L/S BOG=FFL+2650|-2162.2,8653.3|LDR=3422.0,8659.4
-NOTE|xi1.0166;EAL-1000x400 W/IS-970L/S BOL=FFL+2650|-2136.2,5640.9|LDR=7814.6,5640.9
 NOTE|xqc;400x250|6706.6,8669.8
 NOTE|xqc;650x250|5388.4,7901.4|LDR=8164.6,6633.0
-NOTE|xi1.0166;FAL-500x250 W/IS-215L/S|7501.6,13818.4
 NOTE|xqc;250x200|10146.0,28135.2
-NOTE|xi1.0166;FAL-700x250 W/IS-365L/S BOL=FFL+2700|14726.8,70814.0|LDR=12175.3,72040.8
-NOTE|xi1.0166;FAL-500x250 W/IS-190L/S BOL=FFL+2700|-2317.8,65905.6|LDR=3640.6,68465.8
-NOTE|xi1.0166;FAL-800x250 W/IS-510L/S BOL=FFL+2050|14082.5,78226.2
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|35202.8,46147.7;35011.4,46147.5;35011.3,46269.9;35202.7,46270.1
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|34216.5,46699.6;34216.4,46508.2;34338.8,46508.2;34338.9,46699.5
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|35984.8,46690.1;35980.1,46498.8;35857.7,46501.9;35862.5,46693.1
@@ -1504,6 +1422,7 @@ ZONE|Attenuator|$G350x350|M-EAD|12386.5,80994.1;12835.5,80694.0;13135.5,81143.0;
 ZONE|Attenuator|$G350x350|M-EAD|10205.6,82457.3;10654.6,82157.3;10954.7,82606.2;10505.7,82906.3
 ZONE|FanEquipment|eag-150x150|0|71612.4,16208.8;71612.4,16364.8;71800.9,16364.8;71800.9,16208.8
 ZONE|Grille|NTP-FIRE DAMPER1|M-PAD|71631.6,16364.8;71631.6,16495.8;71865.4,16495.8;71865.4,16364.8
+ZONE|AnnotationBox|CBND|M-EAD|69832.9,15610.8;69645.3,15610.8;69645.3,15798.4;69832.9,15798.4
 ZONE|FanEquipment|eag-150x150|0|11808.3,41827.9;11964.3,41827.9;11964.3,42016.4;11808.3,42016.4
 ZONE|Grille|NTP-FIRE DAMPER1|M-PAD|11964.3,41847.2;12095.3,41847.2;12095.3,42080.9;11964.3,42080.9
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|6098.7,-463.9;6098.8,-655.2;5976.3,-655.3;5976.3,-463.9
@@ -1513,27 +1432,49 @@ ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|5981.7,4672.7;5981.7,4864.0;6104.1,4864.1;6104.2,4672.7
 ZONE|FanEquipment|Fan - Wall mounted|M-EAD|5502.1,4640.8;5961.5,4640.8;5961.5,5440.8;5502.1,5440.8
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|6098.7,1223.0;6098.8,1031.7;5976.3,1031.6;5976.3,1223.0
+ZONE|AnnotationBox|CBND|M-EAD|1174.3,5065.7;799.2,5065.7;799.2,5440.8;1174.3,5440.8
+ZONE|AnnotationBox|KHUNG V|M-EAD|6330.4,3239.0;10135.8,3239.0;10135.8,4572.3;6330.4,4572.3
 ZONE|Attenuator|*U7|M-AC equipment|28624.9,57061.8;28624.9,56071.8;28115.3,56071.8;28115.3,57061.8
+ZONE|AnnotationBox|CBND|M-EAD|1181.5,11405.8;806.4,11405.8;806.4,11781.0;1181.5,11781.0
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11857.9,77876.0;11964.2,78035.1;11862.4,78103.1;11756.1,77944.1
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|12148.2,78310.3;12041.8,78151.2;11940.1,78219.3;12046.4,78378.4
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11712.0,74011.0;11712.0,74202.3;11589.5,74202.3;11589.5,74011.0
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11712.0,74533.4;11712.0,74342.0;11589.5,74342.0;11589.5,74533.4
+ZONE|AnnotationBox|CBND|M-EAD|39150.5,47331.2;38775.3,47331.2;38775.3,47706.4;39150.5,47706.4
+ZONE|AnnotationBox|CBND|M-EAD|11620.5,40728.8;11245.3,40728.8;11245.3,41103.9;11620.5,41103.9
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|44161.0,45517.1;43969.7,45517.1;43969.7,45639.6;44161.0,45639.6
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|43858.4,45517.1;43667.1,45517.1;43667.1,45639.6;43858.4,45639.6
+ZONE|AnnotationBox|KHUNG V|M-EAD|37504.7,43878.0;41310.1,43878.0;41310.1,45211.4;37504.7,45211.4
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|10255.9,11630.4;10064.5,11630.4;10064.5,11508.0;10255.8,11507.9
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|10681.2,11630.4;10489.8,11630.4;10489.8,11508.0;10681.1,11507.9
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11087.3,11630.4;10895.9,11630.4;10895.9,11508.0;11087.3,11507.9
+ZONE|AnnotationBox|CBND|M-EAD|3350.5,10890.7;2975.3,10890.7;2975.3,11265.8;3350.5,11265.8
 ZONE|Attenuator|$G700x300|M-EAD|8379.6,10855.9;8379.6,9865.9;8849.6,9865.9;8849.6,10855.9
 ZONE|Attenuator|$G700x300|M-EAD|4292.0,8894.4;3302.0,8894.4;3302.0,8424.4;4292.0,8424.4
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8654.1,5292.5;8845.4,5292.6;8845.4,5170.1;8654.1,5170.1
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8228.8,5292.5;8420.1,5292.6;8420.1,5170.1;8228.8,5170.1
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7822.7,5292.5;8014.0,5292.6;8014.0,5170.1;7822.7,5170.1
+ZONE|AnnotationBox|KHUNG V|M-EAD|3735.9,9472.1;7541.3,9472.1;7541.3,10805.4;3735.9,10805.4
+ZONE|AnnotationBox|CBND|M-EAD|28590.5,50806.0;28215.3,50806.0;28215.3,51181.2;28590.5,51181.2
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|9489.9,13886.4;9489.9,14077.8;9367.4,14077.8;9367.4,13886.4
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|9489.9,14408.8;9489.9,14217.5;9367.4,14217.5;9367.4,14408.8
+ZONE|AnnotationBox|KHUNG V|M-EAD|-4291.8,15452.0;-486.3,15452.0;-486.3,16785.3;-4291.8,16785.3
+ZONE|AnnotationBox|KHUNG V|M-EAD|830.5,29178.4;4635.9,29178.4;4635.9,30511.7;830.5,30511.7
+ZONE|AnnotationBox|KHUNG V|M-EAD|28091.1,43878.0;31896.5,43878.0;31896.5,45211.4;28091.1,45211.4
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|12086.5,72406.0;11895.2,72406.0;11895.2,72283.6;12086.5,72283.6
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11564.1,72406.0;11755.5,72406.0;11755.5,72283.6;11564.1,72283.6
+ZONE|AnnotationBox|KHUNG V|M-EAD|11445.2,67266.4;15250.6,67266.4;15250.6,68599.8;11445.2,68599.8
+ZONE|AnnotationBox|CBND|M-EAD|8550.4,68090.7;8175.3,68090.7;8175.3,68465.8;8550.4,68465.8
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|3416.2,68301.3;3607.6,68301.3;3607.6,68423.7;3416.2,68423.7
 ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|3938.6,68301.3;3747.3,68301.3;3747.3,68423.7;3938.6,68423.7
+ZONE|AnnotationBox|KHUNG V|M-EAD|-4109.0,67187.2;-303.6,67187.2;-303.6,68520.5;-4109.0,68520.5
+ZONE|AnnotationBox|CBND|M-EAD|6069.0,71665.7;5693.9,71665.7;5693.9,72040.8;6069.0,72040.8
+ZONE|AnnotationBox|CBND|M-EAD|8925.3,77345.7;8550.2,77345.7;8550.2,77720.8;8925.3,77720.8
+ZONE|AnnotationBox|CBND|M-EAD|13405.9,81020.0;13094.0,81228.4;13302.5,81540.3;13614.4,81331.9
+ZONE|AnnotationBox|KHUNG V|M-EAD|-4088.9,77517.8;-283.4,77517.8;-283.4,78851.1;-4088.9,78851.1
+ZONE|AnnotationBox|KHUNG V|M-EAD|9641.4,86014.8;12805.1,83900.1;13546.0,85008.7;10382.3,87123.3
+ZONE|AnnotationBox|KHUNG I|M-AC equipment|32789.6,61035.8;29316.3,63357.3;30139.5,64589.0;33612.9,62267.5
+ZONE|AnnotationBox|KHUNG I|M-AC equipment|37112.3,62390.8;34790.7,58917.5;33559.1,59740.7;35880.6,63214.1
 ZONE|FanEquipment|*U8|M-AC equipment|31866.9,61202.3;31071.8,61733.7;30845.4,61395.0;31640.4,60863.6
 ZONE|FanEquipment|*U8|M-AC equipment|30739.4,61955.9;29944.4,62487.3;29718.0,62148.5;30513.0,61617.1
 ZONE|Attenuator|*U7|M-AC equipment|32960.7,56582.5;33510.8,57405.6;33934.5,57122.4;33384.4,56299.3

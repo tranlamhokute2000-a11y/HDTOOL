@@ -30,10 +30,21 @@ static class Pipeline
         CadDwgExtractorOffline.ExtractTextAndDampersFromDwg(null, null, out notes, out dampers, out excl, out diag);
 
         string scanLog = Path.Combine(dir, "CadDuct_scan.log");
-        bool fromScan = File.Exists(scanLog);
+        bool fromScan = File.Exists(scanLog) && Environment.GetEnvironmentVariable("HDT_DWG") != "1"; // HDT_DWG=1: bỏ nhật ký quét, đọc thẳng DWG (có cung tròn)
         if (fromScan)
         {
+            // Khung chú thích (khung tên quạt, ô cảm biến) nhận từ DWG theo hình — nhật ký quét cũ chưa có -> bổ sung như Revit bản mới
+            List<CadExclusionZone> dwgAnno = new List<CadExclusionZone>();
+            foreach (CadExclusionZone z in excl) if (z.Kind == CadExclusionKind.AnnotationBox) dwgAnno.Add(z);
             LoadScanNotes(scanLog, notes, excl);
+            int addAnno = 0;
+            foreach (CadExclusionZone z in dwgAnno)
+            {
+                bool dup = false;
+                foreach (CadExclusionZone e in excl) if (e.Kind == CadExclusionKind.AnnotationBox && e.Center.DistanceTo(z.Center) < 0.5) { dup = true; break; }
+                if (!dup) { excl.Add(z); addAnno++; }
+            }
+            Console.WriteLine("KHUNG-CHU-THICH tu DWG them: {0}", addAnno);
             LoadScan(scanLog, call, polys, lines, arcs);
         }
         Console.WriteLine("NGUON: {0} | ghi chu={1} vung loai tru={2}", fromScan ? "nhat ky quet Revit" : "DWG", notes.Count, excl.Count);
@@ -42,6 +53,7 @@ static class Pipeline
         HashSet<int> consumed = new HashSet<int>();
         var fits = new List<CadDuctSegment>((List<CadDuctSegment>)call("PairConcentricArcsIntoElbows", new object[] { arcs, lines, Elev, null, consumed }));
         call("ReconstructClosedLoopsFromLines", new object[] { lines, polys, consumed });
+        Console.WriteLine("TACH-ONG-CON: " + call("SplitDuctTaperPolygons", new object[] { polys }));
         var rects = new List<CadDuctSegment>();
         foreach (object rp in polys)
         {
@@ -79,6 +91,7 @@ static class Pipeline
         Console.WriteLine("CAT-TAI-TRUC: {0} | ky hieu truc: {1} | khuc cut: {2}", trimmed, ((ICollection)risers).Count, ((ICollection)stubs).Count);
 
         call("OrientShortCollarRectanglesByTopology", new object[] { rects, fits, notes });
+        var thanY = new List<string>(); if (Environment.GetEnvironmentVariable("HDT_NOY") != "1") Console.WriteLine("THAN-Y: bo {0} doan | {1}", call("RemoveJunctionGapFakes", new object[] { rects, thanY }), string.Join(" ; ", thanY));
         var edges = (List<CadConnectionEdge>)call("BuildGeometricTopology", new object[] { rects, fits });
         call("NormalizeBranchesToTaps", new object[] { rects, fits, edges });
         call("LinkRiserStubs", new object[] { stubs, rects, edges });
@@ -139,6 +152,23 @@ static class Pipeline
         xn.Sort(StringComparer.Ordinal);
         File.WriteAllLines(Path.Combine(outDir, "xacnhan.txt"), xn.ToArray(), System.Text.Encoding.UTF8);
         Console.WriteLine("CAN-XAC-NHAN: {0}/{1} doan (xem ket-qua\\xacnhan.txt)", review, rects.Count);
+        // HDT_DAU=x,y,r (mm): in đầu / cuối ống sau bước căn đầu ống khi dựng Revit (PrepareBimJunctionEndpoints) trong bán kính r
+        string dau = Environment.GetEnvironmentVariable("HDT_DAU");
+        if (!string.IsNullOrEmpty(dau))
+        {
+            string[] q = dau.Split(',');
+            double qx = double.Parse(q[0]) / 304.8, qy = double.Parse(q[1]) / 304.8, qr = double.Parse(q[2]) / 304.8;
+            var st = new Dictionary<string, XYZ>(); var en = new Dictionary<string, XYZ>();
+            foreach (CadDuctSegment d in rects) { if (d.IsRiser) continue; st[d.Id] = d.StartPoint; en[d.Id] = d.EndPoint; }
+            call("PrepareBimJunctionEndpoints", new object[] { rects, edges, true, st, en });
+            foreach (CadDuctSegment d in rects)
+            {
+                if (!st.ContainsKey(d.Id)) continue;
+                XYZ a = st[d.Id], b = en[d.Id];
+                if (Math.Min(Math.Sqrt(Math.Pow(a.X - qx, 2) + Math.Pow(a.Y - qy, 2)), Math.Sqrt(Math.Pow(b.X - qx, 2) + Math.Pow(b.Y - qy, 2))) > qr) continue;
+                Console.WriteLine("DAU-ONG {0:0}x{1:0}: ({2:0},{3:0}) > ({4:0},{5:0})", d.WidthMm, d.HeightMm, a.X * 304.8, a.Y * 304.8, b.X * 304.8, b.Y * 304.8);
+            }
+        }
 
         Draw(Path.Combine(outDir, "mat-bang.png"), cadLines, rects, fits, notes);
         string zw = Environment.GetEnvironmentVariable("HDT_ZOOM");
@@ -194,9 +224,9 @@ static class Pipeline
             var c = row.Split('|');
             if (c[0] == "NOTE" && c.Length >= 3)
             {
-                var m = System.Text.RegularExpressions.Regex.Match(c[1], @"(\d+)\s*[xX]\s*(\d+)");
-                if (!m.Success) continue;
-                var n = new CadTextNote(c[1], double.Parse(m.Groups[1].Value), double.Parse(m.Groups[2].Value), Pt(c[2]), "");
+                double nw, nh;
+                if (!CadDwgExtractorOffline.TryParseDuctSizeNote(c[1], out nw, out nh)) { Console.WriteLine("BO-CHU (khong phai WxH ong): " + c[1]); continue; }
+                var n = new CadTextNote(c[1], nw, nh, Pt(c[2]), "");
                 if (c.Length >= 4 && c[3].StartsWith("LDR=")) { n.HasLeaderArrow = true; n.LeaderArrowPoint = Pt(c[3].Substring(4)); }
                 notes.Add(n);
             }

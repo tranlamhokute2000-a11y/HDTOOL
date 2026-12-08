@@ -34,6 +34,27 @@ namespace HDTool
         }
 
         private static readonly Regex DuctSizeRegex = new Regex(@"(\d{2,4})\s*[xX\*×]\s*(\d{2,4})", RegexOptions.Compiled);
+        // Kích thước ống CHỈ là chữ dạng WxH (Sếp chốt 2026-12-08): trước số chỉ được có mã hệ ống tận cùng "D" (SAD / OAD / TEAD...) hoặc "KT";
+        // tên miệng gió "2xEAG-350x350", cửa gió "FAL-800x250", tên quạt / lưu lượng (L/S, CMH, Pa, W/...) không phải kích thước ống.
+        private static readonly Regex MTextFormatPrefixRegex = new Regex(@"^(?:\s*\{?\\?[A-Za-z][A-Za-z0-9.|,\-]{0,30};)+", RegexOptions.Compiled);
+        private static readonly Regex PureDuctSizeRegex = new Regex(
+            @"^\s*(?:(?:[A-Z]{1,5}D|KT)\s*[:\-]?\s*)?(\d{2,4})\s*[xX\*×]\s*(\d{2,4})(?!\s*[xX\*×]\s*\d)",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex NonDuctTagRegex = new Regex(@"L\s*/\s*S|CMH|M3\s*/\s*H|\bPA\b|\bW\s*/", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        internal static bool TryParseDuctSizeNote(string content, out double w, out double h)
+        {
+            w = 0; h = 0;
+            if (string.IsNullOrEmpty(content)) return false;
+            string s = MTextFormatPrefixRegex.Replace(content, string.Empty).Trim();
+            if (NonDuctTagRegex.IsMatch(s)) return false;
+            Match m = PureDuctSizeRegex.Match(s);
+            if (!m.Success) return false;
+            w = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+            h = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+            return true;
+        }
+
         private static readonly Regex GrilleIgnoreRegex = new Regex(
             @"\b(SAG|EAG|RAG|PAG|OAG|FAG|KAG|GRILLE|DIFFUSER|LOUVER|REGISTER|OBD)\b|\b\d+\s*Nos\b|\bc\s*/\s*w\s*OBD\b",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -510,6 +531,7 @@ namespace HDTool
             int insUnits = 4; // Mặc định Millimeters
             int totalRawTextLines = 0;
             int filteredGrilleCount = 0;
+            int filteredTagCount = 0;
             int filteredAttCount = 0;
 
             try
@@ -683,11 +705,13 @@ namespace HDTool
                             continue;
                         }
 
-                        Match m = DuctSizeRegex.Match(trimmedContent);
-                        if (m.Success)
+                        double w, h;
+                        if (!TryParseDuctSizeNote(trimmedContent, out w, out h))
                         {
-                            double w = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
-                            double h = double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
+                            if (DuctSizeRegex.IsMatch(trimmedContent)) filteredTagCount++;
+                        }
+                        else
+                        {
                             if (w >= 50.0 && w <= 6000.0 && h >= 50.0 && h <= 6000.0)
                             {
                                 RawTextEntry entry = new RawTextEntry();
@@ -966,7 +990,7 @@ namespace HDTool
                 }
 
                 diagnostic = string.Format(
-                    "DWG '{0}' ({1}): {2} text kích thước ống gió (lọc bỏ {3} miệng gió, {4} tiêu âm ATT; tổng {5} text CAD; {6} van gió; {7} vùng loại trừ).",
+                    "DWG '{0}' ({1}): {2} text kích thước ống gió (lọc bỏ {3} miệng gió, {4} tiêu âm ATT, {8} chữ có số WxH nhưng không phải kích thước ống: tên cửa gió / quạt / lưu lượng; tổng {5} text CAD; {6} van gió; {7} vùng loại trừ).",
                     Path.GetFileName(dwgPath),
                     extractStatus,
                     outTexts.Count,
@@ -974,7 +998,8 @@ namespace HDTool
                     filteredAttCount,
                     totalRawTextLines,
                     outDampers.Count,
-                    outExclusions.Count);
+                    outExclusions.Count,
+                    filteredTagCount);
                 _lastDiagnostic = diagnostic;
             }
             catch (Exception ex)
@@ -1206,6 +1231,20 @@ namespace HDTool
                  def != null && (def.R4Count >= 1 || def.LineCount == 4) && maxDim <= 1200.0))
             {
                 return CadExclusionKind.AnnotationBox;
+            }
+
+            // Nhìn hình trước, layer sau: block chỉ gồm khung chữ nhật + chữ / thuộc tính (khung tên quạt "KHUNG V" ghi EAF-.. / L/S,
+            // ô cảm biến "T"...) là ký hiệu chú thích, không phải ống -> nét bên trong không được dựng thành ống, bất kể layer nào.
+            bool hasInnerText = !string.IsNullOrEmpty(aUp) || !string.IsNullOrEmpty(defAttUp);
+            if (def != null && hasInnerText && !FanEquipBlockRegex.IsMatch(bUp) && !DuctFittingNameRegex.IsMatch(bUp)
+                && def.R4Count >= 1
+                && def.HatchCount == 0 && def.SolidCount == 0 && def.DiagCount == 0
+                && def.LineCount + def.ArcCount + def.CircleCount <= 6
+                && maxDim <= 6000.0)
+            {
+                double dw, dh;
+                if (!TryParseDuctSizeNote(aUp + " " + defAttUp, out dw, out dh) || NonDuctTagRegex.IsMatch(aUp + " " + defAttUp))
+                    return CadExclusionKind.AnnotationBox;
             }
 
             if (DuctFittingNameRegex.IsMatch(bUp))

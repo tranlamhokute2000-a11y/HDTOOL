@@ -13,6 +13,8 @@ Quy tắc nhận diện / dựng (hiện trạng) nằm trong `SKILL.md` gốc, 
 - Khung có gạch chéo = **ống trục đứng**, cao bằng **1 tầng** (tầng đang chọn -> tầng kế trên).
 - Đường dẫn ghi chú, ký hiệu van, miệng gió, khung chú thích **không phải ống**.
 - Kích thước ống: theo ghi chú WxH gần ống, đoạn không ghi chú **lan truyền** từ tuyến nối (Sếp chốt 2026-12-08). **Côn, cút, van đặt đúng vị trí trên bản vẽ thiết kế**: van từ chữ NRD / MFD / FD / VCD + hình van (vạch cắt ngang ống, hộp van), hộp van không phải ống (V169 `LocateDampersOnDucts`).
+- **Chữ kích thước ống CHỈ dạng WxH** (Sếp chốt 2026-12-08, V171 `CadDwgExtractor.TryParseDuctSizeNote`): trước số chỉ được mã hệ ống tận cùng D (SAD / OAD / TEAD...) hoặc KT; sau số được cao độ / EI / T/A. Tên miệng gió `2xEAG-350x350`, cửa gió `FAL-800x250` / `EAL-...`, chữ có L/S, CMH, Pa, W/ -> KHÔNG phải kích thước ống. **Nhìn hình trước, layer sau**: block khung chữ nhật chứa chữ / thuộc tính (khung tên quạt `KHUNG V` / `KHUNG I` ghi EAF-.. + L/S-Pa, ô cảm biến nhiệt `CBND` chữ "T") = `AnnotationBox` bất kể layer -> nét bên trong không thành ống.
+- **MỌI Y gió = ống thẳng + côn + chân rẽ** (Sếp chốt 2026-12-08, áp mọi trường hợp, V172): thân Y bị đọc thành ống ngắn mập -> `RemoveJunctionGapFakes` bỏ; ống chính kéo thẳng qua chân rẽ rồi mới tới côn (`ExtendMainDuctsForTaps`). Kiểm tra vị trí đầu ống sau căn: `HDT_DAU=x,y,r` (mm) trước `ChayLai.ps1 -Case <tên>` -> dòng `DAU-ONG` trong `ket-qua\run.log`. `HDT_DWG=1`: đọc thẳng DWG (có cung tròn) thay nhật ký quét. `HDT_NOY=1`: tắt luật thân Y để so. Revit gộp ống + côn vẽ liền thành 1 hình 6 đỉnh, DWG thì tách -> kết quả 2 chế độ có thể khác; `SplitDuctTaperPolygons` (V173, dòng `TACH-ONG-CON`) tách lại.
 - Chỗ không chắc là ống gió thì **không dựng**, tô hồng "CẦN XÁC NHẬN" để Sếp hỏi lại; bấm dòng là view Revit nhảy tới chỗ đó (V168, `AssessDuctConfidence` + `ZoomRevitToSelectedRows`).
 
 ## 2. Môi trường thử thật
@@ -46,12 +48,12 @@ Quy tắc nhận diện / dựng (hiện trạng) nằm trong `SKILL.md` gốc, 
 | `tes` | `C:\Users\Nguye\Downloads\tes.dwg` (SAD 400x250/400x150, hộp VCD/FD, TEAD 200x150) | nhật ký quét Revit 14:33 | 23 ống = 20 ngang + 3 trục, 20 liên kết |
 | `tes2` | `C:\Users\Nguye\Downloads\tes 2.dwg` (OAD EI60, 2 chỗ chia Y, 16 trục) | nhật ký quét Revit 16:23 | 61 ống = 45 ngang + 16 trục, 58 liên kết |
 | `tang1` | `M:\2026. Dự án Xuân La\ADD_REVIT\HVAC TẦNG 1.dwg` | DWG | 39 ống = 35 ngang + 4 trục, 30 liên kết (V169: hộp VCD 150x150 thành van) |
-| `ongio01` | `mau ban ve ong gio_01.dwg` (thư mục dự án; M-EAD/M-OAD) | nhật ký quét Revit 15:06 (2026-12-08) | **chưa có chuẩn** (V170: 99 ống, 42 liên kết, 7 côn vẽ dùng được: 1 giữa 2 ống + 3 cặp quanh quạt; chưa soát từng ống) |
+| `ongio01` | `mau ban ve ong gio_01.dwg` (thư mục dự án; M-EAD/M-OAD) | nhật ký quét Revit 15:06 (2026-12-08) | **chưa có chuẩn** (V171: 57 ống, 37 liên kết, 20 cần xác nhận — bỏ 42 ống giả từ khung tên quạt / ô cảm biến T, bỏ 11 chữ tên cửa gió; 7 côn vẽ dùng được; chưa soát từng ống) |
 
 - `ket-qua\van.txt`: van đọc được, vị trí, ống chứa, cách tìm (vạch / hộp / điểm chiếu); `mat-bang.png` vẽ van bằng vòng tròn hồng. V169: tes 11/11, tang1 12/13, ongio01 6/13 (7 không có ống đôi quanh: hộp MFD trên nét đơn, FD lẻ). tes2 0/16 chỉ ở chạy lại (nhật ký quét lệch toạ độ DWG), trong Revit không lệch.
 - `ket-qua\phukien.txt`: côn / cút vẽ sẵn, `NOI` (đã gắn vào liên kết) / `CHUA-NOI`; dòng `CON-VE:` khi chạy = côn nối mới (A: giữa 2 ống, B: thân thiết bị giữa 2 côn). ongio01 còn chưa nối: cổ miệng gió 150/100, vùng ống thải 8402/8490 (cổ 450 vs ống 650), 3576 450/300, 30648 500/450. Cút không thử được ngoài Revit (nhật ký quét không có ARC).
 - Xem gần 1 vùng: đặt biến `HDT_ZOOM=x0,y0,x1,y1` (mm) trước `ChayLai.ps1 -Case <tên>` -> `ket-qua\zoom.png`.
-- Mỗi bản vẽ còn ghi `ket-qua\xacnhan.txt`: điểm tin cậy + lý do từng ống, `CAN-XAC-NHAN` = không tự dựng. V169: tes 0, tes2 0, tang1 3/39, ongio01 57/97, V170 56/99 (cụm 3 nét song song cách 667 dài 3805 lặp lại, đoạn ngắn lẻ không ghi chú). Đổi điểm / ngưỡng thì xem lại file này.
+- Mỗi bản vẽ còn ghi `ket-qua\xacnhan.txt`: điểm tin cậy + lý do từng ống, `CAN-XAC-NHAN` = không tự dựng. V169: tes 0, tes2 0, tang1 3/39, ongio01 V171 20/57 (đoạn ngắn lẻ không ghi chú; cụm 3 nét 3805x667 cũ là khung tên quạt, đã bỏ). Đổi điểm / ngưỡng thì xem lại file này.
 
 - So **liên kết theo toạ độ**, không chỉ đếm số ống. Mọi dòng khác chuẩn phải giải thích được trước khi `-LuuChuan`.
 - Bản vẽ trong Revit lệch toạ độ so với DWG (tes 2: dx 45294, dy -2579mm) -> so Revit với kết quả từ DWG phải trừ độ lệch; vì vậy bản vẽ đã có nhật ký quét luôn chạy bằng nhật ký quét.

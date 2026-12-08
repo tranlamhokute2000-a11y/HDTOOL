@@ -336,6 +336,9 @@ namespace HDTool
             // Tái tạo các đa giác kín từ các đường Line nối nhau nếu bản vẽ dùng Line thay vì PolyLine
             ReconstructClosedLoopsFromLines(rawLines, rawPolys, consumedLineIndices);
 
+            // Revit gộp ống + côn vẽ liền nhau thành 1 hình 6 đỉnh -> tách lại ống thẳng + côn như bản vẽ
+            SplitDuctTaperPolygons(rawPolys);
+
             List<CadDuctSegment> allRectangles = new List<CadDuctSegment>();
             List<CadDuctSegment> allFittings = new List<CadDuctSegment>();
 
@@ -431,6 +434,9 @@ namespace HDTool
 
             // Sửa hướng trục cho các đoạn ống cổ ngắn (Length < Width, VD 647x2200 hoặc 911x2000) dựa vào mặt tiếp xúc phụ kiện/ống và mũi tên Leader
             OrientShortCollarRectanglesByTopology(allRectangles, allFittings, textNotes);
+
+            // Thân Y gió (chạc chia vẽ cong): nét mặt cắt đầu ống kẹp nhau bị đọc thành "ống" ngắn mập -> bỏ, để Y thành ống thẳng + côn + chân rẽ
+            scanStages.Add("THAN-Y|" + RemoveJunctionGapFakes(allRectangles, scanStages));
 
             // Xây dựng Topology kết nối
             List<CadConnectionEdge> allEdges = BuildGeometricTopology(allRectangles, allFittings);
@@ -4643,6 +4649,165 @@ namespace HDTool
             return count;
         }
 
+        /// <summary>
+        /// Hình kín 6 đỉnh = chữ nhật (ống) + hình thang (côn) chung 1 cạnh: Revit đọc 2 polyline vẽ liền nhau thành 1 hình.
+        /// Tách theo đường chéo chung thành 2 hình riêng để ống nhận là ống thẳng, côn nhận là côn.
+        /// </summary>
+        private static int SplitDuctTaperPolygons(List<RawPolyShape> polys)
+        {
+            int count = 0;
+            double tol = 20.0 * MM_TO_FEET;
+            for (int pi = polys.Count - 1; pi >= 0; pi--)
+            {
+                RawPolyShape rp = polys[pi];
+                if (rp == null || rp.Points == null) continue;
+                List<XYZ> v = new List<XYZ>(rp.Points);
+                if (v.Count >= 2 && DistXY(v[0], v[v.Count - 1]) < 1.0 * MM_TO_FEET) v.RemoveAt(v.Count - 1);
+                if (v.Count != 6) continue;
+                for (int i = 0; i < 3; i++)
+                {
+                    List<XYZ> q1 = new List<XYZ>(), q2 = new List<XYZ>();
+                    for (int k = 0; k <= 3; k++) q1.Add(v[(i + k) % 6]);
+                    for (int k = 3; k <= 6; k++) q2.Add(v[(i + k) % 6]);
+                    List<XYZ> rect = null, trap = null;
+                    if (IsRectXY(q1) && IsTaperXY(q2, tol)) { rect = q1; trap = q2; }
+                    else if (IsRectXY(q2) && IsTaperXY(q1, tol)) { rect = q2; trap = q1; }
+                    if (rect == null) continue;
+                    rect.Add(rect[0]); trap.Add(trap[0]);
+                    polys[pi] = new RawPolyShape { Points = rect, LayerName = rp.LayerName, ColorRgb = rp.ColorRgb, SourceLineIndices = rp.SourceLineIndices };
+                    polys.Add(new RawPolyShape { Points = trap, LayerName = rp.LayerName, ColorRgb = rp.ColorRgb });
+                    count++;
+                    break;
+                }
+            }
+            return count;
+        }
+
+        // 4 góc vuông
+        private static bool IsRectXY(List<XYZ> q)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                XYZ a = UnitXY(q[(k + 1) % 4] - q[k]), b = UnitXY(q[(k + 2) % 4] - q[(k + 1) % 4]);
+                if (a == null || b == null || Math.Abs(a.X * b.X + a.Y * b.Y) > 0.05) return false;
+            }
+            return DistXY(q[0], q[1]) > 80.0 * MM_TO_FEET && DistXY(q[1], q[2]) > 80.0 * MM_TO_FEET;
+        }
+
+        // Cạnh đầu (q0-q3, cạnh chung với chữ nhật) song song cạnh đối (q1-q2) và dài hơn: hình thang côn thu
+        private static bool IsTaperXY(List<XYZ> q, double tol)
+        {
+            XYZ chord = q[3] - q[0], opp = q[2] - q[1];
+            double lc = DistXY(q[0], q[3]), lo = DistXY(q[1], q[2]);
+            if (lc < 80.0 * MM_TO_FEET || lo < 50.0 * MM_TO_FEET || lo > lc - tol) return false;
+            XYZ uc = UnitXY(chord), uo = UnitXY(opp);
+            if (uc == null || uo == null || Math.Abs(uc.X * uo.X + uc.Y * uo.Y) < 0.99) return false;
+            double h = Math.Abs((q[1].X - q[0].X) * uc.Y - (q[1].Y - q[0].Y) * uc.X);
+            return h > 30.0 * MM_TO_FEET;
+        }
+
+        /// <summary>
+        /// Sếp chốt 2026-12-08: MỌI Y gió dựng thành ống thẳng + côn + chân rẽ. Ở thân Y vẽ cong, nét mặt cắt đầu các ống và nét thành Y kẹp nhau
+        /// bị đọc thành "ống" ngắn mập (vd 800x250 dài 400, 450x250 dài 203). Nhìn hình: đoạn ngắn (dài <= 1,5 rộng), không ghi chú, có >= 3 ống khác
+        /// chĩa đầu vào (ít nhất 2 hướng), tâm đoạn nằm trong bao lồi các mặt đầu ống đó, không nối thẳng cùng cỡ với ống nào -> thân Y, bỏ.
+        /// </summary>
+        private static int RemoveJunctionGapFakes(List<CadDuctSegment> ducts, List<string> log)
+        {
+            int removed = 0;
+            for (int guard = 0; guard < 200; guard++)
+            {
+                int hit = -1;
+                for (int i = 0; i < ducts.Count; i++) { if (IsJunctionGapFake(ducts[i], ducts)) { hit = i; break; } }
+                if (hit < 0) break;
+                CadDuctSegment f = ducts[hit];
+                if (log != null) log.Add("THAN-Y|bo doan " + Math.Round(f.WidthMm) + " dai " + Math.Round(f.StartPoint.DistanceTo(f.EndPoint) / MM_TO_FEET)
+                    + " tai " + Math.Round((f.StartPoint.X + f.EndPoint.X) * 0.5 / MM_TO_FEET) + "," + Math.Round((f.StartPoint.Y + f.EndPoint.Y) * 0.5 / MM_TO_FEET));
+                ducts.RemoveAt(hit);
+                removed++;
+            }
+            return removed;
+        }
+
+        private static bool IsJunctionGapFake(CadDuctSegment f, List<CadDuctSegment> ducts)
+        {
+            if (f == null || f.IsRiser || f.IsEquipmentBridge || f.HasDirectText) return false;
+            if (f.StartPoint == null || f.EndPoint == null || f.WidthMm <= 0) return false;
+            double wF = f.WidthMm * MM_TO_FEET;
+            double lenF = Math.Sqrt(Math.Pow(f.EndPoint.X - f.StartPoint.X, 2) + Math.Pow(f.EndPoint.Y - f.StartPoint.Y, 2));
+            // Chi tiết nhỏ (< 180mm, vd nét ký hiệu quạt) không xét
+            if (lenF < 180.0 * MM_TO_FEET || lenF > 1.5 * wF) return false;
+            XYZ uF = new XYZ((f.EndPoint.X - f.StartPoint.X) / lenF, (f.EndPoint.Y - f.StartPoint.Y) / lenF, 0);
+            XYZ nF = new XYZ(-uF.Y, uF.X, 0);
+            XYZ c = new XYZ((f.StartPoint.X + f.EndPoint.X) * 0.5, (f.StartPoint.Y + f.EndPoint.Y) * 0.5, 0);
+            double tol = Math.Max(40.0 * MM_TO_FEET, wF * 0.05);
+            double minOverlap = 50.0 * MM_TO_FEET;
+
+            // Mỗi thành của đoạn ngắn phải là nét của ống khác: (a) mặt cắt đầu ống chĩa vuông góc vào, hoặc (b) thành ống thẳng hàng nằm ngoài đoạn
+            bool[] wallOk = new bool[2];
+            bool anyCap = false;
+            double trunkW = 0, maxCapW = 0;
+            foreach (CadDuctSegment d in ducts)
+            {
+                if (d == f || d.IsRiser || d.StartPoint == null || d.EndPoint == null || d.WidthMm <= 0) continue;
+                double lenD = Math.Sqrt(Math.Pow(d.EndPoint.X - d.StartPoint.X, 2) + Math.Pow(d.EndPoint.Y - d.StartPoint.Y, 2));
+                if (lenD < 1e-6) continue;
+                XYZ u = new XYZ((d.EndPoint.X - d.StartPoint.X) / lenD, (d.EndPoint.Y - d.StartPoint.Y) / lenD, 0);
+                double wD = d.WidthMm * MM_TO_FEET;
+                double dotN = Math.Abs(u.X * nF.X + u.Y * nF.Y);
+                double dotU = Math.Abs(u.X * uF.X + u.Y * uF.Y);
+
+                // Ống thẳng trục với đoạn, đâm vào mặt đầu đoạn (ống trục của chạc chữ T đầu bò) -> ghi lại bề rộng
+                if (dotU >= 0.9)
+                {
+                    double latD = (d.StartPoint.X - c.X) * nF.X + (d.StartPoint.Y - c.Y) * nF.Y;
+                    double ts = (d.StartPoint.X - c.X) * uF.X + (d.StartPoint.Y - c.Y) * uF.Y;
+                    double te = (d.EndPoint.X - c.X) * uF.X + (d.EndPoint.Y - c.Y) * uF.Y;
+                    double gapEnd = Math.Min(Math.Abs(Math.Abs(ts) - lenF * 0.5), Math.Abs(Math.Abs(te) - lenF * 0.5));
+                    bool outside = Math.Min(ts, te) >= lenF * 0.5 - minOverlap || Math.Max(ts, te) <= -lenF * 0.5 + minOverlap;
+                    if (Math.Abs(latD) <= 0.25 * wF && outside && gapEnd <= Math.Max(wF, 600.0 * MM_TO_FEET))
+                        trunkW = Math.Max(trunkW, d.WidthMm);
+                }
+
+                for (int side = 0; side < 2; side++)
+                {
+                    double wallOff = (side == 0 ? 0.5 : -0.5) * wF;
+                    if (dotN >= 0.9)
+                    {
+                        // (a) đầu ống D nằm trên thành, thân D ở phía ngoài đoạn
+                        for (int k = 0; k < 2; k++)
+                        {
+                            XYZ e = (k == 0) ? d.StartPoint : d.EndPoint;
+                            XYZ other = (k == 0) ? d.EndPoint : d.StartPoint;
+                            double off = (e.X - c.X) * nF.X + (e.Y - c.Y) * nF.Y;
+                            if (Math.Abs(off - wallOff) > tol) continue;
+                            double offOther = (other.X - c.X) * nF.X + (other.Y - c.Y) * nF.Y;
+                            // Thân D phải ở hẳn phía ngoài thành (cùng phía, xa hơn), không vắt ngang qua đoạn
+                            if (offOther * off <= 0 || Math.Abs(offOther) < Math.Abs(off) + minOverlap) continue;
+                            double t = (e.X - c.X) * uF.X + (e.Y - c.Y) * uF.Y;
+                            double ov = Math.Min(t + wD * 0.5, lenF * 0.5) - Math.Max(t - wD * 0.5, -lenF * 0.5);
+                            if (ov < minOverlap) continue;
+                            wallOk[side] = true; anyCap = true; maxCapW = Math.Max(maxCapW, d.WidthMm);
+                        }
+                    }
+                    else if (dotU >= 0.9)
+                    {
+                        // (b) thành ống D thẳng hàng trùng thành đoạn, D không chồng lên đoạn theo trục
+                        for (int sgn = -1; sgn <= 1; sgn += 2)
+                        {
+                            double off = (d.StartPoint.X - c.X) * nF.X + (d.StartPoint.Y - c.Y) * nF.Y + sgn * wD * 0.5;
+                            if (Math.Abs(off - wallOff) > tol) continue;
+                            double t0 = (d.StartPoint.X - c.X) * uF.X + (d.StartPoint.Y - c.Y) * uF.Y;
+                            double t1 = (d.EndPoint.X - c.X) * uF.X + (d.EndPoint.Y - c.Y) * uF.Y;
+                            if (Math.Min(t0, t1) < lenF * 0.5 - minOverlap && Math.Max(t0, t1) > -lenF * 0.5 + minOverlap) continue;
+                            wallOk[side] = true;
+                        }
+                    }
+                }
+            }
+            // Chạc chữ T đầu bò: ống trục rộng nhất đâm vào mặt đầu đoạn -> giữ cách cũ (ống trục thẳng + 2 chân rẽ)
+            if (trunkW > 0 && trunkW >= maxCapW) return false;
+            return anyCap && wallOk[0] && wallOk[1];
+        }
         private static XYZ UnitXY(XYZ v)
         {
             double l = Math.Sqrt(v.X * v.X + v.Y * v.Y);
@@ -7416,6 +7581,7 @@ namespace HDTool
                 XYZ u = vec.Normalize();
 
                 double minReqT = 0.0;
+                double minTapT = double.MaxValue, maxTapT = double.MinValue;
                 double maxReqT = mainLen;
 
                 for (int i = 0; i < tapList.Count; i++)
@@ -7447,6 +7613,7 @@ namespace HDTool
 
                     double sinAng = Math.Sqrt(Math.Max(0.25, 1.0 - cosAng * cosAng));
                     double t = (tapPt.X - ms.X) * u.X + (tapPt.Y - ms.Y) * u.Y;
+                    minTapT = Math.Min(minTapT, t); maxTapT = Math.Max(maxTapT, t);
                     // Cùng lề với TryEnsureTapHostCoversBranch để lúc gắn chân rẽ không phải sửa lại ống chính
                     double margin = (br.WidthMm * 0.5 / sinAng + Math.Max(160.0, br.WidthMm * 0.28)) * MM_TO_FEET;
                     double needLow = t - margin;
@@ -7470,6 +7637,9 @@ namespace HDTool
                     CadDuctSegment other = (ax.SegmentA == main) ? ax.SegmentB : ((ax.SegmentB == main) ? ax.SegmentA : null);
                     if (other == null) continue;
                     double tOther = (other.CenterPoint.X - ms.X) * u.X + (other.CenterPoint.Y - ms.Y) * u.Y;
+                    // Y gió (Sếp chốt 2026-12-08): chân rẽ nằm hẳn ngoài đầu ống chính phía côn -> kéo ống chính thẳng qua chân rẽ, côn dời ra sau chân rẽ
+                    bool yBeyond = (tOther < mainLen * 0.5) ? (minTapT < 0.0) : (maxTapT > mainLen);
+                    if (yBeyond && (ax.BridgePolygon == null || ax.BridgePolygon.ShapeKind != CadShapeKind.Transition)) continue;
                     if (tOther < mainLen * 0.5) minReqT = 0.0;
                     else maxReqT = mainLen;
                 }
