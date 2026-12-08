@@ -4,7 +4,7 @@
 
 ## 1. GIỚI THIỆU TỔNG QUAN
 
-**HDTOOL (Version 149)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
+**HDTOOL (Version 151)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
 
 > [!NOTE]
 > **ĐẶC QUYỀN TRẢI NGHIỆM TỰ DO TRÊN BẢN VẼ & ẤN PHÍM `ESC` THOÁT LỆNH TỨC THÌ (VERSION 84)**:
@@ -248,15 +248,26 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
 Nút **Dựng Ống Thoát Nước Từ CAD** ở Panel 2 (cạnh nút cấp nước), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
 1. Chọn **CAD Link** (hoặc **Pick CAD**), bấm **Quét Toàn Bộ CAD**. Tool tự chọn layer thoát nước và đoán hệ: **Phân (SP)**, **Thải (WP)**, **Mưa (RWP)**, **Thông hơi (VP)** theo tên layer (NB, NS, NK, NM, NV...) và tiền tố ghi chú (`SP-DN100`, `WP-DN50`...). Sửa hệ ở ô dưới mỗi layer nếu sai.
 2. Thẻ **Hệ thống Revit**: chọn Piping System cho từng hệ SP / WP / RWP / VP (tool nhớ cho lần sau). Thẻ **Loại ống & phụ kiện**: chọn Pipe Type ống thoát (cút, tê / Y 45°, côn theo Routing Preferences) và family **xi phông** cho Thoát sàn (không chọn thì Thoát sàn cũng nối 2 chếch 45°).
-3. Thẻ **Cao độ & độ dốc**: Tầng, **độ dốc chung %**, **đỉnh ống đứng** (mặc định Level + 500), **đáy ống thông hơi VP** (VP dựng phẳng).
+3. Thẻ **Cao độ & độ dốc**: **Tầng đặt thiết bị (đầu chờ)**, **Cao độ ống ngang tính theo Level** (tự lấy Level dưới: vẽ tầng 2 thì cao độ ống tính theo Level 1, ống dựng với Reference Level 1; đổi được), **độ dốc chung %**, **đỉnh ống đứng / đầu chờ** (mặc định + 500 so với tầng thiết bị), **đáy ống thông hơi VP** (**bắt buộc nhập**, so với Level ống ngang như ống thoát, VP dựng phẳng; để trống thì báo lỗi, không cho Dựng).
+   - Thẻ **Loại ống & phụ kiện**: ô **Y 45° nối nhánh** — family Y dùng cho mọi điểm nhập nhánh cùng tuyến, trục đứng, thông tắc (tool tự đặt, không cần sửa Routing Preferences).
+   - **Trục đứng thông hơi**: đầu ống VP có ký hiệu trục CAD (vòng tròn) tự thành trục đứng thông hơi Level dưới → Level trên, ống VP ngang nối vào trục bằng chếch 45° + ống bù 100 mm + Y 45° hướng lên tầng trên (chấm xanh "TH" trên hình). Bật / tắt: chế độ **Trục đứng** rồi bấm đầu ống VP, hoặc chuột phải đầu ống VP. Nếu Revit không đặt được Y / tê theo góc, tool tự đặt thẳng family rồi xoay khớp ống ("Y / tê đặt trực tiếp" trong kết quả).
+   - **Y 45° nối chếch 45°** (trục đứng, ống đứng thông tắc, VP nối Y): giữa Y và chếch luôn có **ống bù 100 mm**. Tool đo thật chiều dài Y / chếch của family trước khi dựng nên ống bù ra đúng 100 mm. Lỗi Revit báo lúc lưu (mất kết nối, ống đảo chiều) được tool tự xử lý, không hiện hộp thoại, và ghi trong kết quả.
+   - Thẻ **Loại ống & phụ kiện**: **Nắp bịt đầu chờ ống đứng** (đặt ở đỉnh mọi ống đứng; mục đầu = nắp theo Routing Preferences) và **Tê nối ống thông hơi (VP)** (VP nối T 90° vào ống thoát; không chọn thì nối Y 45° + chếch 45°).
+   - **Mở lại tuyến lần trước**: mọi thiết lập tuyến ống (điểm cao nhất / cuối, đảo hướng, độ dốc riêng, size chọn tay, bật / tắt dựng, loại đầu thoát, thông tắc, trục đứng, trả lời điểm giao) tự lưu theo bản vẽ; mở tool là hiện lại để sửa tiếp và dựng cập nhật. Muốn làm lại từ đầu bấm **Làm Mới**.
+   - Nút **Lưu Cấu Hình** (chân form): lưu toàn bộ cài đặt + layer đã tick / hệ của từng layer; lần sau mở form tự áp dụng, không phải cài lại.
+   - Mọi lựa chọn (hệ Revit, Pipe Type, xi phông, nắp thông tắc, độ dốc, đỉnh đầu chờ, đáy VP, Level ống ngang, cao độ điểm cao nhất) **tự nhớ cho lần mở sau**.
 4. Với **mỗi cụm ống** (nhóm ống nối liền):
-   - Chọn chế độ **Điểm cao nhất** trên mặt bằng, bấm vào điểm cao nhất của cụm, nhập **cao độ ĐÁY ống** so với tầng (ví dụ -300), Enter.
+   - Chọn chế độ **Điểm cao nhất** trên mặt bằng, bấm vào điểm cao nhất của cụm, nhập **cao độ ĐÁY ống** so với Level ống ngang (ví dụ vẽ tầng 2 cao 3500, ống theo Level 1: 3200), Enter.
    - Chọn chế độ **Điểm cuối**, bấm đầu xả của cụm (ống ngang dừng tại đây).
    - Tool tự suy hướng chảy (mũi tên trên ống) và tính cao độ đáy từng đoạn. Đoạn nào mũi tên sai: chế độ **Đảo hướng**, bấm vào đoạn đó (bấm lại để trả về), hoặc tích cột **Đảo** ở bảng Đoạn ống.
 5. **Loại đầu thoát**: đầu ống có block thiết bị CAD được đặt sẵn "Thiết bị (block)". Đầu khác: chế độ **Gán đầu thoát**, chọn loại (Thoát sàn, Thoát xí, Thoát tiểu, Thoát lavabo / chậu, Thoát chậu bếp, Thoát máy giặt) rồi bấm đầu ống; **Bỏ loại** = không dựng ống đứng. Hoặc chọn ở cột **Loại đầu thoát** bảng Đầu ống (Shift / Ctrl chọn nhiều dòng, chuột phải đặt hàng loạt). Chuột phải vào đầu ống trên mặt bằng cũng có menu điểm cao nhất / điểm cuối / loại đầu thoát.
 6. Bảng **Đoạn ống**: cột **Dốc %** để trống = độ dốc chung, gõ số để sửa riêng; cột **Đáy đầu → cuối** là cao độ đáy theo chiều chảy. Bảng **Đầu ống**: cột **Đỉnh đứng** để trống = đỉnh chung.
 7. Hết lỗi ở tab **Cảnh báo** thì bấm **Dựng Mô Hình Revit 3D**. Ống ngang dựng dốc thật; mỗi đầu thoát dựng ống đứng tim đúng đầu ống CAD, nối ống ngang bằng **2 chếch 45° + đoạn bù 50mm** (ống ngang tự rút ngắn); Thoát sàn nối bằng **xi phông**. Nhật ký: `%LOCALAPPDATA%\HDTOOL\Logs\CadDrain_build.log`.
 8. **Thông tắc (Version 149)**: tool tự đặt thông tắc ở đầu tuyến chính thoát xí và thoát sàn của mỗi cụm (nhiều nhánh xí gom vào 1 tuyến thì ở cuối tuyến đó, không phải đầu nối vào trục) và ở các block tên thông tắc / TT / cleanout. Đầu có thông tắc: ống ngang kéo dài thêm 200mm ra phía sau, cuối đoạn là chếch 45° hướng lên + ống 50mm + nắp (chọn family ở ô **Nắp thông tắc**); ống đứng nối vào bằng **Y 45° + 1 chếch 45°**. Bật / tắt từng điểm: chế độ **Điểm thông tắc** trên mặt bằng, cột **Thông tắc** ở bảng Đầu ống, hoặc chuột phải vào đầu ống.
+9. **Trục đứng (Version 150)**: điểm cuối của cụm nằm cạnh ký hiệu trục CAD (vòng tròn hoặc block `ONG 114`...) thì tool tự nối vào trục. Trục dựng từ **Level dưới lên Level trên**, cùng size ống cuối; ống ngang vào trục bằng **Y 45° + 1 chếch 45°**. Không nhận ra thì chọn chế độ **Trục đứng**: bấm ▼ điểm cuối để bật / tắt, bấm vào vòng tròn ký hiệu (hoặc chỗ bất kỳ) để đặt trục cho điểm cuối gần nhất; hoặc chuột phải điểm cuối > **Nối vào trục đứng**.
+10. **Điểm giao (Version 151)**: thoát nước không nối bằng T vuông góc, nên chỗ 2 ống cùng hệ cắt chéo nhau hoặc nhánh vuông góc mà tool không tự nhận ra (không có block tê / Y CAD) sẽ hiện **? đỏ** và báo lỗi ở tab Cảnh báo. Bấm vào ? (hoặc bấm dòng lỗi) để chọn **Cùng 1 tuyến** (nối Y 45°) hay **2 tuyến tách rời** (đi vượt, không nối); có nút áp cho tất cả điểm còn lại. Ống khác hệ cắt nhau tự hiểu là tách rời.
+11. **Ống thông hơi (Version 151)**: đầu ống VP chạm ống thoát tự nối **T**, ống đứng từ ống thoát lên cao độ VP chung — không cần nhập cao độ đầu / cuối cho VP.
+12. **Bấm vào lỗi ở tab Cảnh báo** để mặt bằng tự phóng tới vị trí lỗi (vòng cam nhấp nháy).
 
 ## Dựng ống cấp nước từ CAD (Version 139–143)
 Nút **Dựng Ống Cấp Nước Từ CAD** ở Panel 2 (cạnh nút gas), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.

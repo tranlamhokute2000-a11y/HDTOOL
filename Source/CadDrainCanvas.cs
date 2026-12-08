@@ -15,11 +15,14 @@ namespace HDTool
     {
         public DrainModel Model;
         public bool Is3D;
-        public int Mode;                 // 0..4
+        public int Mode;                 // 0..6
         public int FixBrush = CadDrainService.FIX_SAN;
         public int SelectedPiece = -1;
         public event Action<int> PieceClicked;                       // id đoạn (chế độ Xem / Đảo hướng)
         public event Action<WNode, Point, MouseButtons> NodeClicked; // nút đầu ống / nút bất kỳ (theo chế độ)
+        public event Action<DrainJoinAsk, Point> JoinClicked;        // bấm điểm giao (? / = / ≠): chọn cùng tuyến hay tách rời
+        private GasP? _focusPt;
+        public event Action<GasP, Point> PointClicked;               // chế độ Trục đứng: bấm chỗ trống (toạ độ mm, mặt bằng 2D)
 
         private double _sc = 1, _ox, _oy, _yaw = -0.6, _pitch = 0.75;
         private Point _last, _down; private bool _drag, _moved;
@@ -77,6 +80,7 @@ namespace HDTool
 
         public void FocusPiece(int id)
         {
+            _focusPt = null;
             if (Net == null || id < 0 || id >= Net.Pieces.Count) return;
             WPiece p = Net.Pieces[id];
             _sc = 1; _ox = 0; _oy = 0;
@@ -102,6 +106,18 @@ namespace HDTool
             Invalidate();
         }
 
+        /// <summary>Phóng tới 1 điểm (mm) và nháy vòng tròn tại đó (bấm dòng cảnh báo).</summary>
+        public void FocusPoint(GasP p)
+        {
+            _sc = 1; _ox = 0; _oy = 0;
+            _sc = Math.Min(0.5, Math.Min(Width, Height) / 3000.0);
+            PointF a = Proj(p.X, p.Y, 0);
+            _ox = Width / 2.0 - a.X; _oy = Height / 2.0 - a.Y;
+            _focusPt = p; SelectedPiece = -1; Flash();
+        }
+
+        public Point ScreenOf(GasP p) { PointF a = Proj(p.X, p.Y, 0); return new Point((int)a.X, (int)a.Y); }
+
         public void Flash() { _flashTick = 0; _flashT.Stop(); _flashT.Start(); Invalidate(); }
 
         private Color PieceColor(WPiece p)
@@ -112,12 +128,13 @@ namespace HDTool
         }
 
         private static readonly string[] ModeHints = {
-            "Lăn: zoom · Kéo: pan · Bấm đúp: vừa khung · Bấm ống: xem dòng · Chuột phải đầu ống: điểm cao nhất / điểm cuối / loại đầu thoát",
+            "Lăn: zoom · Kéo: pan · Bấm đúp: vừa khung · Bấm ống: xem dòng · Bấm ? điểm giao: cùng tuyến / tách rời · Chuột phải đầu ống: điểm cao nhất / điểm cuối / loại đầu thoát",
             "ĐIỂM CAO NHẤT · Bấm đầu ống (hoặc nút) cao nhất của cụm rồi nhập cao độ ĐÁY ống so với tầng",
             "ĐIỂM CUỐI · Bấm đầu xả của cụm: ống ngang dừng tại đây, các đoạn khác tự suy hướng chảy về điểm này",
             "ĐẢO HƯỚNG · Bấm vào đoạn ống có mũi tên sai để đảo hướng chảy cục bộ (bấm lại để trả về)",
             "GÁN ĐẦU THOÁT · Chọn loại ở thanh dưới rồi bấm đầu ống: gán loại đó (bấm lại = bỏ). Kéo khung không áp dụng",
-            "ĐIỂM THÔNG TẮC · Bấm đầu ống để bật / tắt thông tắc (kéo dài 200mm + chếch 45° + ống 50mm + nắp). Tool tự đặt ở đầu tuyến chính thoát xí / thoát sàn" };
+            "ĐIỂM THÔNG TẮC · Bấm đầu ống để bật / tắt thông tắc (kéo dài 200mm + chếch 45° + ống 50mm + nắp). Tool tự đặt ở đầu tuyến chính thoát xí / thoát sàn",
+            "TRỤC ĐỨNG · Bấm ▼ điểm cuối để bật / tắt trục; bấm vào vòng tròn ký hiệu trục (hoặc chỗ bất kỳ) để đặt trục cho điểm cuối gần nhất. Ống ngang vào Y 45° + 1 chếch 45°" };
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -130,7 +147,7 @@ namespace HDTool
             using (Font fs = new Font("Segoe UI", 7.5f, FontStyle.Bold))
             using (Brush hint = new SolidBrush(dk ? Color.FromArgb(150, 158, 178) : Color.FromArgb(120, 120, 128)))
             {
-                string hs = ModeHints[Math.Max(0, Math.Min(5, Mode))] + (Is3D ? " · 3D: Shift + kéo xoay (cao độ phóng x4)" : "");
+                string hs = ModeHints[Math.Max(0, Math.Min(6, Mode))] + (Is3D ? " · 3D: Shift + kéo xoay (cao độ phóng x4)" : "");
                 float hw = Math.Max(60, Width - 16 * k);
                 SizeF hsz = g.MeasureString(hs, f, (int)hw);
                 if (Mode > 0)
@@ -209,6 +226,73 @@ namespace HDTool
                         g.DrawString(t, fs, Brushes.White, p.X + 9 * k, p.Y - 16 * k);
                     }
                 }
+                // VP nối T vào ống thoát
+                using (Font ft3 = new Font("Segoe UI", 7f, FontStyle.Bold))
+                    foreach (DrainVpJoin j in Model.VpJoins)
+                    {
+                        Color vc = SysCol[CadDrainService.VP];
+                        double zd = Model.DrainZAt(j), zv; Model.Zc.TryGetValue(j.End.N, out zv);
+                        PointF b0 = Proj(j.P.X, j.P.Y, Is3D && !double.IsNaN(zd) ? zd : 0);
+                        if (Is3D) using (Pen vp2 = new Pen(vc, 2.5f * k)) g.DrawLine(vp2, b0, Proj(j.P.X, j.P.Y, zv));
+                        using (Brush vb = new SolidBrush(vc)) g.FillRectangle(vb, b0.X - 6 * k, b0.Y - 6 * k, 12 * k, 12 * k);
+                        SizeF ts3 = g.MeasureString("T", ft3);
+                        g.DrawString("T", ft3, Brushes.White, b0.X - ts3.Width / 2, b0.Y - ts3.Height / 2);
+                    }
+                // Điểm giao cần hỏi: ? chưa trả lời · = cùng 1 tuyến · ≠ tách rời
+                if (!Is3D)
+                    using (Font fq = new Font("Segoe UI", 8f, FontStyle.Bold))
+                        foreach (DrainJoinAsk a in Model.Asks)
+                        {
+                            PointF q = Proj(a.P.X, a.P.Y, 0);
+                            Color qc = a.Ans == 0 ? Color.FromArgb(220, 38, 38) : a.Ans == 1 ? Color.FromArgb(22, 163, 74) : Color.FromArgb(100, 116, 139);
+                            string qs = a.Ans == 0 ? "?" : a.Ans == 1 ? "=" : "≠";
+                            float rq = (a.Ans == 0 ? 10 : 8) * k;
+                            using (Brush qb = new SolidBrush(qc)) g.FillEllipse(qb, q.X - rq, q.Y - rq, 2 * rq, 2 * rq);
+                            g.DrawEllipse(Pens.White, q.X - rq, q.Y - rq, 2 * rq, 2 * rq);
+                            SizeF qz = g.MeasureString(qs, fq);
+                            g.DrawString(qs, fq, Brushes.White, q.X - qz.Width / 2, q.Y - qz.Height / 2);
+                        }
+                // Ký hiệu trục CAD (chế độ Trục đứng) + trục đứng đã gán
+                if (Mode == 6 && !Is3D)
+                    using (Pen mp = new Pen(Color.FromArgb(150, 100, 116, 139), 1f * k) { DashPattern = new float[] { 3, 2 } })
+                        foreach (KeyValuePair<GasP, double> mk in Model.StackMarks)
+                        {
+                            PointF c = Proj(mk.Key.X, mk.Key.Y, 0); float rr = Math.Max(4 * k, (float)(mk.Value * _sc));
+                            g.DrawEllipse(mp, c.X - rr, c.Y - rr, 2 * rr, 2 * rr);
+                        }
+                Color stc = Color.FromArgb(190, 24, 93);
+                using (Font ft2 = new Font("Segoe UI", 7f, FontStyle.Bold))
+                    foreach (DrainCluster cl in Model.Clusters)
+                    {
+                        if (cl.Stack == null || cl.Out == null) continue;
+                        double zo = Is3D ? Z(cl.Out) : 0; GasP stk = cl.Stack.Value;
+                        PointF o = S(cl.Out), sp = Proj(stk.X, stk.Y, zo);
+                        using (Pen lp = new Pen(stc, 2f * k) { DashPattern = new float[] { 2, 1.5f } }) g.DrawLine(lp, o, sp);
+                        if (Is3D)
+                            using (Pen vp = new Pen(stc, 3f * k)) g.DrawLine(vp, Proj(stk.X, stk.Y, Model.StackBotMm), Proj(stk.X, stk.Y, Model.StackTopMm));
+                        float rr = 8 * k;
+                        using (Brush sb = new SolidBrush(stc)) g.FillEllipse(sb, sp.X - rr, sp.Y - rr, 2 * rr, 2 * rr);
+                        g.DrawEllipse(Pens.White, sp.X - rr + 2 * k, sp.Y - rr + 2 * k, 2 * rr - 4 * k, 2 * rr - 4 * k);
+                        SizeF ts = g.MeasureString("TĐ", ft2);
+                        g.DrawString("TĐ", ft2, Brushes.White, sp.X - ts.Width / 2, sp.Y - ts.Height / 2);
+                    }
+                // Trục đứng thông hơi: chấm xanh lá "TH" tại đầu ống VP
+                Color vsc = Color.FromArgb(22, 128, 61);
+                using (Font ft3 = new Font("Segoe UI", 7f, FontStyle.Bold))
+                    foreach (WEnd ve in Model.VpStacks)
+                    {
+                        double zv = Is3D && Model.Zc.ContainsKey(ve.N) ? Z(ve.N) : 0;
+                        GasP ax = Model.VpStackAxis(ve);
+                        PointF sp = Proj(ax.X, ax.Y, zv);
+                        using (Pen lp = new Pen(vsc, 2f * k) { DashPattern = new float[] { 2, 1.5f } }) g.DrawLine(lp, Proj(ve.N.P.X, ve.N.P.Y, zv), sp);
+                        if (Is3D)
+                            using (Pen vp = new Pen(vsc, 3f * k)) g.DrawLine(vp, Proj(ax.X, ax.Y, Model.StackBotMm), Proj(ax.X, ax.Y, Model.StackTopMm));
+                        float rr = 8 * k;
+                        using (Brush sb = new SolidBrush(vsc)) g.FillEllipse(sb, sp.X - rr, sp.Y - rr, 2 * rr, 2 * rr);
+                        g.DrawEllipse(Pens.White, sp.X - rr + 2 * k, sp.Y - rr + 2 * k, 2 * rr - 4 * k, 2 * rr - 4 * k);
+                        SizeF ts = g.MeasureString("TH", ft3);
+                        g.DrawString("TH", ft3, Brushes.White, sp.X - ts.Width / 2, sp.Y - ts.Height / 2);
+                    }
                 // Thông tắc: đoạn kéo dài 200mm phía sau + ô nắp cam
                 using (Font ft = new Font("Segoe UI", 7f, FontStyle.Bold))
                     foreach (WEnd en in Net.Ends)
@@ -236,6 +320,13 @@ namespace HDTool
                     foreach (WCross c in Net.Crosses) { PointF p = Proj(c.P.X, c.P.Y, 0); if (!Is3D) g.DrawEllipse(gp, p.X - 4 * k, p.Y - 4 * k, 8 * k, 8 * k); }
 
                 DrawFocus(g, k);
+                if (_focusPt.HasValue)
+                {
+                    PointF fp = Proj(_focusPt.Value.X, _focusPt.Value.Y, 0);
+                    double ph = _flashT.Enabled ? (Math.Sin(_flashTick * 0.55) + 1) / 2 : 0.55;
+                    float rr = (float)(18 + 8 * ph) * k;
+                    using (Pen ring = new Pen(Color.FromArgb((int)(120 + 120 * ph), 255, 140, 0), 3f * k)) g.DrawEllipse(ring, fp.X - rr, fp.Y - rr, 2 * rr, 2 * rr);
+                }
 
                 // Chú thích
                 List<KeyValuePair<string, Color>> lg = new List<KeyValuePair<string, Color>>();
@@ -246,6 +337,9 @@ namespace HDTool
                 lg.Add(new KeyValuePair<string, Color>("● Ống đứng (đầu thoát)", Color.FromArgb(13, 148, 136)));
                 lg.Add(new KeyValuePair<string, Color>("■ Đoạn đã đảo hướng", Color.FromArgb(234, 88, 12)));
                 lg.Add(new KeyValuePair<string, Color>("■ Thông tắc (TT)", Color.FromArgb(234, 88, 12)));
+                lg.Add(new KeyValuePair<string, Color>("● Trục đứng (TĐ)", Color.FromArgb(190, 24, 93)));
+                if (Model.Asks.Count > 0) lg.Add(new KeyValuePair<string, Color>("● Điểm giao: ? hỏi · = cùng tuyến · ≠ tách", Color.FromArgb(220, 38, 38)));
+                if (Model.VpJoins.Count > 0) lg.Add(new KeyValuePair<string, Color>("■ VP nối T", SysCol[CadDrainService.VP]));
                 float lh = 20 * k, x0 = 10 * k, xmax = Width - 8 * k;
                 Func<string, bool> sym = t => t.Length > 2 && (t[0] == '■' || t[0] == '●' || t[0] == '▲' || t[0] == '▼');
                 List<float> ws = lg.Select(it => 18 * k + g.MeasureString(sym(it.Key) ? it.Key.Substring(2) : it.Key, f).Width + 12 * k).ToList();
@@ -340,6 +434,19 @@ namespace HDTool
             return best;
         }
 
+        private DrainJoinAsk HitJoin(Point m)
+        {
+            if (Model == null || Is3D) return null;
+            DrainJoinAsk best = null; double bd = 12 * DeviceDpi / 96.0;
+            foreach (DrainJoinAsk a in Model.Asks)
+            {
+                PointF p = Proj(a.P.X, a.P.Y, 0);
+                double d = Math.Sqrt((p.X - m.X) * (p.X - m.X) + (p.Y - m.Y) * (p.Y - m.Y));
+                if (d < bd) { bd = d; best = a; }
+            }
+            return best;
+        }
+
         /// <summary>Nút bấm được trong chế độ hiện tại: điểm cao nhất = mọi nút, còn lại = đầu ống.</summary>
         private WNode HitForMode(Point m)
         {
@@ -360,6 +467,8 @@ namespace HDTool
         {
             base.OnMouseUp(e); _drag = false; Cursor = Mode > 0 ? Cursors.Cross : Cursors.Hand;
             if (_moved) return;
+            DrainJoinAsk ja = HitJoin(e.Location);
+            if (ja != null && JoinClicked != null && (e.Button == MouseButtons.Right || Mode == 0)) { _tip.Hide(this); JoinClicked(ja, e.Location); return; }
             if (e.Button == MouseButtons.Right)
             {
                 WNode rn = HitNode(e.Location, false);
@@ -369,6 +478,7 @@ namespace HDTool
             if (e.Button != MouseButtons.Left) return;
             WNode n = HitForMode(e.Location);
             if (n != null && Mode != 0 && NodeClicked != null) { NodeClicked(n, e.Location, MouseButtons.Left); return; }
+            if (Mode == 6 && !Is3D && PointClicked != null && _sc > 0) { PointClicked(new GasP((e.X - _ox) / _sc, -(e.Y - _oy) / _sc), e.Location); return; }
             int h = HitPiece(e.Location);
             if (h >= 0) { SelectedPiece = h; Flash(); if (PieceClicked != null) PieceClicked(h); }
         }
@@ -419,9 +529,10 @@ namespace HDTool
                 if (!string.IsNullOrEmpty(cfg.Block)) s += " · block " + cfg.Block;
             }
             if (c != null && c.High == n) s += " · ĐIỂM CAO NHẤT";
-            if (c != null && c.Out == n) s += " · ĐIỂM CUỐI";
+            if (c != null && c.Out == n) s += " · ĐIỂM CUỐI" + (c.Stack != null ? " → TRỤC ĐỨNG" : "");
             WEnd we = Net.Ends.FirstOrDefault(x => x.N == n);
             if (we != null && Model.HasClean(we)) s += " · THÔNG TẮC";
+            if (we != null && Model.VpStacks.Contains(we)) s += " · TRỤC THÔNG HƠI";
             return s + (Mode == 0 ? " · chuột phải: tùy chọn" : " · bấm để áp");
         }
 

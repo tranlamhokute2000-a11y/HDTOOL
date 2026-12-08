@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -32,6 +32,8 @@ namespace HDTool
 
     public class WaterRawLeader { public string Layer = ""; public List<GasP> Pts = new List<GasP>(); }
 
+    public class WaterRawCircle { public string Layer = ""; public GasP C; public double R; }
+
     public class WaterRawBlock
     {
         public string Layer = ""; public string Name = "";
@@ -49,6 +51,7 @@ namespace HDTool
         public List<WaterRawText> Texts = new List<WaterRawText>();
         public List<WaterRawLeader> Leaders = new List<WaterRawLeader>();
         public List<WaterRawBlock> Blocks = new List<WaterRawBlock>();
+        public List<WaterRawCircle> Circles = new List<WaterRawCircle>();
         public string Status = "";
     }
 
@@ -160,11 +163,12 @@ namespace HDTool
   (if f
     (progn
       (write-line (strcat ""VARS|INSUNITS|"" (itoa (cond ((getvar ""INSUNITS"")) (4)))) f)
+      (write-line ""VARS|CIRC|1"" f)
       (if (and (getvar ""EXTMIN"") (getvar ""EXTMAX""))
         (write-line (strcat ""EXT|"" (hw-f (car (getvar ""EXTMIN""))) ""|"" (hw-f (cadr (getvar ""EXTMIN""))) ""|"" (hw-f (car (getvar ""EXTMAX""))) ""|"" (hw-f (cadr (getvar ""EXTMAX"")))) f))
       (setq r (tblnext ""LAYER"" T))
       (while r (write-line (strcat ""Y|"" (hw-s (cdr (assoc 2 r)))) f) (setq r (tblnext ""LAYER"")))
-      (if (setq ss (ssget ""X"" '((0 . ""LINE,LWPOLYLINE,ARC,TEXT,MTEXT,MULTILEADER,LEADER,INSERT"") (410 . ""Model""))))
+      (if (setq ss (ssget ""X"" '((0 . ""LINE,LWPOLYLINE,ARC,CIRCLE,TEXT,MTEXT,MULTILEADER,LEADER,INSERT"") (410 . ""Model""))))
         (progn
           (setq i 0)
           (while (< i (sslength ss))
@@ -181,6 +185,8 @@ namespace HDTool
                 (write-line (strcat ""P|"" lay ""|0|""
                   (hw-pt (hw-o (polar c (cdr (assoc 50 ed)) d) ed)) "";""
                   (hw-pt (hw-o (polar c (cdr (assoc 51 ed)) d) ed)) "";"") f))
+              ((= tp ""CIRCLE"")
+                (write-line (strcat ""C|"" lay ""|"" (hw-pt (hw-o (cdr (assoc 10 ed)) ed)) ""|"" (hw-f (cdr (assoc 40 ed)))) f))
               ((= tp ""TEXT"")
                 (write-line (strcat ""T|"" lay ""|"" (hw-pt (hw-o (cdr (assoc 10 ed)) ed)) ""|"" (hw-f (cdr (assoc 40 ed))) ""|"" (hw-f (cond ((cdr (assoc 50 ed))) (0.0))) ""|0|"" (hw-s (cdr (assoc 1 ed)))) f))
               ((= tp ""MTEXT"")
@@ -341,6 +347,9 @@ _Y
                                 d.Texts.Add(t);
                             }
                             break;
+                        case "C":
+                            if (p.Length >= 4) d.Circles.Add(new WaterRawCircle { Layer = p[1], C = Pt(p[2]), R = Num(p[3]) });
+                            break;
                         case "D":
                             if (p.Length >= 3) { WaterRawLeader l = new WaterRawLeader(); l.Layer = p[1]; l.Pts = Pts(p[2]); if (l.Pts.Count >= 2) d.Leaders.Add(l); }
                             break;
@@ -440,6 +449,7 @@ _Y
                 q.Arrows = t.Arrows.Select(f).ToList();
                 d.Texts.Add(q);
             }
+            foreach (WaterRawCircle c in s.Circles) { GasP q = f(c.C); d.Circles.Add(new WaterRawCircle { Layer = c.Layer, C = q, R = (f(c.C + new GasP(c.R, 0)) - q).Len }); }
             foreach (WaterRawLeader l in s.Leaders) d.Leaders.Add(new WaterRawLeader { Layer = l.Layer, Pts = l.Pts.Select(f).ToList() });
             foreach (WaterRawBlock b in s.Blocks)
             {
@@ -461,7 +471,8 @@ _Y
             string cache = GetWaterCachePath(dwg);
             string status = "Dùng dữ liệu đã đọc";
             if (cacheOnly && (!File.Exists(cache) || new FileInfo(cache).Length == 0)) { empty.Status = "Chưa đọc DWG"; return empty; }
-            if (forceRefresh || !File.Exists(cache) || new FileInfo(cache).Length == 0)
+            bool old = !cacheOnly && File.Exists(cache) && !File.ReadLines(cache).Take(4).Any(l => l.StartsWith("VARS|CIRC"));   // cache cũ chưa có vòng tròn
+            if (forceRefresh || old || !File.Exists(cache) || new FileInfo(cache).Length == 0)
             {
                 string acc = CadDwgExtractor.FindAcCoreConsolePath();
                 if (string.IsNullOrEmpty(acc)) { empty.Status = "Không tìm thấy AutoCAD (accoreconsole.exe) để đọc DWG."; return empty; }

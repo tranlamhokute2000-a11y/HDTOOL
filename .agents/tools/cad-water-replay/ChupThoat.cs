@@ -2,6 +2,9 @@ using System; using System.Drawing; using System.Drawing.Imaging; using System.R
 // Dựng CadToDrainForm ngoài Revit (bỏ constructor cần UIDocument), nạp cache DWG thoát nước mẫu, chỉ điểm cao nhất / cuối, thử các thao tác, chụp ảnh
 static class ChupThoat {
   [STAThread] static int Main(string[] a) {
+    // khong ghi de cau hinh that cua Sep (%APPDATA%\HDTOOL): form doc / ghi nho vao thu muc tam
+    string mem = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HDTOOL_Replay", "mem"); System.IO.Directory.CreateDirectory(mem);
+    Environment.SetEnvironmentVariable("HDTOOL_MEM_DIR", mem);
     AppDomain.CurrentDomain.AssemblyResolve += (s, e) => { string n = new AssemblyName(e.Name).Name; string p = System.IO.Path.Combine(@"C:\Program Files\Autodesk\Revit 2024", n + ".dll"); return System.IO.File.Exists(p) ? Assembly.LoadFrom(p) : null; };
     return Run(a[0], a[1]);
   }
@@ -26,7 +29,7 @@ static class ChupThoat {
     form.StartPosition = FormStartPosition.Manual; form.Location = new Point(0, 0);
     form.Show(); Application.DoEvents();
     t.GetMethod("FillLayerRows", f).Invoke(form, null);
-    t.GetMethod("Recognize", f).Invoke(form, null); Application.DoEvents();
+    t.GetMethod("Recognize", f, null, Type.EmptyTypes, null).Invoke(form, null); Application.DoEvents();
     dynamic m = t.GetField("_model", f).GetValue(form);
     object net = t.GetField("_net", f).GetValue(form);
     // chỉ điểm cao nhất / cuối qua đúng đường người dùng: chế độ 2 bấm nút, chế độ 1 gọi thẳng (popup cần nhập)
@@ -54,6 +57,11 @@ static class ChupThoat {
     MethodInfo pc = t.GetMethod("OnPieceClicked", f);
     pc.Invoke(form, new object[] { 10 }); Console.WriteLine("Dao doan 11: flip=" + m.Flip.Count);
     pc.Invoke(form, new object[] { 10 }); Console.WriteLine("Dao lai: flip=" + m.Flip.Count);
+    segMode.GetType().GetProperty("SelectedIndex").SetValue(segMode, 6, null); Application.DoEvents(); Snap(form, outDir, "thoat_mode6");
+    segMode.GetType().GetProperty("SelectedIndex").SetValue(segMode, 0, null); Application.DoEvents();
+    object stab = t.GetField("segTab", f).GetValue(form); stab.GetType().GetProperty("SelectedIndex").SetValue(stab, 3, null); Application.DoEvents();
+    t.GetMethod("FocusWarnRow", f).Invoke(form, new object[] { 1 }); for (int z = 0; z < 5; z++) Application.DoEvents();
+    Snap(form, outDir, "thoat_warnfocus");
     segMode.GetType().GetProperty("SelectedIndex").SetValue(segMode, 0, null); Application.DoEvents();
     object seg = t.GetField("segTab", f).GetValue(form);
     for (int i = 0; i < 4; i++) { seg.GetType().GetProperty("SelectedIndex").SetValue(seg, i, null); Application.DoEvents(); Snap(form, outDir, "thoat" + i); }

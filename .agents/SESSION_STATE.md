@@ -1,11 +1,88 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-08
-- **Phiên bản hiện tại**: **Version 149** (`HDTOOL_Setup_Version_149.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_147.exe` và `HDTOOL_Setup_Version_148.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 167** (`HDTOOL_Setup_Version_167.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_162.exe` và `HDTOOL_Setup_Version_163.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
 
-## 00000000000. VỪA LÀM — Thông tắc cho Dựng Ống Thoát Nước (2026-12-08, Version 149, CHỜ SẾP THỬ TRONG REVIT 2025)
+## 0000000000000000000000000000. VỪA LÀM — Tự xử lý lỗi Revit lúc lưu + ống bù đo thật (2026-12-08, Version 167)
+
+- Log 14:49 (V166): 13 Y đặt trực tiếp OK, 2 Y tại 2.34;0.14 / 2.34;0.05 lỗi ống quá ngắn (2 điểm nối cách ~90mm), ống bù đo 57–86mm; Revit hiện 2 hộp thoại lỗi lúc lưu. Sửa: DrainFailures tự Resolve + log, chặn côn khi ống ngắn, TakeSumMm đo phụ kiện thật. Build 167 0 lỗi, chưa thử trong Revit, chưa commit.
+
+## 000000000000000000000000000. ĐÃ LÀM — VP nối trục thông hơi bằng Y + chếch 45° hướng lên (2026-12-08, Version 166)
+
+- Thay tê 90°: ống VP ngang dừng cách trục h, chếch 45° lên + ống bù 100mm + Y 45° trên trục (J cao hơn VP ngang h). Thử ngoài Revit: TRUCVP / VPS đúng. Build 166 0 lỗi, chưa thử trong Revit, chưa commit.
+
+## 00000000000000000000000000. ĐÃ LÀM — Ống bù Y - chếch 45° = 100mm (2026-12-08, Version 165)
+
+- `WyeSpacerMm = 100` cho trục đứng / ống đứng thông tắc / VP nối Y; log `BU|` ghi ống bù thực tế sau khi Revit đặt phụ kiện. Build 165 0 lỗi, chưa thử trong Revit, chưa commit.
+
+## 0000000000000000000000000. ĐÃ LÀM — Y đặt trực tiếp + trục đứng thông hơi (2026-12-08, Version 164, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Log V163 (Sếp dựng 14:02): mọi Tê / Y + Y trục đứng vẫn lỗi góc với family uPVC_Tee+Y_TienPhong : Standard (góc nhánh 135° / 45°) dù đặt qua luật Routing tạm. Thêm `PlaceDirect` (đặt thẳng family, chỉnh size / tham số góc, xoay khớp 3 ống, nối) làm bước cuối của `Wye`. Chưa thử được trong Revit: nếu vẫn lỗi, log ghi "đặt trực tiếp: <lý do>".
+- Trục đứng thông hơi: đầu VP có ký hiệu trục CAD tự thành trục (Level dưới -> Level trên, nối T); bật / tắt ở chế độ Trục đứng / chuột phải. Thử ngoài Revit: TRUCVP|tu do 1|bat tay -> 2|mo lai 2. Build 164 0 lỗi. Chưa commit.
+
+## 000000000000000000000000. ĐÃ LÀM — Tự mở lại tuyến ống lần trước + nút Làm Mới (2026-12-08, Version 163, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Tuyến ống (điểm cao nhất / cuối, đảo, dốc, size tay, bật / tắt, loại đầu, thông tắc, trục đứng, điểm giao, vùng quét) tự lưu sau mỗi thay đổi theo dự án + CAD; mở tool tự mở lại. Nút Làm Mới quét lại từ đầu. Thử ngoài Revit (dòng LUU| của KiemTraThoat): khớp đủ. Build 163 0 lỗi. Chưa commit.
+
+## 00000000000000000000000. ĐÃ LÀM — Ô chọn family Y 45° (2026-12-08, Version 162, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Log dựng 13:32 (V157): 9 nút Tê / Y + 4 Y trục đứng lỗi góc dù đã thử 2 thứ tự -> Junction đầu tiên của Pipe Type không phải Y 45°. Thêm ô Y 45° nối nhánh, tool tự đặt family đó (luật Routing tạm). Lỗi còn lại ghi tên Junction + góc để xem tiếp. Build 162 0 lỗi. Chưa thử trong Revit. Chưa commit.
+
+## 0000000000000000000000. ĐÃ LÀM — Nút Lưu Cấu Hình (2026-12-08, Version 161, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Nút Lưu Cấu Hình ở chân form Dựng Ống Thoát Nước: lưu mọi cài đặt + layer → hệ / tick; lần sau mở tự áp dụng. Layer tự nhớ khi đổi. `ChupThoat` ghi nhớ vào thư mục tạm (`HDTOOL_MEM_DIR`); đã khôi phục 4 hệ Revit thật trong `%APPDATA%\HDTOOL\caddrain_systems.txt` bị lần chạy thử đè. Ảnh chân form không cắt chữ. Build 161 0 lỗi. Chưa commit.
+
+## 000000000000000000000. ĐÃ LÀM — Lăn chuột không đổi ô chọn + sửa ô VP hiện tên hệ (2026-12-08, Version 160, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Lăn chuột trên ô chọn / ô số (mọi form, `HDToolTheme.WheelToParent`) chỉ cuộn khung, không đổi giá trị. Ô Đáy VP hiện "P_VENT PIPE" do khoá nhớ "VP" trùng hệ thông hơi -> đổi khoá VPZ. Tê VP không đoán bừa (trước chọn nhầm Victaulic coupling). Build 160 0 lỗi. Chưa commit.
+
+## 00000000000000000000. ĐÃ LÀM — Cao độ đáy VP bắt buộc người dùng nhập (2026-12-08, Version 158, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Bỏ mặc định 2800: ô Đáy ống thông hơi VP trống (chỉ nạp lại số Sếp đã gõ), có ống VP mà trống -> lỗi chặn Dựng. `DrainModel.VpMm` = NaN mặc định. Thử ngoài Revit OK, build 158 0 lỗi. Chưa commit.
+
+## 0000000000000000000. ĐÃ LÀM — VP nối T 90° + nắp bịt đầu chờ (2026-12-08, Version 157, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp: thông hơi phải nối T; đầu chờ không thấy nắp bịt. Thêm 2 ô chọn family (Tê nối VP, Nắp bịt đầu chờ), tê đặt bằng luật Routing Preferences tạm; nắp cho mọi đỉnh ống đứng. Build 157 0 lỗi. Chưa thử trong Revit. Chưa commit.
+
+## 000000000000000000. ĐÃ LÀM — Sửa không sinh Y 45° (2026-12-08, Version 156, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Lỗi Sếp dựng thử (`CadDrain_build.log`): 9 nút "Tê / Y ... angle too small or too large", Tê/Y: 0; VP nối T cũng lỗi cùng câu (nhánh đứng 90° không đặt được Y).
+- Sửa `CadDrainBuilder`: hàm `Wye` (thứ tự đầu chính theo góc nhọn + thử đổi); VP nối = Y 45° xoay lên + chếch 45° + ống đứng (không còn tê 90°). Chưa thử trong Revit. Chưa commit.
+
+## 00000000000000000. ĐÃ LÀM — Form Dựng Ống Thoát Nước nhớ mọi lựa chọn (2026-12-08, Version 155, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp nhắc quy luật: lựa chọn đã chọn phải tự nhớ cho lần sau. Trước chỉ nhớ 4 hệ Revit. Nay nhớ thêm Pipe Type, xi phông, nắp thông tắc, độ dốc, đỉnh đầu chờ, đáy VP, Level ống ngang (số Level dưới), cao độ điểm cao nhất lần trước — ghi ngay khi đổi vào `caddrain_systems.txt`. Build 155 0 lỗi. Chưa commit.
+
+## 0000000000000000. ĐÃ LÀM — Ống thông hơi VP theo Level ống ngang (2026-12-08, Version 154, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp: VP cũng theo cao độ Level 1 như ống thoát. `CadDrainModel.Solve`: VP `Zc` = `VpMm` + OD/2 (bỏ `FixMm`); nhãn ô VP "mm so với Level ống ngang". Chỉ đầu chờ còn theo tầng thiết bị. Thử ngoài Revit: lỗi 15 -> 15, Zc dời đúng. Chưa commit.
+
+## 000000000000000. ĐÃ LÀM — Sửa lỗi báo size không có trong Routing Preferences (2026-12-08, Version 153, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Lỗi: Pipe Type uPVC Tiền Phong đặt size theo Ø ngoài (60, 76, 90, 110...) nên DN50 / DN65 / DN80 / DN100 không khớp danh định -> 4 dòng đỏ, nút Dựng khoá.
+- Sửa: `CadDrainService.MatchSize` (CadDrainModel.cs) dùng cho `OdFor` (form) và `ResolveDiameter` (builder): DN -> danh định, không có thì Ø ngoài chuẩn DN. Dòng đỏ ghi kèm size Type đang có.
+- Thử ngoài Revit: Type kiểu Tiền Phong DN50→Ø60, DN65→Ø76, DN80→Ø90, DN100→Ø110, DN150→Ø160; Type danh định DN vẫn khớp DN. Chưa commit.
+
+## 00000000000000. ĐÃ LÀM — Cao độ ống theo Level dưới, đầu chờ theo tầng thiết bị (2026-12-08, Version 152, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Yêu cầu: vẽ tầng 2 thì cao độ ống tính theo Level 1, đầu chờ thiết bị vẫn theo tầng 2.
+- File: `CadDrainModel.cs` (`FixMm`, `TopRaw` / `TopOf`, VP + `FixMm`), `CadToDrainForm.cs` (ô `cmbRef` Cao độ ống ngang theo Level, `RefIndex` / `RefName`, `o.LevelId` = Level ống). `CadDrainBuilder.cs` không đổi (z0 = Level ống, đỉnh đầu chờ đã cộng `FixMm`).
+- Thử ngoài Revit (`KiemTraThoat` dòng `LEVEL|`): dời Level ống 3500 -> lỗi 15 -> 15, mọi Zc dời đúng 3500, đỉnh đầu chờ vẫn 500 so với tầng thiết bị (4000 so với Level ống). Chưa commit.
+
+## 0000000000000. ĐÃ LÀM — Điểm giao hỏi lại + VP nối T + bấm cảnh báo xem vị trí (2026-12-08, Version 151, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- File: `CadDrainModel.cs` (DrainJoinAsk, DrainVpJoin, FindJoins, ApplyJoins, WarnAt/WarnPiece), `CadDrainCanvas.cs` (? = ≠, ô T tím, FocusPoint, JoinClicked), `CadToDrainForm.cs` (_joins, Recognize(fit), OnJoinClicked, FocusWarnRow), `CadDrainBuilder.cs` (VpTee + BreakCurve).
+- Thử ngoài Revit: mẫu có 2 điểm hỏi (1 chéo cùng hệ, 1 nhánh vuông góc), 8 giao khác hệ tự tách; áp trả lời: cắt / tách đúng; 6 VP nối T; bấm dòng lỗi phóng đúng điểm. **Chưa thử dựng trong Revit.**
+
+## 000000000000. ĐÃ LÀM — Trục đứng cho Dựng Ống Thoát Nước (2026-12-08, Version 150, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp chốt: tự dò ký hiệu trục + bấm tay; trục Level dưới -> Level trên; Y 45° + 1 chếch 45°; size theo ống cuối.
+- File: `CadWaterService.cs` (đọc CIRCLE, `WaterRawCircle`), `CadDrainModel.cs` (StackSet/StackP/Stack, StackMarks, StackDropMm), `CadDrainCanvas.cs` (mode 6, ký hiệu TĐ, `PointClicked`), `CadToDrainForm.cs` (OnPointClicked, Level dưới/trên, nhãn chế độ co giãn), `CadDrainBuilder.cs` (StackJoin, BuildStack).
+- Thử ngoài Revit: bản vẽ mẫu không có CIRCLE, ký hiệu trục là block `ONG 114` -> 2 cụm tự nối trục. **Chưa thử dựng trong Revit.**
+
+## 00000000000. ĐÃ LÀM — Thông tắc cho Dựng Ống Thoát Nước (2026-12-08, Version 149, CHỜ SẾP THỬ TRONG REVIT 2025)
 
 - Sếp chốt: thông tắc tự đặt ở đầu tuyến chính thoát xí / thoát sàn (nhiều nhánh gom 1 tuyến = cuối tuyến đó) + block TT; ống kéo dài 200mm, Y 45° + 1 chếch 45° nối ống đứng, chếch 45° lên + ống 50mm + nắp; chế độ [Điểm thông tắc] + cột Thông tắc để chỉ định tay.
 - File: `CadDrainModel.cs` (CleanSet, AutoClean, HeadOf, CleanBlockNear), `CadDrainCanvas.cs` (mode 5, dấu TT), `CadToDrainForm.cs` (cmbClean, cột 8, chế độ 6), `CadDrainBuilder.cs` (CleanRiser, Cleanout, PlaceCap).

@@ -15,7 +15,13 @@ class KiemTraThoat {
     // bat lai moi nhom xam tren layer thoat nuoc (VP thuong khong co ghi chu)
     foreach (var p in net.Pieces) p.Gray = false;
     CadWaterService.Finish(net);
+    var asks = CadDrainService.FindJoins(net, mm, new List<KeyValuePair<GasP, int>>());
+    Console.WriteLine("HOI|tong=" + asks.Count + "|cheo=" + asks.Count(x => x.Cross) + "|nut=" + asks.Count(x => !x.Cross) + "|tu=" + asks.Count(x => x.Auto) + "|giao truoc=" + net.Crosses.Count + "|doan=" + net.Pieces.Count);
+    if (a.Length > 2) { foreach (var q in asks) if (q.Ans == 0) q.Ans = q.Cross ? 1 : 2; }
+    bool chg = CadDrainService.ApplyJoins(net, asks); if (chg) CadWaterService.Finish(net);
+    Console.WriteLine("HOI|apdung=" + chg + "|doan=" + net.Pieces.Count + "|nut=" + net.Nodes.Count + "|giao=" + net.Crosses.Count + "|nhom=" + net.Pieces.Select(p => p.Group).Distinct().Count());
     DrainModel m = CadDrainService.Create(net, mm, null);
+    m.Asks = asks; m.VpMm = 2800;
     // Diem cuoi = dau ong size lon nhat (thap nhat Y neu bang), diem cao nhat = dau xa diem cuoi nhat
     foreach (var c in m.Clusters) {
       var ends = net.Ends.Where(e => e.P.Group == c.Group).ToList();
@@ -24,6 +30,8 @@ class KiemTraThoat {
       var h = ends.Where(e => e != o).OrderByDescending(e => GasP.Dist(e.N.P, o.N.P)).First();
       c.Out = o.N; c.High = h.N; c.HighMm = -300;
     }
+    m.Solve();
+    foreach (var c in m.Clusters) { var e = net.Ends.Where(x => x.P.Group == c.Group && m.StackMarkNear(x.N.P, 300) != null).FirstOrDefault(); if (e != null && e.N != c.High) { c.Out = e.N; } else if (e != null) { var hh = c.Out; c.Out = c.High; c.High = hh; c.Out = e.N; } }
     m.Solve();
     // Thong tac: cum 0 gan XI, cum 1 gan SAN cho moi dau (tru diem cuoi) -> kiem tra tu dat dau tuyen
     var big = m.Clusters.OrderByDescending(c => net.Ends.Count(x => x.P.Group == c.Group)).Take(2).ToList();
@@ -35,6 +43,44 @@ class KiemTraThoat {
     foreach (var c in m.Clusters) {
       var ends = net.Ends.Where(x => x.P.Group == c.Group).ToList();
       Console.WriteLine("TT|cum " + c.Group + "|dau=" + ends.Count + "|thongtac=" + string.Join(";", ends.Where(m.HasClean).Select(e => (e.P.Id+1) + "@" + e.N.P.X.ToString("0") + "," + e.N.P.Y.ToString("0") + (m.Cfg(e.N).CleanSet >= 0 ? "(tay)" : "(tu)"))));
+    }
+    Console.WriteLine("TD|vongtron=" + mm.Circles.Count + "|kyhieu=" + m.StackMarks.Count);
+    foreach (var c in m.Clusters) if (c.Out != null) {
+      var mk = m.StackMarks.OrderBy(k => GasP.Dist(k.Key, c.Out.P) - k.Value).FirstOrDefault();
+      Console.WriteLine("TD|cum " + c.Group + "|cuoi=" + c.Out.P + "|truc=" + (c.Stack != null ? c.Stack.Value.ToString() : "-") + "|vong gan nhat cach mep=" + (m.StackMarks.Count > 0 ? (GasP.Dist(mk.Key, c.Out.P) - mk.Value).ToString("0") + " r=" + mk.Value.ToString("0") : "-"));
+    }
+    // Cao do theo Level duoi: tang thiet bi = Level ong + 3500 -> loi giu nguyen, Zc dich +3500, dinh dau cho van so voi tang thiet bi
+    {
+      int e0 = m.Warnings().Count(w => w.Key == 0); var z0 = m.Zc.ToDictionary(k => k.Key, k => k.Value);
+      m.FixMm = 3500; m.VpMm += 3500; m.StackBotMm += 3500; m.StackTopMm += 3500; foreach (var c in m.Clusters) if (!double.IsNaN(c.HighMm)) c.HighMm += 3500; m.Solve();
+      int e1 = m.Warnings().Count(w => w.Key == 0); bool sh = z0.All(k => !m.Zc.ContainsKey(k.Key) || Math.Abs(m.Zc[k.Key] - k.Value - 3500) < 0.01);
+      var r = net.Ends.FirstOrDefault(e => m.HasRiser(e));
+      Console.WriteLine("LEVEL|loi " + e0 + "->" + e1 + "|Zc dich 3500=" + sh + "|dinh dau cho=" + (r != null ? m.TopRaw(r.N) + " (Level ong " + m.TopOf(r.N) + ")" : "-"));
+      m.FixMm = 0; m.VpMm -= 3500; m.StackBotMm -= 3500; m.StackTopMm -= 3500; foreach (var c in m.Clusters) if (!double.IsNaN(c.HighMm)) c.HighMm -= 3500; m.Solve();
+    }
+    // Luu / mo lai tuyen ong (V163): luu -> doc -> ap len mang moi nhan dien -> so sanh
+    {
+      var first = net.Pieces.First(p => !p.Gray); m.Flip.Add(first); m.SlopePct[first] = 3.5;
+      var j0 = new List<KeyValuePair<GasP, int>> { new KeyValuePair<GasP, int>(new GasP(1, 2), 1) };
+      string txt = CadDrainService.SaveRoute(m, "mau.dwg", new double[] { 0, 0, 10, 10 }, null, j0);
+      var rs = CadDrainService.LoadRoute(txt);
+      var m2 = CadDrainService.Create(net, mm, rs.Model); m2.VpMm = m.VpMm; m2.Solve();
+      Console.WriteLine("LUU|dong=" + txt.Split('\n').Length + "|cum du diem " + m.Clusters.Count(c => c.Ready) + "->" + m2.Clusters.Count(c => c.Ready)
+        + "|dao " + m.Flip.Count + "->" + m2.Flip.Count + "|doc rieng " + m.SlopePct.Count + "->" + m2.SlopePct.Count
+        + "|loai dau " + m.Ends.Values.Count(c => c.Fix != 0) + "->" + m2.Ends.Values.Count(c => c.Fix != 0)
+        + "|thong tac " + net.Ends.Count(m.HasClean) + "->" + net.Ends.Count(m2.HasClean) + "|cao do " + m.Zc.Count + "->" + m2.Zc.Count
+        + "|truc " + m.Clusters.Count(c => c.Stack != null) + "->" + m2.Clusters.Count(c => c.Stack != null) + "|hoi " + rs.Joins.Count + "|box " + (rs.Box != null));
+      m.Flip.Remove(first); m.SlopePct.Remove(first); m.Solve();
+    }
+    // Truc dung thong hoi (V164): tu do ky hieu CAD + bat tay 1 dau VP -> luu / mo lai
+    {
+      int auto0 = m.VpStacks.Count;
+      var ve = net.Ends.FirstOrDefault(e => e.P.Sys == CadDrainService.VP && !m.VpStacks.Contains(e) && !m.VpJoins.Any(j => j.End.N == e.N));
+      if (ve != null) { m.VpStackSet[ve.N] = 1; m.Solve(); }
+      string txt = CadDrainService.SaveRoute(m, "mau.dwg", null, null, new List<KeyValuePair<GasP, int>>());
+      var m2 = CadDrainService.Create(net, mm, CadDrainService.LoadRoute(txt).Model); m2.VpMm = m.VpMm; m2.Solve();
+      Console.WriteLine("TRUCVP|tu do " + auto0 + "|bat tay " + (ve != null) + " -> " + m.VpStacks.Count + "|mo lai " + m2.VpStacks.Count);
+      if (ve != null) { m.VpStackSet.Remove(ve.N); m.Solve(); }
     }
     string desc = CadDrainService.Describe(m);
     File.WriteAllText(Path.Combine(outDir, "drain.txt"), desc);

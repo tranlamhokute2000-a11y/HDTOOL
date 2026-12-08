@@ -508,6 +508,44 @@ namespace HDTool
             }
         }
 
+        /// <summary>V159 (lệnh Sếp): lăn chuột trên ComboBox / NumericUpDown / TrackBar KHÔNG đổi giá trị (chỉ đổi khi bấm chọn),
+        /// mà cuộn khung chứa (panel AutoScroll hoặc bảng) như lăn ở chỗ trống. Danh sách đang xổ xuống thì lăn bình thường.</summary>
+        private static void WheelToParent(object sender, MouseEventArgs e)
+        {
+            Control c = sender as Control;
+            if (c == null) return;
+            ComboBox cb = c as ComboBox;
+            if (cb != null && cb.DroppedDown) return;
+            HandledMouseEventArgs h = e as HandledMouseEventArgs;
+            if (h != null) h.Handled = true;
+            int notches = e.Delta / 120;
+            if (notches == 0) notches = Math.Sign(e.Delta);
+            for (Control p = c.Parent; p != null; p = p.Parent)
+            {
+                DataGridView g = p as DataGridView;
+                if (g != null)
+                {
+                    try
+                    {
+                        if (g.RowCount == 0) return;
+                        int r = Math.Max(0, Math.Min(g.RowCount - 1, g.FirstDisplayedScrollingRowIndex - notches * 3));
+                        g.FirstDisplayedScrollingRowIndex = r;
+                    }
+                    catch { }
+                    return;
+                }
+                ScrollableControl sc = p as ScrollableControl;
+                if (sc != null && sc.AutoScroll && sc.VerticalScroll.Visible)
+                {
+                    int lines = SystemInformation.MouseWheelScrollLines; if (lines <= 0) lines = 3;
+                    int max = Math.Max(0, sc.VerticalScroll.Maximum - sc.VerticalScroll.LargeChange + 1);
+                    int v = Math.Max(0, Math.Min(max, -sc.AutoScrollPosition.Y - notches * lines * 16));
+                    sc.AutoScrollPosition = new Point(-sc.AutoScrollPosition.X, v);
+                    return;
+                }
+            }
+        }
+
         private static void Skin(Control c, Color oldParentBack)
         {
             if (c == null || c.IsDisposed) return;
@@ -521,6 +559,7 @@ namespace HDTool
             Color oldFore = c.ForeColor;
 
             if (c.ContextMenuStrip != null) StyleToolStrip(c.ContextMenuStrip);
+            if (c is ComboBox || c is NumericUpDown || c is TrackBar) c.MouseWheel += WheelToParent;   // V159: lăn chuột không đổi ô chọn
 
             if (c is HDToolPaintedControl)
             {
