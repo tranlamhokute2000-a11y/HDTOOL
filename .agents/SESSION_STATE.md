@@ -1,9 +1,27 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-08
-- **Phiên bản hiện tại**: **Version 167** (`HDTOOL_Setup_Version_167.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_162.exe` và `HDTOOL_Setup_Version_163.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 170** (`HDTOOL_Setup_Version_170.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_169.exe` và `HDTOOL_Setup_Version_170.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0000000000000000000000000000000. VỪA LÀM — Ống gió từ CAD: côn / cút đúng bản vẽ (2026-12-08, Version 170, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp: "Làm tiếp côn / cút". `CadToDuctService.cs`: `LinkDrawnTransitions` (côn vẽ nối 2 ống; 2 côn quay đầu nhỏ = thân thiết bị -> đoạn ống cỡ cổ `IsEquipmentBridge`), `TryUseDrawnTransitionFaces` (đầu ống theo mặt côn vẽ), `TrySetFittingLength` (chiều dài côn Revit = bản vẽ), nhật ký `VI-TRI CÔN/CÚT` lệch bản vẽ. Form: nhãn "Thân thiết bị giữa 2 côn".
+- Thử ngoài Revit: tes / tes2 / tang1 KHỚP CHUẨN; ongio01 99 ống, 42 liên kết, 7 côn vẽ dùng được, 56/99 cần xác nhận.
+- Chưa: thử trong Revit (zoom, dựng van, chiều dài côn); cút không thử được ngoài Revit; còn vài côn chưa nối (xem skill hdtool-cad-duct); CHƯA COMMIT.
+
+## 000000000000000000000000000000. Ống gió từ CAD: van gió đúng vị trí bản vẽ (2026-12-08, Version 169, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp (ảnh 650x250 / 400x400 / 400x200 / NRD): kích thước theo ghi chú + lan truyền; côn, cút, van đặt đúng như bản vẽ thiết kế.
+- Phát hiện: tool không đọc chữ NRD/MFD/FD (chỉ block) và không hề dựng van; hộp MFD 481x1098 bị nhận là ống "Chưa có H". Sửa: `DamperLabelRegex` + `LocateDampersOnDucts` (hộp van bỏ khỏi ống; vạch cắt ngang ống = vị trí van), dựng van pha cuối `BuildDuctsInRevit` (ô Family Van Gió, tự chọn theo ký hiệu), form nhớ Hệ thống / Loại ống / Family van.
+- Thử ngoài Revit: tes / tes2 / tang1 KHỚP CHUẨN (tang1 lưu chuẩn mới: hộp VCD thành van); ongio01 6/13 van đặt trên ống, NRD nằm đúng giữa ký hiệu. Côn / cút: chưa đổi (vẫn theo hình phụ kiện vẽ sẵn). Build 169 0 lỗi. Chưa thử đặt van trong Revit (NewFamilyInstance có host ống). Chưa commit.
+
+## 00000000000000000000000000000. ĐÃ LÀM — Ống gió từ CAD: bấm dòng zoom Revit + CẦN XÁC NHẬN (2026-12-08, Version 168, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp (form ống gió, `mau ban ve ong gio_01.dwg`): bấm dòng chưa xác định -> view Revit tới vùng đó; chỗ không phải ống gió thì không vẽ, highlight hỏi lại.
+- `CadToDuctForm`: bấm dòng / mũi tên / chọn ở 3D -> `ZoomRevitToSelectedRows` (ExternalEvent, `ZoomAndCenterRectangle`, dấu tạm `TemporaryGraphicsManager`); thanh trên bảng Dựng / Bỏ đoạn đang chọn / Cần xác nhận kế tiếp, chuột phải cùng lệnh. `CadToDuctService.AssessDuctConfidence` chấm điểm, < 50 = CẦN XÁC NHẬN (dòng hồng, không dựng, không chặn Dựng vì thiếu H).
+- Thử ngoài Revit: `ChayLai.ps1` tes / tes2 / tang1 KHỚP CHUẨN; thêm `data\ongio01` (chưa lưu chuẩn) — 63/103 đoạn cần xác nhận, gồm đủ 11 đoạn thiếu H Sếp thấy (650 / 1098mm). `ChupForm` có dòng hồng mẫu, không cắt chữ. Build 168 0 lỗi. Chưa thử zoom trong Revit. Chưa commit.
 
 ## 0000000000000000000000000000. VỪA LÀM — Tự xử lý lỗi Revit lúc lưu + ống bù đo thật (2026-12-08, Version 167)
 

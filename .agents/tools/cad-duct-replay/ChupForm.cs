@@ -29,12 +29,35 @@ static class Shot
         t.GetMethod("InitializeComponent", f).Invoke(form, null);
 
         DataGridView grid = (DataGridView)t.GetField("dgvPreview", f).GetValue(form);
+        // Ngoài Revit không nạp được RevitAPIUI: tắt hẹn giờ zoom để không bật hộp lỗi .NET khi chọn dòng.
+        Timer zt = (Timer)t.GetField("_zoomTimer", f).GetValue(form);
+        if (zt != null) { zt.Stop(); zt.Dispose(); t.GetField("_zoomTimer", f).SetValue(form, null); }
         string[] kinds = { "Ống gió thẳng", "Ống trục đứng" };
         for (int i = 0; i < 20; i++)
         {
             grid.Rows.Add((i + 1).ToString(), kinds[i % 5 == 4 ? 1 : 0], "500 x 350", "3.112 mm", "1.000 mm",
                 "Chân rẽ Tap vào sườn #12; Cút chuyển hướng -> #3", "Text CAD: OAD 500x350: EI60");
         }
+
+        // Đoạn mẫu để xem dòng CẦN XÁC NHẬN (hồng) + nút xác nhận
+        try
+        {
+            Type segT = asm.GetType("HDTool.CadDuctSegment");
+            System.Collections.IList segs = (System.Collections.IList)Activator.CreateInstance(typeof(System.Collections.Generic.List<>).MakeGenericType(segT)); t.GetField("_currentStraightDucts", f).SetValue(form, segs);
+            for (int i = 0; i < 20; i++)
+            {
+                object s = Activator.CreateInstance(segT);
+                bool rv = i == 1 || i == 2 || i == 7;
+                segT.GetProperty("HeightMm").SetValue(s, 350.0, null);
+                segT.GetProperty("Confidence").SetValue(s, rv ? 30 : 95, null);
+                segT.GetProperty("ConfidenceReason").SetValue(s, rv ? "không có ghi chú kích thước (-15); đứng riêng (-15)" : "có ghi chú kích thước ngay cạnh (+35)", null);
+                segT.GetProperty("NeedsReview").SetValue(s, rv, null);
+                segT.GetProperty("IsExcluded").SetValue(s, rv, null);
+                segs.Add(s);
+            }
+            t.GetMethod("ApplyExclusionStyles", f).Invoke(form, null);
+        }
+        catch (Exception ex) { Console.WriteLine("Khong tao duoc doan mau: " + (ex.InnerException ?? ex).Message); }
 
         foreach (Control c in form.Controls) Console.WriteLine("TRUOC {0} {1} {2} {3}", c.GetType().Name, c.Bounds, c.Anchor, c.Dock); Console.WriteLine("TRUOC client {0} bang {1}", form.ClientSize, grid.Bounds);
         form.StartPosition = FormStartPosition.Manual;

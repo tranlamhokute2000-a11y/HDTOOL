@@ -657,6 +657,19 @@ namespace HDTool
                         anyTxt.Layer = layer;
                         anyTxt.TextEntryIndex = -1;
 
+                        // Chữ ký hiệu van đứng riêng (NRD / MFD / FD / VCD...) cạnh hình van -> van gió (vị trí tìm lại trên ống ở LocateDampersOnDucts)
+                        Match dLbl = DamperLabelRegex.Match(trimmedContent);
+                        if (dLbl.Success)
+                        {
+                            RawDamperEntry de = new RawDamperEntry();
+                            de.TypeName = dLbl.Groups[1].Value.ToUpperInvariant();
+                            de.X = xCad; de.Y = yCad; de.FromLabel = true;
+                            de.MinX = tMinX; de.MinY = tMinY; de.MaxX = tMaxX; de.MaxY = tMaxY;
+                            parsedDamperEntries.Add(de);
+                            parsedAnyTexts.Add(anyTxt);
+                            continue;
+                        }
+
                         if (GrilleIgnoreRegex.IsMatch(trimmedContent))
                         {
                             filteredGrilleCount++;
@@ -822,6 +835,23 @@ namespace HDTool
                     RawDamperEntry d = parsedDamperEntries[i];
                     XYZ ptFeet = new XYZ(d.X * unitToMm * MM_TO_FEET, d.Y * unitToMm * MM_TO_FEET, 0.0);
                     XYZ wcsPt = totalXform.OfPoint(ptFeet + symbolOffsetFeet);
+                    if (d.FromLabel)
+                    {
+                        // Đường dẫn có đuôi chạm khung chữ -> lấy mũi tên làm điểm van
+                        double lblTol = Math.Max((d.MaxY - d.MinY) * 0.75, 150.0 / Math.Max(1e-6, unitToMm));
+                        RawLeaderEntry bestLe = null; double bestLeD = lblTol;
+                        foreach (RawLeaderEntry le in parsedLeaders)
+                        {
+                            double dd = DistancePointToBox2D(le.TailX, le.TailY, d.MinX, d.MinY, d.MaxX, d.MaxY);
+                            if (dd <= bestLeD) { bestLeD = dd; bestLe = le; }
+                        }
+                        XYZ anchor = wcsPt;
+                        if (bestLe != null) anchor = totalXform.OfPoint(new XYZ(bestLe.ArrowX * unitToMm * MM_TO_FEET, bestLe.ArrowY * unitToMm * MM_TO_FEET, 0.0) + symbolOffsetFeet);
+                        CadDamperItem lblDamper = new CadDamperItem(d.TypeName, anchor, 0, 0, XYZ.BasisX);
+                        lblDamper.FromLabel = true; lblDamper.HasLeader = bestLe != null; lblDamper.LabelPoint = wcsPt;
+                        rawDampers.Add(lblDamper);
+                        continue;
+                    }
                     rawDampers.Add(new CadDamperItem(d.TypeName, wcsPt, 0, 0, XYZ.BasisX));
                     damperDedupKeys.Add(BuildPointKey(d.TypeName, wcsPt));
                 }
@@ -1010,6 +1040,8 @@ namespace HDTool
             public string TypeName;
             public double X;
             public double Y;
+            public bool FromLabel;
+            public double MinX, MinY, MaxX, MaxY;
         }
 
         private class CadPt2D
@@ -1048,6 +1080,11 @@ namespace HDTool
             public string Pattern;
             public List<CadPt2D> PolygonCad;
         }
+
+        // Chữ chỉ có ký hiệu van (có thể kèm mã định dạng MTEXT kiểu "xqc;"), ví dụ "xqc;NRD", "FD", "MFD-01"
+        private static readonly Regex DamperLabelRegex = new Regex(
+            @"^(?:[^;]{0,24};)?\s*(NRD|MFD|FD|VCD|OBD|FSD|SFD|MVD|SD)(?:\s*[-_.]?\s*\d{0,3})?\s*$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex DamperTagRegex = new Regex(
             @"\b(VCD|MFD|NRD|OBD|FD|DAMPER|FIRE_DAMPER|NORETURN)\b",

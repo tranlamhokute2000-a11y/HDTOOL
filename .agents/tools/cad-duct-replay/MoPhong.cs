@@ -15,6 +15,7 @@ using HDTool;
 static class Pipeline
 {
     const double F = 1.0 / 304.8;
+    static List<CadDamperItem> DrawDampers;
     const double Elev = 3000.0;
     static BindingFlags SF = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
 
@@ -84,12 +85,18 @@ static class Pipeline
         Console.WriteLine("BO-NOI-QUA-TRUC: " + call("RemoveLinksThroughRisers", new object[] { risers, rects, edges }));
         call("RebuildNeighborLinks", new object[] { rects, edges });
 
+        var conLog = new List<string>();
+        Console.WriteLine("CON-VE: " + CadToDuctService.LinkDrawnTransitions(rects, fits, edges, conLog) + " | " + string.Join(" ; ", conLog.ToArray()));
         CadToDuctService.MatchAndPropagateDuctSizes(rects, notes, 0);
         call("ConvertInlineReducers", new object[] { rects, fits, edges });
         call("MergeCollinearTapHosts", new object[] { rects, edges });
         call("AssignFallbackTapBevelDirections", new object[] { rects, edges });
         Console.WriteLine("ONG-DUNG: " + call("AttachRisers", new object[] { risers, notes, rects, edges, Elev, (Func<XYZ, bool>)delegate(XYZ p) { return true; } }));
         foreach (var d in rects) if (d.IsRiser) d.Length = 3300;
+        var vanLog = new List<string>();
+        DrawDampers = CadToDuctService.LocateDampersOnDucts(dampers, rects, edges, cadLines, vanLog);
+        File.WriteAllLines(Path.Combine(outDir, "van.txt"), vanLog.ToArray(), System.Text.Encoding.UTF8);
+        Console.WriteLine("VAN: {0} dat tren ong / {1} doc duoc (xem ket-qua\\van.txt)", DrawDampers.Count, dampers.Count);
 
         var linked = new HashSet<CadDuctSegment>();
         foreach (var e in edges) if (e.BridgePolygon != null) linked.Add(e.BridgePolygon);
@@ -98,6 +105,16 @@ static class Pipeline
             return !linked.Contains(q) && q.CenterPoint != null && rects.Exists(delegate(CadDuctSegment d) { return !d.IsRiser && d.ContainsPointXY(q.CenterPoint); });
         });
         Dump("cuoi", rects);
+        // Hình phụ kiện vẽ sẵn (côn / cút / chân rẽ) đã nối hay chưa -> ket-qua\phukien.txt
+        var pk = new List<string>();
+        foreach (var q in fits)
+        {
+            bool used = edges.Exists(delegate(CadConnectionEdge e) { return e.BridgePolygon == q; });
+            double len = q.StartPoint != null && q.EndPoint != null ? q.StartPoint.DistanceTo(q.EndPoint) / F : 0;
+            pk.Add(string.Format("{0} {1} @({2:0},{3:0}) W={4:0}/{5:0} L={6:0}", used ? "NOI     " : "CHUA-NOI", q.ShapeKind, q.CenterPoint.X / F, q.CenterPoint.Y / F, q.WidthMm, q.Width2Mm, len));
+        }
+        pk.Sort(StringComparer.Ordinal);
+        File.WriteAllLines(Path.Combine(outDir, "phukien.txt"), pk.ToArray(), System.Text.Encoding.UTF8);
 
         int risersCount = rects.Count(delegate(CadDuctSegment d) { return d.IsRiser; });
         Console.WriteLine("KET QUA: {0} ong = {1} ngang + {2} truc dung | {3} phu kien | {4} lien ket", rects.Count, rects.Count - risersCount, risersCount, fits.Count, edges.Count);
@@ -115,7 +132,17 @@ static class Pipeline
         rows.Sort(StringComparer.Ordinal);
         File.WriteAllLines(Path.Combine(outDir, "lienket.txt"), rows.ToArray(), System.Text.Encoding.UTF8);
 
+        // Chấm điểm tin cậy (giống form sau khi quét): đoạn "Cần xác nhận" không tự dựng
+        int review = CadToDuctService.AssessDuctConfidence(rects);
+        var xn = new List<string>();
+        foreach (var d in rects) xn.Add(string.Format("{0} {1,3} {2} | {3}", d.NeedsReview ? "CAN-XAC-NHAN" : "OK          ", d.Confidence, Describe(d), d.ConfidenceReason));
+        xn.Sort(StringComparer.Ordinal);
+        File.WriteAllLines(Path.Combine(outDir, "xacnhan.txt"), xn.ToArray(), System.Text.Encoding.UTF8);
+        Console.WriteLine("CAN-XAC-NHAN: {0}/{1} doan (xem ket-qua\\xacnhan.txt)", review, rects.Count);
+
         Draw(Path.Combine(outDir, "mat-bang.png"), cadLines, rects, fits, notes);
+        string zw = Environment.GetEnvironmentVariable("HDT_ZOOM");
+        if (!string.IsNullOrEmpty(zw)) Draw(Path.Combine(outDir, "zoom.png"), cadLines, rects, fits, notes, zw.Split(',').Select(double.Parse).ToArray());
         var form = new CadDuctPreviewForm();
         form.SetData(rects, fits, edges, cadLines);
         form.StartPosition = System.Windows.Forms.FormStartPosition.Manual; form.Location = new System.Drawing.Point(10, 10); form.Opacity = 0.01; form.Show();
@@ -207,12 +234,13 @@ static class Pipeline
         }
     }
 
-    static void Draw(string path, float[] cad, List<CadDuctSegment> rects, List<CadDuctSegment> fits, List<CadTextNote> notes)
+    static void Draw(string path, float[] cad, List<CadDuctSegment> rects, List<CadDuctSegment> fits, List<CadTextNote> notes, double[] win = null)
     {
         var xs = new List<double>(); var ys = new List<double>();
         foreach (var d in rects.Concat(fits)) { xs.Add(d.CenterPoint.X); ys.Add(d.CenterPoint.Y); }
         if (xs.Count == 0) return;
         double x0 = xs.Min() - 5, x1 = xs.Max() + 5, y0 = ys.Min() - 5, y1 = ys.Max() + 5;
+        if (win != null) { x0 = win[0] * F; y0 = win[1] * F; x1 = win[2] * F; y1 = win[3] * F; }
         double sc = 1900 / (x1 - x0); int W = 1900, H = Math.Max(200, (int)((y1 - y0) * sc));
         using (var bmp = new Bitmap(W, H))
         using (var g = Graphics.FromImage(bmp))
@@ -232,6 +260,7 @@ static class Pipeline
                 g.DrawString(string.Format("#{0} {1:0}x{2:0}", k, d.WidthMm, d.HeightMm), font, Brushes.Black, m.X + 2, m.Y - 14);
             }
             foreach (var n in notes) g.DrawString(n.RawText, font, Brushes.Red, P(n.Position.X, n.Position.Y));
+            if (DrawDampers != null) foreach (var v in DrawDampers) { var q = P(v.Position.X, v.Position.Y); g.DrawEllipse(new Pen(System.Drawing.Color.Magenta, 3), q.X - 9, q.Y - 9, 18, 18); g.DrawString(v.TypeName, font, Brushes.Magenta, q.X + 10, q.Y - 6); }
             bmp.Save(path, ImageFormat.Png);
         }
     }

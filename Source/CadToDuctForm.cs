@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -50,6 +50,14 @@ namespace HDTool
         private System.Windows.Forms.GroupBox grpPreview;
         private System.Windows.Forms.DataGridView dgvPreview;
         private System.Windows.Forms.Button btnShow3D;
+        // Thanh xác nhận: bấm dòng -> Revit nhảy tới vùng đó; đoạn "Cần xác nhận" chọn Dựng / Bỏ
+        private System.Windows.Forms.FlowLayoutPanel pnlReview;
+        private System.Windows.Forms.Button btnReviewBuild;
+        private System.Windows.Forms.Button btnReviewSkip;
+        private System.Windows.Forms.Button btnReviewNext;
+        private System.Windows.Forms.Label lblReviewHint;
+        private System.Windows.Forms.Timer _zoomTimer;
+        private int _zoomMarkerIndex = -1;
         private CadDuctPreviewForm _preview3D;
         private float[] _currentCadLines;
         private System.Windows.Forms.Label lblPreviewSummary;
@@ -65,6 +73,8 @@ namespace HDTool
         private System.Windows.Forms.ComboBox cmbDuctType;
         private System.Windows.Forms.Label lblLevel;
         private System.Windows.Forms.ComboBox cmbLevel;
+        private System.Windows.Forms.Label lblDamper;
+        private System.Windows.Forms.ComboBox cmbDamper;
         private System.Windows.Forms.Label lblElev;
         private System.Windows.Forms.TextBox txtElev;
         private System.Windows.Forms.Label lblUnitElev;
@@ -264,8 +274,8 @@ namespace HDTool
             grpPreview.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             dgvPreview = new System.Windows.Forms.DataGridView();
-            dgvPreview.Location = new Point(12, 22);
-            dgvPreview.Size = new Size(832, 168);
+            dgvPreview.Location = new Point(12, 58);
+            dgvPreview.Size = new Size(832, 132);
             dgvPreview.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvPreview.BackgroundColor = Color.White;
             dgvPreview.BorderStyle = BorderStyle.Fixed3D;
@@ -277,6 +287,28 @@ namespace HDTool
             dgvPreview.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvPreview.CellEndEdit += DgvPreview_CellEndEdit;
             dgvPreview.CellEndEdit += delegate { RefreshPreview3DGeometry(); };
+            // Bấm dòng / đổi dòng bằng phím mũi tên -> view Revit đang mở nhảy ngay tới vùng đoạn ống đó
+            _zoomTimer = new System.Windows.Forms.Timer();
+            _zoomTimer.Interval = 200;
+            _zoomTimer.Tick += delegate { _zoomTimer.Stop(); ZoomRevitToSelectedRows(); };
+            dgvPreview.CellClick += delegate(object s, DataGridViewCellEventArgs ce) { if (ce.RowIndex >= 0) RequestZoom(); };
+            dgvPreview.KeyUp += delegate(object s, KeyEventArgs ke)
+            {
+                if (ke.KeyCode == Keys.Up || ke.KeyCode == Keys.Down || ke.KeyCode == Keys.PageUp || ke.KeyCode == Keys.PageDown
+                    || ke.KeyCode == Keys.Home || ke.KeyCode == Keys.End) RequestZoom();
+            };
+
+            ContextMenuStrip reviewMenu = new ContextMenuStrip();
+            ToolStripMenuItem miZoom = new ToolStripMenuItem("Xem vùng các đoạn đang chọn trên Revit");
+            miZoom.Click += delegate { ZoomRevitToSelectedRows(); };
+            ToolStripMenuItem miBuild = new ToolStripMenuItem("Dựng các đoạn đang chọn (xác nhận là ống gió)");
+            miBuild.Click += delegate { SetReviewDecision(true); };
+            ToolStripMenuItem miSkip = new ToolStripMenuItem("Bỏ các đoạn đang chọn (không phải ống gió, không dựng)");
+            miSkip.Click += delegate { SetReviewDecision(false); };
+            ToolStripMenuItem miNext = new ToolStripMenuItem("Tới đoạn cần xác nhận kế tiếp");
+            miNext.Click += delegate { GoToNextReviewRow(); };
+            reviewMenu.Items.AddRange(new ToolStripItem[] { miZoom, new ToolStripSeparator(), miBuild, miSkip, new ToolStripSeparator(), miNext });
+            dgvPreview.ContextMenuStrip = reviewMenu;
             _boldGridFont = new Font(dgvPreview.Font, FontStyle.Bold);
 
             SetupPreviewGridColumns();
@@ -313,6 +345,30 @@ namespace HDTool
             btnShow3D.Enabled = false;
             btnShow3D.Click += delegate { ShowPreview3D(false); };
             grpPreview.Controls.Add(btnShow3D);
+
+            pnlReview = new System.Windows.Forms.FlowLayoutPanel();
+            pnlReview.Location = new Point(12, 22);
+            pnlReview.Size = new Size(832, 32);
+            pnlReview.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            pnlReview.WrapContents = false;
+            pnlReview.FlowDirection = FlowDirection.LeftToRight;
+            pnlReview.Padding = new Padding(0);
+            btnReviewBuild = MakeReviewButton("Dựng đoạn đang chọn", "Xác nhận các dòng đang chọn là ống gió -> sẽ dựng (Shift / Ctrl + bấm để chọn nhiều dòng).");
+            btnReviewBuild.Click += delegate { SetReviewDecision(true); };
+            btnReviewSkip = MakeReviewButton("Bỏ đoạn đang chọn", "Các dòng đang chọn không phải ống gió -> không dựng.");
+            btnReviewSkip.Click += delegate { SetReviewDecision(false); };
+            btnReviewNext = MakeReviewButton("Cần xác nhận kế tiếp", "Nhảy tới dòng CẦN XÁC NHẬN kế tiếp và zoom Revit tới vùng đó.");
+            btnReviewNext.Click += delegate { GoToNextReviewRow(); };
+            lblReviewHint = new System.Windows.Forms.Label();
+            lblReviewHint.AutoSize = true;
+            lblReviewHint.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+            lblReviewHint.Margin = new Padding(8, 7, 0, 0);
+            lblReviewHint.Text = "Bấm 1 dòng: Revit nhảy tới vùng đó. Dòng hồng = CẦN XÁC NHẬN, chưa dựng.";
+            pnlReview.Controls.Add(btnReviewBuild);
+            pnlReview.Controls.Add(btnReviewSkip);
+            pnlReview.Controls.Add(btnReviewNext);
+            pnlReview.Controls.Add(lblReviewHint);
+            grpPreview.Controls.Add(pnlReview);
 
             grpPreview.Controls.Add(dgvPreview);
             grpPreview.Controls.Add(lblPreviewSummary);
@@ -360,6 +416,19 @@ namespace HDTool
             cmbLevel.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbLevel.Location = new Point(118, 60);
             cmbLevel.Size = new Size(290, 24);
+
+            lblDamper = new System.Windows.Forms.Label();
+            lblDamper.Text = "Family Van Gió:";
+            lblDamper.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+            lblDamper.Location = new Point(430, 63);
+            lblDamper.AutoSize = true;
+
+            cmbDamper = new System.Windows.Forms.ComboBox();
+            cmbDamper.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDamper.Location = new Point(528, 60);
+            cmbDamper.Size = new Size(314, 24);
+            cmbDamper.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            cmbDamper.DropDownWidth = 460;
 
             lblElev = new System.Windows.Forms.Label();
             lblElev.Text = "Cao Độ Tim Hệ Thống:";
@@ -412,6 +481,8 @@ namespace HDTool
             grpRevit.Controls.Add(cmbDuctType);
             grpRevit.Controls.Add(lblLevel);
             grpRevit.Controls.Add(cmbLevel);
+            grpRevit.Controls.Add(lblDamper);
+            grpRevit.Controls.Add(cmbDamper);
             grpRevit.Controls.Add(lblElev);
             grpRevit.Controls.Add(txtElev);
             grpRevit.Controls.Add(lblUnitElev);
@@ -518,6 +589,8 @@ namespace HDTool
                 _boldGridFont.Dispose();
                 _boldGridFont = null;
             }
+            if (_zoomTimer != null) { _zoomTimer.Stop(); _zoomTimer.Dispose(); _zoomTimer = null; }
+            RemoveZoomMarker();
             base.OnFormClosed(e);
         }
 
@@ -649,11 +722,83 @@ namespace HDTool
                     }
                     cmbLevel.SelectedIndex = curLvlIdx;
                 }
+
+                // 5. Family van gió (Duct Accessory): mục đầu = tự chọn theo ký hiệu NRD / FD / MFD / VCD
+                _damperSymbols = new FilteredElementCollector(_doc).OfClass(typeof(FamilySymbol)).OfCategory(BuiltInCategory.OST_DuctAccessory)
+                    .Cast<FamilySymbol>().OrderBy(s => s.FamilyName + " : " + s.Name).ToList();
+                cmbDamper.Items.Clear();
+                cmbDamper.Items.Add(_damperSymbols.Count > 0 ? DamperAutoOption : "(Dự án chưa có family van gió - nạp family Duct Accessory)");
+                foreach (FamilySymbol s in _damperSymbols) cmbDamper.Items.Add(s.FamilyName + " : " + s.Name);
+                cmbDamper.SelectedIndex = 0;
+
+                // Nhớ lựa chọn lần trước (Hệ thống gió, Loại ống, Family van)
+                SelectRemembered(cmbSystemType, "SystemType");
+                SelectRemembered(cmbDuctType, "DuctType");
+                SelectRemembered(cmbDamper, "Damper");
+                if (!_memHooked)
+                {
+                    _memHooked = true;
+                    cmbSystemType.SelectedIndexChanged += delegate { SaveMem("SystemType", cmbSystemType.Text); };
+                    cmbDuctType.SelectedIndexChanged += delegate { SaveMem("DuctType", cmbDuctType.Text); };
+                    cmbDamper.SelectedIndexChanged += delegate { SaveMem("Damper", cmbDamper.Text); };
+                }
             }
             catch (Exception ex)
             {
                 SetStatus(Color.Red, "Lỗi nạp dữ liệu Revit: " + ex.Message);
             }
+        }
+
+        private const string DamperAutoOption = "(Tự chọn theo ký hiệu NRD / FD / MFD / VCD)";
+        private List<FamilySymbol> _damperSymbols = new List<FamilySymbol>();
+        private bool _memHooked;
+
+        private static string MemPath
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HDTOOL", "cadduct_choices.txt"); }
+        }
+
+        private static Dictionary<string, string> LoadMem()
+        {
+            Dictionary<string, string> m = new Dictionary<string, string>();
+            try
+            {
+                if (!File.Exists(MemPath)) return m;
+                foreach (string line in File.ReadAllLines(MemPath, System.Text.Encoding.UTF8))
+                {
+                    int i = line.IndexOf('=');
+                    if (i > 0) m[line.Substring(0, i)] = line.Substring(i + 1);
+                }
+            }
+            catch { }
+            return m;
+        }
+
+        private static void SaveMem(string key, string value)
+        {
+            try
+            {
+                Dictionary<string, string> m = LoadMem();
+                m[key] = value ?? "";
+                Directory.CreateDirectory(Path.GetDirectoryName(MemPath));
+                File.WriteAllLines(MemPath, m.Select(kv => kv.Key + "=" + kv.Value).ToArray(), System.Text.Encoding.UTF8);
+            }
+            catch { }
+        }
+
+        private static void SelectRemembered(System.Windows.Forms.ComboBox cb, string key)
+        {
+            string v;
+            if (!LoadMem().TryGetValue(key, out v) || string.IsNullOrEmpty(v)) return;
+            int i = cb.Items.IndexOf(v);
+            if (i >= 0) cb.SelectedIndex = i;
+        }
+
+        /// <summary>Family van mặc định đã chọn (null = tự chọn theo ký hiệu).</summary>
+        private ElementId SelectedDamperSymbolId()
+        {
+            int i = cmbDamper.SelectedIndex - 1;
+            return (_damperSymbols != null && i >= 0 && i < _damperSymbols.Count) ? _damperSymbols[i].Id : null;
         }
 
         private void CmbCadLinks_SelectedIndexChanged(object sender, EventArgs e)
@@ -995,6 +1140,9 @@ namespace HDTool
                         if (riser.IsRiser) riser.Length = storeyMm;
                     }
 
+                    // Chấm điểm "đúng là ống gió": điểm thấp = Cần xác nhận, không tự dựng
+                    CadToDuctService.AssessDuctConfidence(ducts);
+
                     _currentStraightDucts = ducts;
                     _currentFittings = fittings;
                     _currentEdges = edges;
@@ -1024,6 +1172,7 @@ namespace HDTool
             bool hasElev = TryParseElevationMm(out elevMm);
             int missingHeightCount = 0;
             int resolvedSizeCount = 0;
+            int reviewCount = 0;
             int eiAdjustedCount = 0;
 
             int transitionCount = 0;
@@ -1099,8 +1248,17 @@ namespace HDTool
                     nextDesc = string.Join("; ", parts.ToArray());
                 }
 
+                if (_currentDampers != null)
+                {
+                    foreach (CadDamperItem v in _currentDampers)
+                    {
+                        if (v.Host == d) nextDesc = "Van " + v.TypeName + " (đúng vị trí bản vẽ); " + nextDesc;
+                    }
+                }
+
                 bool hasHeight = d.HeightMm > 0;
-                if (!hasHeight) missingHeightCount++;
+                if (d.NeedsReview || d.IsExcluded) { if (d.NeedsReview) reviewCount++; }
+                else if (!hasHeight) missingHeightCount++;
                 else resolvedSizeCount++;
 
                 bool isEiAdjusted = !string.IsNullOrEmpty(d.SizeSource) && d.SizeSource.Contains("[Hình học ~");
@@ -1118,7 +1276,7 @@ namespace HDTool
                 row.CreateCells(
                     dgvPreview,
                     (i + 1).ToString(),
-                    d.IsRiser ? "Ống trục đứng" : "Ống gió thẳng",
+                    d.IsRiser ? "Ống trục đứng" : d.IsEquipmentBridge ? "Thân thiết bị giữa 2 côn" : "Ống gió thẳng",
                     sizeText,
                     string.Format("{0:N0} mm", d.Length),
                     elevText,
@@ -1151,9 +1309,10 @@ namespace HDTool
                 dgvPreview.Rows.AddRange(rowsToAdd.ToArray());
             }
             dgvPreview.ResumeLayout();
+            ApplyExclusionStyles();
 
             lblPreviewSummary.Text = string.Format(
-                "✔ Nhận diện: {0} ống thẳng ({1} có size, {2} thiếu H) | {3} côn | {4} cút | {5} Tap{6} | {7} van",
+                "✔ Nhận diện: {0} ống thẳng ({1} có size, {2} thiếu H{8}) | {3} côn | {4} cút | {5} Tap{6} | {7} van",
                 _currentStraightDucts.Count,
                 resolvedSizeCount,
                 missingHeightCount,
@@ -1161,7 +1320,9 @@ namespace HDTool
                 elbowCount,
                 takeoffCount,
                 teeCount > 0 ? string.Format(" | {0} Tee", teeCount) : "",
-                _currentDampers.Count);
+                _currentDampers.Count,
+                reviewCount > 0 ? string.Format(", {0} CẦN XÁC NHẬN", reviewCount) : "");
+            UpdateReviewButtons();
             toolTip.SetToolTip(lblPreviewSummary, lblPreviewSummary.Text);
 
             bool diagHasError = !string.IsNullOrEmpty(_lastDwgDiagnostic) &&
@@ -1215,6 +1376,10 @@ namespace HDTool
                 else if (missingHeightCount > 0)
                 {
                     SetStatus(Color.FromArgb(180, 83, 9), string.Format("⚠ Còn {0} đoạn chưa có chiều cao H. Hãy nhập WxH vào cột [Kích Thước WxH (mm)] và tự nhập Cao độ tim trước khi dựng 3D.", missingHeightCount));
+                }
+                else if (reviewCount > 0)
+                {
+                    SetStatus(Color.FromArgb(180, 83, 9), string.Format("▲ {0} đoạn CẦN XÁC NHẬN (dòng hồng, nghi không phải ống gió) sẽ KHÔNG dựng. Bấm dòng để Revit nhảy tới chỗ đó, rồi chọn [Dựng đoạn đang chọn] hoặc [Bỏ đoạn đang chọn].", reviewCount));
                 }
                 else if (!hasElev)
                 {
@@ -1283,6 +1448,7 @@ namespace HDTool
             dgvPreview.ClearSelection();
             dgvPreview.Rows[row].Selected = true;
             dgvPreview.CurrentCell = dgvPreview.Rows[row].Cells[0];
+            RequestZoom(); // chọn ống ở cửa sổ 3D -> Revit cũng nhảy tới
         }
 
         private void BuildFromPreview3D()
@@ -1304,18 +1470,275 @@ namespace HDTool
             }
         }
 
-        /// <summary>Đánh dấu trên bảng các ống đã bỏ ở cửa sổ 3D.</summary>
+        /// <summary>Đánh dấu trên bảng: đoạn CẦN XÁC NHẬN (hồng), đoạn đã bỏ (xám).</summary>
         private void ApplyExclusionStyles()
         {
             if (_currentStraightDucts == null) return;
             for (int r = 0; r < dgvPreview.Rows.Count && r < _currentStraightDucts.Count; r++)
             {
-                bool off = _currentStraightDucts[r].IsExcluded;
+                CadDuctSegment d = _currentStraightDucts[r];
+                if (d.NeedsReview && !d.IsExcluded) d.NeedsReview = false; // đã đưa lại vào danh sách dựng ở cửa sổ 3D = xác nhận dựng
+                bool off = d.IsExcluded;
                 DataGridViewRow row = dgvPreview.Rows[r];
-                row.Cells[1].Value = off ? "ĐÃ BỎ - không dựng" : (_currentStraightDucts[r].IsRiser ? "Ống trục đứng" : "Ống gió thẳng");
-                row.DefaultCellStyle.BackColor = off ? HDToolTheme.Surface2 : System.Drawing.Color.Empty;
-                row.DefaultCellStyle.ForeColor = off ? HDToolTheme.Text3 : System.Drawing.Color.Empty;
+                row.Cells[1].Value = d.NeedsReview
+                    ? "CẦN XÁC NHẬN"
+                    : off ? "ĐÃ BỎ - không dựng" : (d.IsRiser ? "Ống trục đứng" : d.IsEquipmentBridge ? "Thân thiết bị giữa 2 côn" : "Ống gió thẳng");
+                row.Cells[1].ToolTipText = string.Format("Điểm tin cậy ống gió: {0}/100 (dưới {1} = cần xác nhận)\n{2}{3}",
+                    d.Confidence, CadToDuctService.ReviewThreshold, (d.ConfidenceReason ?? "").Replace("; ", "\n"),
+                    d.NeedsReview ? "\nChưa dựng: đúng là ống gió -> [Dựng đoạn đang chọn]; không phải -> [Bỏ đoạn đang chọn]." : "");
+                row.DefaultCellStyle.BackColor = d.NeedsReview ? HDToolTheme.ErrSoft : off ? HDToolTheme.Surface2 : System.Drawing.Color.Empty;
+                row.DefaultCellStyle.ForeColor = d.NeedsReview ? HDToolTheme.Err : off ? HDToolTheme.Text3 : System.Drawing.Color.Empty;
+                row.Cells[1].Style.Font = d.NeedsReview ? (_boldGridFont ?? dgvPreview.Font) : null;
+                if (d.NeedsReview) row.Cells[2].Style.ForeColor = System.Drawing.Color.Empty;
+                else if (d.HeightMm <= 0) row.Cells[2].Style.ForeColor = Color.FromArgb(180, 83, 9);
             }
+            try
+            {
+                int need = TextRenderer.MeasureText("Thân thiết bị giữa 2 côn", _boldGridFont ?? dgvPreview.Font).Width + 24;
+                if (dgvPreview.Columns.Count > 1 && dgvPreview.Columns[1].MinimumWidth < need) dgvPreview.Columns[1].MinimumWidth = need;
+            }
+            catch { }
+            UpdateReviewButtons();
+        }
+
+        // ==================== BẤM DÒNG -> ZOOM REVIT; XÁC NHẬN ĐOẠN NGHI NGỜ ====================
+
+        private System.Windows.Forms.Button MakeReviewButton(string text, string tip)
+        {
+            System.Windows.Forms.Button b = new System.Windows.Forms.Button();
+            b.Text = text;
+            b.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            b.AutoSize = true;
+            b.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            b.Padding = new Padding(10, 0, 10, 0);
+            b.MinimumSize = new Size(0, 28);
+            b.Margin = new Padding(0, 2, 6, 0);
+            b.FlatStyle = FlatStyle.Flat;
+            b.FlatAppearance.BorderSize = 1;
+            b.Cursor = Cursors.Hand;
+            b.Enabled = false;
+            toolTip.SetToolTip(b, tip);
+            return b;
+        }
+
+        private void UpdateReviewButtons()
+        {
+            if (btnReviewNext == null) return;
+            int n = _currentStraightDucts == null ? 0 : _currentStraightDucts.Count(delegate(CadDuctSegment d) { return d.NeedsReview; });
+            bool any = dgvPreview.Rows.Count > 0;
+            btnReviewBuild.Enabled = any;
+            btnReviewSkip.Enabled = any;
+            btnReviewNext.Enabled = n > 0;
+            btnReviewNext.Text = n > 0 ? string.Format("Cần xác nhận kế tiếp ({0})", n) : "Cần xác nhận kế tiếp";
+        }
+
+        private List<int> SelectedSegmentRows()
+        {
+            List<int> idx = new List<int>();
+            int count = _currentStraightDucts == null ? 0 : _currentStraightDucts.Count;
+            foreach (DataGridViewRow row in dgvPreview.SelectedRows)
+            {
+                if (row.Index >= 0 && row.Index < count && !idx.Contains(row.Index)) idx.Add(row.Index);
+            }
+            if (idx.Count == 0 && dgvPreview.CurrentCell != null)
+            {
+                int r = dgvPreview.CurrentCell.RowIndex;
+                if (r >= 0 && r < count) idx.Add(r);
+            }
+            idx.Sort();
+            return idx;
+        }
+
+        private void RequestZoom()
+        {
+            if (_zoomTimer == null) return;
+            _zoomTimer.Stop();
+            _zoomTimer.Start();
+        }
+
+        /// <summary>Zoom view Revit đang mở tới vùng các đoạn đang chọn (toạ độ đã đổi theo CAD Link) + đặt dấu tạm ở tâm.</summary>
+        private void ZoomRevitToSelectedRows()
+        {
+            if (this.IsDisposed || _doc == null) return;
+            List<int> rows = SelectedSegmentRows();
+            if (rows.Count == 0) return;
+
+            double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue, z = 0, maxW = 0;
+            int nPts = 0;
+            List<ElementId> builtIds = new List<ElementId>();
+            foreach (int r in rows)
+            {
+                CadDuctSegment d = _currentStraightDucts[r];
+                List<XYZ> pts = new List<XYZ>();
+                if (d.StartPoint != null) pts.Add(d.StartPoint);
+                if (d.EndPoint != null) pts.Add(d.EndPoint);
+                if (d.PolygonVertices != null) pts.AddRange(d.PolygonVertices);
+                if (pts.Count == 0 && d.CenterPoint != null) pts.Add(d.CenterPoint);
+                foreach (XYZ p in pts)
+                {
+                    if (p == null) continue;
+                    minX = Math.Min(minX, p.X); minY = Math.Min(minY, p.Y);
+                    maxX = Math.Max(maxX, p.X); maxY = Math.Max(maxY, p.Y);
+                    z += p.Z; nPts++;
+                }
+                maxW = Math.Max(maxW, d.WidthMm);
+                if (d.CreatedDuctId != null && d.CreatedDuctId != ElementId.InvalidElementId) builtIds.Add(d.CreatedDuctId);
+            }
+            if (nPts == 0) return;
+            z /= nPts;
+
+            // Chừa lề để thấy cả chỗ nối xung quanh: tối thiểu khung 4 m, thêm nửa bề rộng ống + 1,5 m
+            const double MM = 1.0 / 304.8;
+            double pad = (maxW / 2.0 + 1500.0) * MM;
+            double cx = (minX + maxX) / 2.0, cy = (minY + maxY) / 2.0;
+            double hx = Math.Max((maxX - minX) / 2.0 + pad, 2000.0 * MM);
+            double hy = Math.Max((maxY - minY) / 2.0 + pad, 2000.0 * MM);
+            XYZ pMin = new XYZ(cx - hx, cy - hy, z), pMax = new XYZ(cx + hx, cy + hy, z), center = new XYZ(cx, cy, z);
+            string label = rows.Count == 1 ? "#" + (rows[0] + 1) : string.Format("{0} đoạn (#{1}...#{2})", rows.Count, rows[0] + 1, rows[rows.Count - 1] + 1);
+            if (rows.Count == 1 && _currentStraightDucts[rows[0]].NeedsReview)
+            {
+                CadDuctSegment one = _currentStraightDucts[rows[0]];
+                label += string.Format(" - CẦN XÁC NHẬN, điểm {0}/100: {1}", one.Confidence, one.ConfidenceReason);
+            }
+            Document ownerDoc = _doc;
+
+            HDToolModelessHost.Run(uiapp =>
+            {
+                try
+                {
+                    UIDocument uidoc = uiapp.ActiveUIDocument;
+                    if (uidoc == null || uidoc.Document.Title != ownerDoc.Title || uidoc.Document.PathName != ownerDoc.PathName)
+                    {
+                        SetStatus(Color.FromArgb(180, 83, 9), "Revit đang mở dự án khác: chuyển về dự án đang dựng ống gió rồi bấm lại dòng.");
+                        return;
+                    }
+                    Autodesk.Revit.DB.View av = uidoc.ActiveView;
+                    if (av == null || av is ViewSheet || av is ViewSchedule || av.ViewType == ViewType.DrawingSheet || av.ViewType == ViewType.Legend)
+                    {
+                        SetStatus(Color.FromArgb(180, 83, 9), "Hãy mở mặt bằng (hoặc 3D) có CAD Link rồi bấm lại dòng để Revit nhảy tới vùng đó.");
+                        return;
+                    }
+                    UIView uiv = null;
+                    foreach (UIView v in uidoc.GetOpenUIViews()) { if (v.ViewId == av.Id) { uiv = v; break; } }
+                    if (uiv == null) return;
+                    uiv.ZoomAndCenterRectangle(pMin, pMax);
+
+                    // Dấu tạm (không ghi vào mô hình) ở tâm vùng; đoạn đã dựng thì chọn luôn ống đó
+                    try
+                    {
+                        TemporaryGraphicsManager tgm = TemporaryGraphicsManager.GetTemporaryGraphicsManager(ownerDoc);
+                        if (_zoomMarkerIndex >= 0) { try { tgm.RemoveControl(_zoomMarkerIndex); } catch { } _zoomMarkerIndex = -1; }
+                        string bmp = EnsureZoomMarkerBitmap();
+                        if (bmp != null) _zoomMarkerIndex = tgm.AddControl(new InCanvasControlData(bmp, center), av.Id);
+                    }
+                    catch { _zoomMarkerIndex = -1; }
+                    List<ElementId> valid = builtIds.FindAll(delegate(ElementId id) { Element el = ownerDoc.GetElement(id); return el != null && el.IsValidObject; });
+                    if (valid.Count > 0) uidoc.Selection.SetElementIds(valid);
+
+                    SetStatus(Color.FromArgb(2, 132, 199), string.Format("Đã zoom Revit tới đoạn {0}", label));
+                }
+                catch (Exception ex)
+                {
+                    SetStatus(Color.FromArgb(180, 83, 9), "Không zoom được view Revit: " + ex.Message);
+                }
+            });
+        }
+
+        private static string _zoomMarkerPath;
+
+        /// <summary>Ảnh BMP dấu tròn hồng cho TemporaryGraphicsManager (tạo 1 lần ở %TEMP%\HDTOOL).</summary>
+        private static string EnsureZoomMarkerBitmap()
+        {
+            try
+            {
+                if (_zoomMarkerPath != null && File.Exists(_zoomMarkerPath)) return _zoomMarkerPath;
+                string dir = Path.Combine(Path.GetTempPath(), "HDTOOL");
+                Directory.CreateDirectory(dir);
+                string path = Path.Combine(dir, "cadduct_marker.bmp");
+                using (Bitmap b = new Bitmap(40, 40))
+                using (Graphics g = Graphics.FromImage(b))
+                {
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    g.Clear(Color.White);
+                    using (Pen p = new Pen(Color.FromArgb(219, 39, 119), 5f)) g.DrawEllipse(p, 4, 4, 31, 31);
+                    using (Pen p = new Pen(Color.FromArgb(219, 39, 119), 2f)) { g.DrawLine(p, 20, 0, 20, 12); g.DrawLine(p, 20, 28, 20, 40); g.DrawLine(p, 0, 20, 12, 20); g.DrawLine(p, 28, 20, 40, 20); }
+                    b.Save(path, System.Drawing.Imaging.ImageFormat.Bmp);
+                }
+                _zoomMarkerPath = path;
+                return path;
+            }
+            catch { return null; }
+        }
+
+        private void RemoveZoomMarker()
+        {
+            if (_zoomMarkerIndex < 0 || _doc == null) return;
+            int idx = _zoomMarkerIndex;
+            Document ownerDoc = _doc;
+            _zoomMarkerIndex = -1;
+            try
+            {
+                HDToolModelessHost.Run(uiapp =>
+                {
+                    try { TemporaryGraphicsManager.GetTemporaryGraphicsManager(ownerDoc).RemoveControl(idx); } catch { }
+                });
+            }
+            catch { }
+        }
+
+        /// <summary>Dựng (true) / Bỏ (false) các đoạn đang chọn — dùng cho đoạn CẦN XÁC NHẬN, áp được cho mọi đoạn.</summary>
+        private void SetReviewDecision(bool build)
+        {
+            List<int> rows = SelectedSegmentRows();
+            if (rows.Count == 0)
+            {
+                SetStatus(Color.FromArgb(180, 83, 9), "Chọn dòng trước (Shift / Ctrl + bấm để chọn nhiều dòng), rồi bấm Dựng / Bỏ.");
+                return;
+            }
+            dgvPreview.EndEdit();
+            foreach (int r in rows)
+            {
+                CadDuctSegment d = _currentStraightDucts[r];
+                d.NeedsReview = false;
+                d.IsExcluded = !build;
+            }
+
+            int first = dgvPreview.FirstDisplayedScrollingRowIndex;
+            int current = dgvPreview.CurrentCell != null ? dgvPreview.CurrentCell.RowIndex : -1;
+            int currentCol = dgvPreview.CurrentCell != null ? dgvPreview.CurrentCell.ColumnIndex : 0;
+            PopulatePreviewGrid();
+            try
+            {
+                if (current >= 0 && current < dgvPreview.Rows.Count) dgvPreview.CurrentCell = dgvPreview.Rows[current].Cells[currentCol];
+                dgvPreview.ClearSelection();
+                foreach (int r in rows) if (r < dgvPreview.Rows.Count) dgvPreview.Rows[r].Selected = true;
+                if (first >= 0 && first < dgvPreview.Rows.Count) dgvPreview.FirstDisplayedScrollingRowIndex = first;
+            }
+            catch { }
+            RefreshPreview3DGeometry();
+
+            int left = _currentStraightDucts.Count(delegate(CadDuctSegment d) { return d.NeedsReview; });
+            string who = rows.Count == 1 ? "#" + (rows[0] + 1) : rows.Count + " đoạn";
+            SetStatus(build ? Color.FromArgb(16, 185, 129) : Color.FromArgb(100, 116, 139),
+                string.Format("{0}: {1}. Còn {2} đoạn cần xác nhận.", who, build ? "sẽ DỰNG" : "đã BỎ, không dựng", left));
+        }
+
+        private void GoToNextReviewRow()
+        {
+            int count = Math.Min(dgvPreview.Rows.Count, _currentStraightDucts == null ? 0 : _currentStraightDucts.Count);
+            if (count == 0) return;
+            int start = dgvPreview.CurrentCell != null ? dgvPreview.CurrentCell.RowIndex : -1;
+            for (int k = 1; k <= count; k++)
+            {
+                int r = (start + k + count) % count;
+                if (!_currentStraightDucts[r].NeedsReview) continue;
+                dgvPreview.ClearSelection();
+                dgvPreview.CurrentCell = dgvPreview.Rows[r].Cells[0];
+                dgvPreview.Rows[r].Selected = true;
+                ZoomRevitToSelectedRows();
+                return;
+            }
+            SetStatus(Color.FromArgb(16, 185, 129), "Không còn đoạn nào cần xác nhận.");
         }
 
         private void BtnBuild_Click(object sender, EventArgs e)
@@ -1462,6 +1885,10 @@ namespace HDTool
 
             bool useConcentric = chkConcentric.Checked;
             bool useTap = chkTakeoffTap.Checked;
+            int pendingReview = _currentStraightDucts.Count(delegate(CadDuctSegment d) { return d.NeedsReview; });
+            List<CadDamperItem> buildDampers = _currentDampers == null ? new List<CadDamperItem>()
+                : _currentDampers.FindAll(delegate(CadDamperItem v) { return v.Host != null && !v.Host.IsExcluded; });
+            ElementId damperSymId = SelectedDamperSymbolId();
 
             SetStatus(Color.FromArgb(2, 132, 199), "Đang dựng ống gió và tự động lắp côn thu, cút, chân rẽ trong Revit...");
             SetBuildRunning(true);
@@ -1487,7 +1914,13 @@ namespace HDTool
                         levelId,
                         useConcentric,
                         useTap,
-                        out report);
+                        out report,
+                        buildDampers,
+                        damperSymId);
+                    if (pendingReview > 0)
+                    {
+                        report += string.Format("\n\nKHÔNG dựng {0} đoạn CẦN XÁC NHẬN (dòng hồng, nghi không phải ống gió). Lần sau nên xác nhận hết các dòng hồng (bấm dòng để xem vùng trên Revit, rồi Dựng / Bỏ) trước khi bấm dựng.", pendingReview);
+                    }
 
                     SetStatus(count > 0 ? Color.FromArgb(16, 185, 129) : Color.Red, report);
 

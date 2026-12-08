@@ -490,6 +490,12 @@ namespace HDTool
                 if (!edge.SegmentB.ConnectedNeighbors.Contains(edge.SegmentA)) edge.SegmentB.ConnectedNeighbors.Add(edge.SegmentA);
             }
 
+            // Côn vẽ sẵn: gán vào liên kết côn, 2 côn đối đầu kẹp thân thiết bị -> thêm đoạn thân
+
+            LinkDrawnTransitions(selectedDucts, allFittings, selectedEdges, scanStages);
+            foreach (CadConnectionEdge ce in selectedEdges) if (ce.BridgePolygon != null && !selectedFittings.Contains(ce.BridgePolygon)) selectedFittings.Add(ce.BridgePolygon);
+
+
             MatchAndPropagateDuctSizes(selectedDucts, textNotes, defaultHeightMm);
 
             // Khúc ngắn vẽ giữa 2 ống khác kích thước là CÔN THU, không phải ống thẳng
@@ -507,23 +513,10 @@ namespace HDTool
             });
             scanStages.Add("TRUC-DUNG|" + riserSymbols.Count + " ky hieu, " + riserCount + " ong dung");
 
+            // Van gió đặt đúng chỗ hình van trên bản vẽ (hộp van không còn bị coi là ống)
             if (dampers != null && dampers.Count > 0)
             {
-                double maxDampDist = 500.0 * MM_TO_FEET;
-                foreach (CadDamperItem dp in dampers)
-                {
-                    foreach (CadDuctSegment d in selectedDucts)
-                    {
-                        if (d.DistanceToPointXY(dp.Position) <= maxDampDist)
-                        {
-                            dp.WidthMm = d.WidthMm;
-                            dp.HeightMm = d.HeightMm;
-                            dp.Direction = d.Direction;
-                            outDampers.Add(dp);
-                            break;
-                        }
-                    }
-                }
+                outDampers.AddRange(LocateDampersOnDucts(dampers, selectedDucts, selectedEdges, LastCadLinework, scanStages));
             }
 
             // Hình nằm gọn trong thân ống mà không nối gì (ký hiệu van, mặt bích) không phải phụ kiện -> không báo "chưa nối"
@@ -4533,6 +4526,401 @@ namespace HDTool
             }
         }
 
+        /// <summary>
+        /// Đặt van gió đúng chỗ hình van trên bản vẽ (kinh nghiệm đọc bản vẽ ống gió):
+        /// 1) Hộp van vẽ thành khung chữ nhật ngắn (MFD...) cạnh chữ ký hiệu, không có ghi chú kích thước -> là van, không phải ống:
+        ///    bỏ khỏi danh sách ống, van đặt ở tâm hộp, nằm trên ống thẳng hàng gần nhất.
+        /// 2) Van vẽ trên thân ống (NRD / FD: 2 vạch cắt ngang ống, gạch chéo): ống gần chữ / mũi tên nhất, tìm vạch cắt ngang ống
+        ///    (vuông góc trục, dài ~ bề rộng ống) gần điểm chiếu của chữ -> tâm cụm vạch = vị trí van. Không thấy vạch thì lấy điểm chiếu.
+        /// Trả về van đã định vị (Host != null); van không tìm được ống ghi LocateNote để báo cáo.
+        /// </summary>
+        /// <summary>
+        /// Côn vẽ sẵn trên bản vẽ phải thành côn Revit đúng chỗ đó:
+        /// A) Côn nằm giữa 2 đầu ống (mặt lớn chạm ống lớn, mặt nhỏ chạm ống nhỏ): gán làm hình của liên kết côn / nối thẳng giữa 2 ống
+        ///    (chưa có liên kết thì tạo) -> khi dựng 2 đầu ống dừng đúng 2 mặt côn.
+        /// B) 2 côn đối đầu (mặt nhỏ quay vào nhau, thẳng hàng, cổ cùng cỡ) kẹp thân thiết bị (quạt nối ống, van hộp...):
+        ///    thêm đoạn ống cỡ cổ côn thay thân thiết bị (IsEquipmentBridge) -> ống lớn - côn - thân - côn - ống lớn, tuyến liền, cỡ lan truyền qua được.
+        /// Gọi sau khi dựng Connections, trước MatchAndPropagateDuctSizes. Trả về số côn đã dùng.
+        /// </summary>
+        public static int LinkDrawnTransitions(List<CadDuctSegment> ducts, List<CadDuctSegment> fittings, List<CadConnectionEdge> edges, List<string> log)
+        {
+            if (ducts == null || fittings == null || edges == null) return 0;
+            HashSet<CadDuctSegment> used = new HashSet<CadDuctSegment>();
+            foreach (CadConnectionEdge e in edges) if (e.BridgePolygon != null) used.Add(e.BridgePolygon);
+            List<CadDuctSegment> trans = fittings.FindAll(delegate(CadDuctSegment f)
+            {
+                return f.ShapeKind == CadShapeKind.Transition && !used.Contains(f) && f.StartPoint != null && f.EndPoint != null
+                    && DistXY(f.StartPoint, f.EndPoint) > 20.0 * MM_TO_FEET;
+            });
+            int count = 0;
+            List<CadConnectionEdge> added = new List<CadConnectionEdge>();
+
+            // A) Côn giữa 2 đầu ống
+            foreach (CadDuctSegment t in trans)
+            {
+                CadDuctSegment big = FindDuctAtTransitionFace(t, true, ducts), small = FindDuctAtTransitionFace(t, false, ducts);
+                if (big == null || small == null || big == small) continue;
+                CadConnectionEdge ex = edges.Find(delegate(CadConnectionEdge e)
+                {
+                    return (e.SegmentA == big && e.SegmentB == small) || (e.SegmentA == small && e.SegmentB == big);
+                });
+                if (ex != null)
+                {
+                    if (ex.BridgePolygon != null || (ex.Kind != CadConnectionKind.Transition && ex.Kind != CadConnectionKind.CollinearDirect)) continue;
+                    ex.Kind = CadConnectionKind.Transition;
+                    ex.BridgePolygon = t;
+                    ex.JunctionPoint = t.CenterPoint;
+                }
+                else
+                {
+                    CadConnectionEdge ne = new CadConnectionEdge(big, small, CadConnectionKind.Transition, t, t.CenterPoint);
+                    edges.Add(ne); added.Add(ne);
+                }
+                used.Add(t); count++;
+                if (log != null) log.Add(string.Format("CON-VE|giua 2 ong|{0:0},{1:0}|{2:0}/{3:0}", t.CenterPoint.X / MM_TO_FEET, t.CenterPoint.Y / MM_TO_FEET, t.WidthMm, t.Width2Mm));
+            }
+
+            // B) 2 côn đối đầu kẹp thân thiết bị
+            for (int i = 0; i < trans.Count; i++)
+            {
+                CadDuctSegment t1 = trans[i];
+                if (used.Contains(t1)) continue;
+                XYZ u1 = UnitXY(t1.EndPoint - t1.StartPoint);
+                for (int j = i + 1; j < trans.Count; j++)
+                {
+                    CadDuctSegment t2 = trans[j];
+                    if (used.Contains(t2) || used.Contains(t1)) continue;
+                    XYZ u2 = UnitXY(t2.EndPoint - t2.StartPoint);
+                    if (u1 == null || u2 == null || u1.DotProduct(u2) > -0.97) continue;
+                    XYZ s1 = t1.EndPoint, s2 = t2.EndPoint;
+                    double g = (s2.X - s1.X) * u1.X + (s2.Y - s1.Y) * u1.Y;
+                    double lat = Math.Abs((s2.X - s1.X) * u1.Y - (s2.Y - s1.Y) * u1.X);
+                    if (g < 50.0 * MM_TO_FEET || g > 2500.0 * MM_TO_FEET || lat > 60.0 * MM_TO_FEET) continue;
+                    if (Math.Abs(t1.Width2Mm - t2.Width2Mm) > 30.0) continue;
+                    CadDuctSegment l1 = FindDuctAtTransitionFace(t1, true, ducts), l2 = FindDuctAtTransitionFace(t2, true, ducts);
+                    if (l1 == null || l2 == null || l1 == l2) continue;
+
+                    CadDuctSegment body = new CadDuctSegment();
+                    double z = l1.StartPoint.Z;
+                    body.StartPoint = new XYZ(s1.X, s1.Y, z);
+                    body.EndPoint = new XYZ(s2.X, s2.Y, z);
+                    body.CenterPoint = (body.StartPoint + body.EndPoint) * 0.5;
+                    body.Direction = u1;
+                    body.Length = g / MM_TO_FEET;
+                    body.WidthMm = body.Width2Mm = Math.Round((t1.Width2Mm + t2.Width2Mm) / 2.0);
+                    body.HeightMm = 0;
+                    body.LayerName = l1.LayerName;
+                    body.ColorRgb = l1.ColorRgb;
+                    body.CenterElevationMm = l1.CenterElevationMm;
+                    body.IsEquipmentBridge = true;
+                    body.SizeSource = "Thân thiết bị giữa 2 côn (quạt / van hộp), thay bằng đoạn ống cỡ cổ côn";
+                    XYZ n = new XYZ(-u1.Y, u1.X, 0) * (body.WidthMm / 2.0 * MM_TO_FEET);
+                    body.PolygonVertices = new List<XYZ> { body.StartPoint + n, body.EndPoint + n, body.EndPoint - n, body.StartPoint - n };
+                    ducts.Add(body);
+
+                    // Liên kết thẳng l1 - l2 (nếu có, vẽ xuyên qua thiết bị) thay bằng 2 côn
+                    edges.RemoveAll(delegate(CadConnectionEdge e)
+                    {
+                        bool hit = e.BridgePolygon == null && ((e.SegmentA == l1 && e.SegmentB == l2) || (e.SegmentA == l2 && e.SegmentB == l1));
+                        if (hit) { l1.Connections.Remove(e); l2.Connections.Remove(e); l1.ConnectedNeighbors.Remove(l2); l2.ConnectedNeighbors.Remove(l1); }
+                        return hit;
+                    });
+                    CadConnectionEdge e1 = new CadConnectionEdge(l1, body, CadConnectionKind.Transition, t1, t1.CenterPoint);
+                    CadConnectionEdge e2 = new CadConnectionEdge(l2, body, CadConnectionKind.Transition, t2, t2.CenterPoint);
+                    edges.Add(e1); edges.Add(e2); added.Add(e1); added.Add(e2);
+                    used.Add(t1); used.Add(t2); count += 2;
+                    if (log != null) log.Add(string.Format("CON-VE|doi dau, than thiet bi|{0:0},{1:0} > {2:0},{3:0}|co {4:0}", s1.X / MM_TO_FEET, s1.Y / MM_TO_FEET, s2.X / MM_TO_FEET, s2.Y / MM_TO_FEET, body.WidthMm));
+                }
+            }
+
+            foreach (CadConnectionEdge e in added)
+            {
+                if (!e.SegmentA.Connections.Contains(e)) e.SegmentA.Connections.Add(e);
+                if (!e.SegmentB.Connections.Contains(e)) e.SegmentB.Connections.Add(e);
+                if (!e.SegmentA.ConnectedNeighbors.Contains(e.SegmentB)) e.SegmentA.ConnectedNeighbors.Add(e.SegmentB);
+                if (!e.SegmentB.ConnectedNeighbors.Contains(e.SegmentA)) e.SegmentB.ConnectedNeighbors.Add(e.SegmentA);
+            }
+            return count;
+        }
+
+        private static XYZ UnitXY(XYZ v)
+        {
+            double l = Math.Sqrt(v.X * v.X + v.Y * v.Y);
+            return l < 1e-9 ? null : new XYZ(v.X / l, v.Y / l, 0);
+        }
+
+        /// <summary>Ống có đầu chạm mặt côn (mặt lớn = StartPoint, mặt nhỏ = EndPoint): thẳng hàng trục côn, bề rộng khớp mặt côn.</summary>
+        private static CadDuctSegment FindDuctAtTransitionFace(CadDuctSegment t, bool largeFace, List<CadDuctSegment> ducts)
+        {
+            XYZ u = UnitXY(t.EndPoint - t.StartPoint);
+            if (u == null) return null;
+            XYZ face = largeFace ? t.StartPoint : t.EndPoint;
+            XYZ outDir = largeFace ? u.Negate() : u;
+            double faceW = largeFace ? t.WidthMm : t.Width2Mm;
+            CadDuctSegment best = null; double bestD = double.MaxValue;
+            foreach (CadDuctSegment d in ducts)
+            {
+                if (d.IsRiser || d.Direction == null || d.StartPoint == null || d.EndPoint == null) continue;
+                if (Math.Abs(d.Direction.X * u.X + d.Direction.Y * u.Y) < 0.97) continue;
+                if (d.WidthMm > 0 && Math.Abs(d.WidthMm - faceW) > Math.Max(60.0, faceW * 0.15)) continue;
+                foreach (XYZ e in new[] { d.StartPoint, d.EndPoint })
+                {
+                    double along = (e.X - face.X) * outDir.X + (e.Y - face.Y) * outDir.Y;
+                    double lat = Math.Abs((e.X - face.X) * outDir.Y - (e.Y - face.Y) * outDir.X);
+                    if (along < -30.0 * MM_TO_FEET || along > 300.0 * MM_TO_FEET) continue;
+                    if (lat > Math.Max(40.0, faceW * 0.15) * MM_TO_FEET) continue;
+                    // Thân ống phải nằm phía ngoài côn
+                    XYZ other = e == d.StartPoint ? d.EndPoint : d.StartPoint;
+                    if ((other.X - face.X) * outDir.X + (other.Y - face.Y) * outDir.Y <= along) continue;
+                    double score = Math.Abs(along) + lat;
+                    if (score < bestD) { bestD = score; best = d; }
+                }
+            }
+            return best;
+        }
+
+        // Đoạn chưa có cỡ và không nối gì (nét tâm / nét rời) không làm ống chứa van
+        private static bool IsLooseUnsized(CadDuctSegment s)
+        {
+            return s.HeightMm <= 0 && (s.Connections == null || s.Connections.Count == 0);
+        }
+
+        public static List<CadDamperItem> LocateDampersOnDucts(List<CadDamperItem> dampers, List<CadDuctSegment> ducts, List<CadConnectionEdge> edges, float[] cadLines, List<string> log)
+        {
+            List<CadDamperItem> placed = new List<CadDamperItem>();
+            if (dampers == null || ducts == null) return placed;
+            HashSet<CadDuctSegment> boxes = new HashSet<CadDuctSegment>();
+
+            // Lượt 1: hộp van ngắn cạnh chữ / block (mỗi hộp chỉ thuộc 1 van, van gần nhất nhận trước)
+            Dictionary<CadDamperItem, CadDuctSegment> boxOf = new Dictionary<CadDamperItem, CadDuctSegment>();
+            List<Tuple<double, CadDamperItem, CadDuctSegment>> pairs = new List<Tuple<double, CadDamperItem, CadDuctSegment>>();
+            foreach (CadDamperItem dp in dampers)
+            {
+                if (dp == null || dp.Position == null) continue;
+                foreach (CadDuctSegment s in ducts)
+                {
+                    if (s.IsRiser || s.HasDirectText) continue;
+                    if (s.Length < 150 || s.Length > 1600 || s.WidthMm < 120) continue;
+                    if (s.Connections != null && s.Connections.Count > 1) continue;
+                    if (s.HeightMm > 0 && s.Connections != null && s.Connections.Count > 0) continue; // ống ngắn đã có cỡ và nối tuyến = ống thật
+                    double dd = s.DistanceToPointXY(dp.Position) * 304.8;
+                    if (dd <= Math.Max(1200.0, s.WidthMm * 1.5)) pairs.Add(Tuple.Create(dd, dp, s));
+                }
+            }
+            pairs.Sort(delegate(Tuple<double, CadDamperItem, CadDuctSegment> a, Tuple<double, CadDamperItem, CadDuctSegment> b) { return a.Item1.CompareTo(b.Item1); });
+            foreach (Tuple<double, CadDamperItem, CadDuctSegment> p in pairs)
+            {
+                if (boxOf.ContainsKey(p.Item2) || boxes.Contains(p.Item3)) continue;
+                boxOf[p.Item2] = p.Item3; boxes.Add(p.Item3);
+            }
+
+            foreach (CadDamperItem dp in dampers)
+            {
+                if (dp == null || dp.Position == null) continue;
+                XYZ anchor = dp.Position;
+                CadDuctSegment box;
+                boxOf.TryGetValue(dp, out box);
+
+                XYZ pos = null; CadDuctSegment host = null; string note;
+                if (box != null)
+                {
+                    boxes.Add(box);
+                    pos = new XYZ(box.CenterPoint.X, box.CenterPoint.Y, box.CenterPoint.Z);
+                    // Ống thẳng hàng xuyên qua tâm hộp (nét tâm ống vẽ xuyên hộp van)
+                    double bestOff = double.MaxValue;
+                    foreach (CadDuctSegment s in ducts)
+                    {
+                        if (s == box || s.IsRiser || boxes.Contains(s) || s.Direction == null || box.Direction == null || IsLooseUnsized(s)) continue;
+                        if (Math.Abs(s.Direction.DotProduct(box.Direction)) < 0.97) continue;
+                        XYZ a = s.StartPoint, u = s.Direction;
+                        XYZ v = pos - a; double t = v.X * u.X + v.Y * u.Y;
+                        double off = Math.Abs(v.X * u.Y - v.Y * u.X) * 304.8;
+                        double gap = (t < 0 ? -t : (t > s.Length / 304.8 ? t - s.Length / 304.8 : 0)) * 304.8;
+                        if (off <= Math.Max(30.0, s.WidthMm * 0.15) && gap <= box.Length / 2 + 600 && off + gap < bestOff) { bestOff = off + gap; host = s; }
+                    }
+                    note = string.Format("hộp van {0:0}x{1:0} dài {2:0}mm (không phải ống)", box.WidthMm, box.HeightMm, box.Length);
+                    if (host != null)
+                    {
+                        // Van đặt trong thân ống: kéo vào trong ống nếu tâm hộp ở ngoài đầu ống
+                        XYZ u = host.Direction; double L = host.Length / 304.8;
+                        double t = (pos.X - host.StartPoint.X) * u.X + (pos.Y - host.StartPoint.Y) * u.Y;
+                        double keep = Math.Min(L / 2, 150.0 / 304.8);
+                        t = Math.Max(keep, Math.Min(L - keep, t));
+                        pos = host.StartPoint + u * t;
+                    }
+                }
+                else
+                {
+                    // 2) Van trên thân ống
+                    double bestD = double.MaxValue;
+                    foreach (CadDuctSegment s in ducts)
+                    {
+                        if (s.IsRiser || boxes.Contains(s) || s.Direction == null || IsLooseUnsized(s)) continue;
+                        double dd = s.DistanceToPointXY(anchor) * 304.8 - s.WidthMm / 2;
+                        if (dd <= Math.Max(1500.0, s.WidthMm * 2) && dd < bestD) { bestD = dd; host = s; }
+                    }
+                    if (host == null)
+                    {
+                        dp.LocateNote = "không có ống gió nào trong 1,5 m quanh chữ " + dp.TypeName;
+                        if (log != null) log.Add(string.Format("VAN|{0}|{1:0},{2:0}|KHONG-ONG", dp.TypeName, anchor.X * 304.8, anchor.Y * 304.8));
+                        continue;
+                    }
+                    XYZ u = host.Direction; double L = host.Length / 304.8, W = host.WidthMm / 304.8;
+                    double t0 = (anchor.X - host.StartPoint.X) * u.X + (anchor.Y - host.StartPoint.Y) * u.Y;
+                    t0 = Math.Max(0, Math.Min(L, t0));
+                    List<double> marks = new List<double>();
+                    if (cadLines != null)
+                    {
+                        for (int i = 0; i + 3 < cadLines.Length; i += 4)
+                        {
+                            double x0 = cadLines[i], y0 = cadLines[i + 1], x1 = cadLines[i + 2], y1 = cadLines[i + 3];
+                            double lx = x1 - x0, ly = y1 - y0, len = Math.Sqrt(lx * lx + ly * ly);
+                            if (len < 0.6 * W || len > 1.6 * W) continue;
+                            if (Math.Abs((lx * u.X + ly * u.Y) / len) > 0.3) continue; // phải cắt ngang ống
+                            double mx = (x0 + x1) / 2 - host.StartPoint.X, my = (y0 + y1) / 2 - host.StartPoint.Y;
+                            double tm = mx * u.X + my * u.Y, off = Math.Abs(mx * u.Y - my * u.X);
+                            if (off > 0.35 * W || tm < 40.0 / 304.8 || tm > L - 40.0 / 304.8) continue; // vạch đầu ống không phải van
+                            if (Math.Abs(tm - t0) > 1500.0 / 304.8) continue;
+                            marks.Add(tm);
+                        }
+                    }
+                    double tv = t0;
+                    if (marks.Count > 0)
+                    {
+                        double near = marks[0];
+                        foreach (double m in marks) if (Math.Abs(m - t0) < Math.Abs(near - t0)) near = m;
+                        double sum = 0; int n = 0;
+                        foreach (double m in marks) if (Math.Abs(m - near) <= 450.0 / 304.8) { sum += m; n++; }
+                        tv = sum / n;
+                        note = string.Format("{0} vạch cắt ngang ống (ký hiệu van)", n);
+                    }
+                    else note = dp.FromLabel ? "chưa thấy vạch ký hiệu, lấy điểm chiếu của " + (dp.HasLeader ? "mũi tên" : "chữ") : "điểm chèn block van";
+                    pos = host.StartPoint + u * tv;
+                }
+
+                dp.Host = host;
+                dp.LocateNote = note;
+                if (host != null)
+                {
+                    dp.Position = new XYZ(pos.X, pos.Y, host.StartPoint.Z);
+                    dp.Direction = host.Direction;
+                    dp.WidthMm = host.WidthMm;
+                    dp.HeightMm = host.HeightMm;
+                    // Cùng loại van đã có ngay đó (block + chữ cùng chỉ 1 van) -> bỏ trùng
+                    bool dup = placed.Exists(delegate(CadDamperItem o) { return o.Host == host && o.TypeName == dp.TypeName && o.Position.DistanceTo(dp.Position) < 600.0 / 304.8; });
+                    if (!dup) placed.Add(dp);
+                }
+                else if (box != null)
+                {
+                    dp.Position = pos; dp.Direction = box.Direction; dp.WidthMm = box.WidthMm; dp.HeightMm = box.HeightMm;
+                    dp.LocateNote = note + ", không nằm trên ống nào";
+                }
+                if (log != null) log.Add(string.Format("VAN|{0}|{1:0},{2:0}|{3}|ong {4}|{5}", dp.TypeName, dp.Position.X * 304.8, dp.Position.Y * 304.8,
+                    host != null ? "DAT" : "KHONG-ONG", host != null ? string.Format("{0:0}x{1:0}", host.WidthMm, host.HeightMm) : "-", dp.LocateNote));
+            }
+
+            if (boxes.Count > 0)
+            {
+                ducts.RemoveAll(delegate(CadDuctSegment s) { return boxes.Contains(s); });
+                if (edges != null)
+                {
+                    edges.RemoveAll(delegate(CadConnectionEdge e) { return boxes.Contains(e.SegmentA) || boxes.Contains(e.SegmentB); });
+                    foreach (CadDuctSegment s in ducts)
+                    {
+                        if (s.Connections != null) s.Connections.RemoveAll(delegate(CadConnectionEdge e) { return boxes.Contains(e.SegmentA) || boxes.Contains(e.SegmentB); });
+                        if (s.ConnectedNeighbors != null) s.ConnectedNeighbors.RemoveAll(delegate(CadDuctSegment o) { return boxes.Contains(o); });
+                    }
+                }
+            }
+            return placed;
+        }
+
+        /// <summary>Ngưỡng điểm tin cậy: dưới ngưỡng = "Cần xác nhận" (không tự dựng).</summary>
+        public const int ReviewThreshold = 50;
+
+        /// <summary>
+        /// Chấm điểm "đúng là ống gió" theo kinh nghiệm đọc bản vẽ (0-100), ghi Confidence / ConfidenceReason.
+        /// Bằng chứng: ghi chú kích thước ngay cạnh, kích thước lan truyền, nối vào mạng ống có ghi chú, trục đứng,
+        /// bề rộng chuẩn ống gió, tỷ lệ dài / rộng. Điểm &lt; ReviewThreshold -> NeedsReview + IsExcluded (không tự dựng).
+        /// Trả về số đoạn cần xác nhận. Không đụng tới liên kết / hình học.
+        /// </summary>
+        public static int AssessDuctConfidence(List<CadDuctSegment> ducts)
+        {
+            if (ducts == null) return 0;
+            HashSet<CadDuctSegment> all = new HashSet<CadDuctSegment>(ducts);
+
+            // Cụm ống nối với nhau (qua côn / cút / chân rẽ / trục) và cụm đó có ghi chú kích thước nào không
+            Dictionary<CadDuctSegment, int> compOf = new Dictionary<CadDuctSegment, int>();
+            List<bool> compHasText = new List<bool>();
+            List<int> compSize = new List<int>();
+            foreach (CadDuctSegment s in ducts)
+            {
+                if (s == null || compOf.ContainsKey(s)) continue;
+                int id = compHasText.Count;
+                bool text = false; int size = 0;
+                Stack<CadDuctSegment> st = new Stack<CadDuctSegment>();
+                st.Push(s); compOf[s] = id;
+                while (st.Count > 0)
+                {
+                    CadDuctSegment c = st.Pop(); size++;
+                    if (c.HasDirectText || c.IsRiser) text = true;
+                    if (c.Connections == null) continue;
+                    foreach (CadConnectionEdge e in c.Connections)
+                    {
+                        CadDuctSegment o = e.SegmentA == c ? e.SegmentB : e.SegmentA;
+                        if (o == null || !all.Contains(o) || compOf.ContainsKey(o)) continue;
+                        compOf[o] = id; st.Push(o);
+                    }
+                }
+                compHasText.Add(text); compSize.Add(size);
+            }
+
+            int review = 0;
+            foreach (CadDuctSegment d in ducts)
+            {
+                if (d == null) continue;
+                List<string> why = new List<string>();
+                int score;
+                if (d.IsEquipmentBridge)
+                {
+                    score = 80; why.Add("thân thiết bị (quạt nối ống / van hộp) giữa 2 côn vẽ: dựng đoạn ống cỡ cổ côn để 2 côn đúng vị trí bản vẽ");
+                }
+                else if (d.IsRiser)
+                {
+                    score = 90; why.Add("khung gạch chéo = trục đứng");
+                }
+                else
+                {
+                    score = 50;
+                    int links = d.Connections != null ? d.Connections.Count : 0;
+                    int comp = compOf.ContainsKey(d) ? compOf[d] : -1;
+                    bool netText = comp >= 0 && compHasText[comp];
+                    double w = d.WidthMm, len = d.Length;
+
+                    if (d.HasDirectText) { score += 35; why.Add("có ghi chú kích thước ngay cạnh (+35)"); }
+                    else if (d.HeightMm > 0) { score += 15; why.Add("kích thước lan truyền từ tuyến / ghi chú gần (+15)"); }
+                    else { score -= 15; why.Add("không có ghi chú kích thước (-15)"); }
+
+                    if (links == 0) { score -= 15; why.Add("đứng riêng, không nối côn / cút / chân rẽ nào (-15)"); }
+                    else { score += 10; why.Add(string.Format("nối {0} chỗ vào tuyến (+10)", links)); }
+
+                    if (netText) { if (!d.HasDirectText) { score += 15; why.Add("thuộc mạng ống có ghi chú kích thước (+15)"); } }
+                    else if (comp >= 0 && compSize[comp] > 1) { score -= 15; why.Add(string.Format("cả cụm {0} đoạn không có ghi chú nào (-15)", compSize[comp])); }
+
+                    if (w < 80 || w > 3200) { score -= 25; why.Add(string.Format("bề rộng {0:0} mm bất thường cho ống gió (-25)", w)); }
+                    else if (!d.HasDirectText && Math.Abs(w / 50.0 - Math.Round(w / 50.0)) * 50.0 > 6) { score -= 10; why.Add(string.Format("bề rộng lẻ {0:0} mm, không theo chuẩn ống gió (-10)", w)); }
+
+                    if (!d.HasDirectText && w > 0 && len < 1.5 * w) { score -= 15; why.Add("đoạn ngắn so với bề rộng, giống khung / ký hiệu (-15)"); }
+                }
+
+                d.Confidence = Math.Max(0, Math.Min(100, score));
+                d.ConfidenceReason = string.Join("; ", why.ToArray());
+                d.NeedsReview = d.Confidence < ReviewThreshold;
+                if (d.NeedsReview) { d.IsExcluded = true; review++; }
+            }
+            return review;
+        }
+
         public static void MatchAndPropagateDuctSizes(List<CadDuctSegment> ducts, List<CadTextNote> textNotes, double defaultHeightMm = 0)
         {
             if (ducts == null || ducts.Count == 0) return;
@@ -5054,16 +5442,20 @@ namespace HDTool
             ElementId levelId,
             bool useConcentricTransition,
             bool useTakeoffTap,
-            out string summaryReport)
+            out string summaryReport,
+            List<CadDamperItem> dampers = null,
+            ElementId damperSymbolId = null)
         {
             int createdDuctCount = 0;
             int createdTransitionCount = 0;
             int createdElbowCount = 0;
             int createdTakeoffCount = 0;
             int createdTeeCount = 0;
+            int createdDamperCount = 0, failedDamperCount = 0;
             int failedDuctCount = 0;
             int failedFitCount = 0;
             List<string> buildLog = new List<string>();
+            List<string> fitPosLog = new List<string>(); // vị trí côn / cút Revit so với hình vẽ
 
             if (doc == null || ducts == null || ducts.Count == 0)
             {
@@ -5212,6 +5604,9 @@ namespace HDTool
 
                             int addTransition = 0, addElbow = 0;
                             string problem = null;
+                            FamilyInstance madeFit = null;
+                            string lenParam = null;
+                            CadDuctSegment drawnFit = edge.BridgePolygon;
                             try
                             {
                                 Connector c1, c2;
@@ -5225,7 +5620,14 @@ namespace HDTool
                                     if (c1.CoordinateSystem.BasisZ.DotProduct(c2.CoordinateSystem.BasisZ) <= -0.92
                                         && c1.Origin.DistanceTo(c2.Origin) <= 2500.0 * MM_TO_FEET)
                                     {
-                                        if (doc.Create.NewTransitionFitting(c1, c2) != null) addTransition = 1;
+                                        madeFit = doc.Create.NewTransitionFitting(c1, c2);
+                                        if (madeFit != null)
+                                        {
+                                            addTransition = 1;
+                                            // Côn vẽ sẵn: chiều dài côn Revit = chiều dài côn trên bản vẽ
+                                            if (drawnFit != null && drawnFit.ShapeKind == CadShapeKind.Transition && drawnFit.StartPoint != null && drawnFit.EndPoint != null)
+                                                lenParam = TrySetFittingLength(madeFit, DistXY(drawnFit.StartPoint, drawnFit.EndPoint));
+                                        }
                                     }
                                     else problem = "2 đầu ống không đối diện nhau để đặt côn";
                                 }
@@ -5233,7 +5635,8 @@ namespace HDTool
                                 {
                                     if (Math.Abs(c1.CoordinateSystem.BasisZ.DotProduct(c2.CoordinateSystem.BasisZ)) < 0.96)
                                     {
-                                        if (doc.Create.NewElbowFitting(c1, c2) != null) addElbow = 1;
+                                        madeFit = doc.Create.NewElbowFitting(c1, c2);
+                                        if (madeFit != null) addElbow = 1;
                                     }
                                     else problem = "2 ống gần song song, không đặt được cút";
                                 }
@@ -5269,6 +5672,27 @@ namespace HDTool
                             {
                                 createdTransitionCount += addTransition;
                                 createdElbowCount += addElbow;
+                                // So vị trí phụ kiện Revit với hình vẽ (nhật ký dựng: dòng VI-TRI)
+                                try
+                                {
+                                    double span = 0;
+                                    XYZ got = madeFit != null && madeFit.IsValidObject ? FittingCenter(madeFit, out span) : null;
+                                    XYZ want = drawnFit != null && drawnFit.StartPoint != null && drawnFit.EndPoint != null && edge.Kind == CadConnectionKind.Transition
+                                        ? (drawnFit.StartPoint + drawnFit.EndPoint) * 0.5
+                                        : (edge.JunctionPoint ?? (drawnFit != null ? drawnFit.CenterPoint : null));
+                                    if (got != null && want != null)
+                                    {
+                                        double dev = DistXY(got, want) / MM_TO_FEET;
+                                        string kind = edge.Kind == CadConnectionKind.Elbow ? "CÚT" : "CÔN";
+                                        string lenInfo = (edge.Kind == CadConnectionKind.Transition && drawnFit != null && drawnFit.StartPoint != null && drawnFit.EndPoint != null)
+                                            ? string.Format(", dài Revit {0:0} / bản vẽ {1:0}mm{2}", span / MM_TO_FEET, DistXY(drawnFit.StartPoint, drawnFit.EndPoint) / MM_TO_FEET,
+                                                lenParam != null ? " (đã đặt " + lenParam + ")" : " (family không cho sửa chiều dài)")
+                                            : "";
+                                        fitPosLog.Add(string.Format("VI-TRI {0} ({1:0}; {2:0}) lệch bản vẽ {3:0}mm{4}{5}", kind, want.X / MM_TO_FEET, want.Y / MM_TO_FEET, dev, lenInfo,
+                                            drawnFit == null ? " [không có hình vẽ phụ kiện, đặt tại giao điểm tim ống]" : ""));
+                                    }
+                                }
+                                catch { }
                             }
                             else
                             {
@@ -5480,10 +5904,65 @@ namespace HDTool
                     }
                 }
 
+                // PHA CUỐI: Van gió đặt đúng điểm hình van trên bản vẽ, chèn vào thân ống (Revit tự cắt ống, van lấy cỡ theo ống)
+                if (dampers != null && dampers.Count > 0)
+                {
+                    List<FamilySymbol> accSymbols = new FilteredElementCollector(doc).OfClass(typeof(FamilySymbol))
+                        .OfCategory(BuiltInCategory.OST_DuctAccessory).Cast<FamilySymbol>().ToList();
+                    FamilySymbol defSym = (damperSymbolId != null && damperSymbolId != ElementId.InvalidElementId) ? doc.GetElement(damperSymbolId) as FamilySymbol : null;
+                    foreach (CadDamperItem dp in dampers)
+                    {
+                        if (dp == null || dp.Host == null) continue;
+                        string where = string.Format("van {0} tại ({1:0}; {2:0})", dp.TypeName, dp.Position.X / MM_TO_FEET, dp.Position.Y / MM_TO_FEET);
+                        Duct hostDuct;
+                        if (!ductMap.TryGetValue(dp.Host.Id, out hostDuct) || hostDuct == null || !hostDuct.IsValidObject)
+                        {
+                            failedDamperCount++;
+                            buildLog.Add("VAN không đặt được: " + where + " -> ống chứa van chưa dựng (" + DescribeSegment(dp.Host) + ")");
+                            continue;
+                        }
+                        FamilySymbol sym = PickDamperSymbol(accSymbols, dp.TypeName, defSym);
+                        if (sym == null)
+                        {
+                            failedDamperCount++;
+                            buildLog.Add("VAN không đặt được: " + where + " -> dự án chưa có family Duct Accessory (van gió), hãy nạp family rồi chọn ở ô Family Van Gió");
+                            continue;
+                        }
+                        using (Transaction txVan = new Transaction(doc, "HDTOOL - Đặt Van Gió " + dp.TypeName))
+                        {
+                            SilentFittingFailuresPreprocessor vanFails = AttachSilentFailureHandling(txVan);
+                            txVan.Start();
+                            string vanErr = null;
+                            try
+                            {
+                                if (!sym.IsActive) { sym.Activate(); doc.Regenerate(); }
+                                Duct target = FindDuctAtPoint(doc, hostDuct, dp.Position);
+                                LocationCurve lc = target != null ? target.Location as LocationCurve : null;
+                                if (lc == null) vanErr = "không tìm thấy đoạn ống chứa điểm van (ống đã bị cắt bởi phụ kiện khác)";
+                                else
+                                {
+                                    XYZ onCurve = lc.Curve.Project(new XYZ(dp.Position.X, dp.Position.Y, lc.Curve.Evaluate(0.5, true).Z)).XYZPoint;
+                                    FamilyInstance fi = doc.Create.NewFamilyInstance(onCurve, sym, target, Autodesk.Revit.DB.Structure.StructuralType.NonStructural);
+                                    if (fi == null) vanErr = "Revit không tạo được van";
+                                }
+                            }
+                            catch (Exception ex) { vanErr = ex.Message; }
+
+                            if (vanErr == null && txVan.Commit() == TransactionStatus.Committed) createdDamperCount++;
+                            else
+                            {
+                                if (txVan.HasStarted() && txVan.GetStatus() == TransactionStatus.Started) txVan.RollBack();
+                                failedDamperCount++;
+                                buildLog.Add("VAN không đặt được: " + where + " (" + sym.FamilyName + " : " + sym.Name + ") -> " + (vanErr ?? (vanFails.Text.Length > 0 ? vanFails.Text : "Revit từ chối")));
+                            }
+                        }
+                    }
+                }
+
                 tg.Assimilate();
             }
 
-            string logPath = WriteBuildLog(ducts, buildLog);
+            string logPath = WriteBuildLog(ducts, buildLog, fitPosLog);
 
             summaryReport = string.Format(
                 "✔ Dựng thành công: {0} ống gió thẳng | {1} côn thu đồng tâm | {2} cút chuyển hướng | {3} chân rẽ Tap{4}{5}!",
@@ -5498,13 +5977,86 @@ namespace HDTool
                 summaryReport += string.Format("\nỐng trục đứng: {0} (cao 1 tầng = {1:0} mm{2}).", createdRiserCount, storeyMm,
                     storeyFromLevels ? "" : ", mặc định vì không có tầng phía trên");
             }
-            if (failedDuctCount > 0 || failedFitCount > 0)
+            if (createdDamperCount > 0)
             {
-                summaryReport += string.Format("\nCHƯA DỰNG ĐƯỢC: {0} ống, {1} phụ kiện.", failedDuctCount, failedFitCount);
+                summaryReport += string.Format("\nVan gió đặt đúng vị trí hình van trên bản vẽ: {0}.", createdDamperCount);
+            }
+            if (failedDuctCount > 0 || failedFitCount > 0 || failedDamperCount > 0)
+            {
+                summaryReport += string.Format("\nCHƯA DỰNG ĐƯỢC: {0} ống, {1} phụ kiện, {2} van.", failedDuctCount, failedFitCount, failedDamperCount);
                 if (logPath != null) summaryReport += "\nChi tiết: " + logPath;
             }
 
             return createdDuctCount;
+        }
+
+        // Tên gọi khác của từng loại van để tìm đúng family trong dự án
+        private static readonly Dictionary<string, string[]> DamperAliases = new Dictionary<string, string[]>
+        {
+            { "NRD", new[] { "NRD", "NON RETURN", "NON-RETURN", "NONRETURN", "CHECK", "BACKDRAFT", "MỘT CHIỀU", "1 CHIỀU" } },
+            { "MFD", new[] { "MFD", "MOTOR", "MOTORIZED", "MOTORISED" } },
+            { "FD", new[] { "FD", "FIRE", "CHỐNG CHÁY", "NGĂN CHÁY" } },
+            { "FSD", new[] { "FSD", "FIRE SMOKE", "SMOKE" } },
+            { "SFD", new[] { "SFD", "SMOKE" } },
+            { "SD", new[] { "SD", "SMOKE" } },
+            { "VCD", new[] { "VCD", "VOLUME", "BALANCING", "ĐIỀU CHỈNH", "DAMPER" } },
+            { "OBD", new[] { "OBD", "OPPOSED", "VOLUME" } },
+            { "MVD", new[] { "MVD", "MOTOR", "VOLUME" } }
+        };
+
+        /// <summary>Family van cho từng loại: tên family/type khớp ký hiệu (NRD, FD...) trước, không có thì family đã chọn trên form.</summary>
+        public static FamilySymbol PickDamperSymbol(List<FamilySymbol> symbols, string typeName, FamilySymbol fallback)
+        {
+            if (symbols == null || symbols.Count == 0) return fallback;
+            string key = (typeName ?? "").ToUpperInvariant();
+            string[] aliases;
+            if (!DamperAliases.TryGetValue(key, out aliases)) aliases = new[] { key };
+            foreach (string a in aliases)
+            {
+                Regex rx = new Regex(@"(^|[^A-ZÀ-Ỹ0-9])" + Regex.Escape(a) + @"($|[^A-ZÀ-Ỹ0-9])", RegexOptions.IgnoreCase);
+                foreach (FamilySymbol s in symbols)
+                {
+                    string n = ((s.FamilyName ?? "") + " " + (s.Name ?? "")).ToUpperInvariant();
+                    if (rx.IsMatch(n)) return s;
+                }
+            }
+            if (fallback != null) return fallback;
+            foreach (FamilySymbol s in symbols)
+            {
+                string n = ((s.FamilyName ?? "") + " " + (s.Name ?? "")).ToUpperInvariant();
+                if (n.Contains("DAMPER") || n.Contains("VAN")) return s;
+            }
+            return null;
+        }
+
+        /// <summary>Đoạn ống chứa điểm van: ống gốc, hoặc đoạn Revit tách ra khi đã chèn van / phụ kiện khác lên ống đó.</summary>
+        private static Duct FindDuctAtPoint(Document doc, Duct host, XYZ p)
+        {
+            Func<Duct, double> dist = delegate(Duct d)
+            {
+                LocationCurve lc = d != null && d.IsValidObject ? d.Location as LocationCurve : null;
+                if (lc == null) return double.MaxValue;
+                XYZ a = lc.Curve.GetEndPoint(0), b = lc.Curve.GetEndPoint(1);
+                XYZ u = new XYZ(b.X - a.X, b.Y - a.Y, 0); double L = u.GetLength();
+                if (L < 1e-6) return double.MaxValue;
+                u = u / L;
+                double t = (p.X - a.X) * u.X + (p.Y - a.Y) * u.Y;
+                if (t < -0.01 || t > L + 0.01) return double.MaxValue;
+                return Math.Abs((p.X - a.X) * u.Y - (p.Y - a.Y) * u.X);
+            };
+            double tol = 30.0 * MM_TO_FEET;
+            if (dist(host) <= tol) return host;
+            Duct best = null; double bestD = tol;
+            LocationCurve hlc = host != null && host.IsValidObject ? host.Location as LocationCurve : null;
+            double hostZ = hlc != null ? hlc.Curve.Evaluate(0.5, true).Z : p.Z;
+            foreach (Duct d in new FilteredElementCollector(doc).OfClass(typeof(Duct)).Cast<Duct>())
+            {
+                LocationCurve dlc = d.Location as LocationCurve;
+                if (dlc == null || Math.Abs(dlc.Curve.Evaluate(0.5, true).Z - hostZ) > 0.3) continue; // cùng cao độ với ống gốc
+                double dd = dist(d);
+                if (dd <= bestD) { bestD = dd; best = d; }
+            }
+            return best;
         }
 
         private static string DescribeSegment(CadDuctSegment s)
@@ -5515,7 +6067,7 @@ namespace HDTool
         }
 
         /// <summary>Ghi nhật ký lần dựng gần nhất (ghi đè) để biết chính xác đoạn nào Revit không dựng được và vì sao.</summary>
-        private static string WriteBuildLog(List<CadDuctSegment> ducts, List<string> problems)
+        private static string WriteBuildLog(List<CadDuctSegment> ducts, List<string> problems, List<string> fitPositions = null)
         {
             try
             {
@@ -5529,6 +6081,7 @@ namespace HDTool
                 foreach (CadDuctSegment s in ducts) text.Add(DescribeSegment(s) + " [" + s.SizeSource + "]");
                 text.Add("--- Chưa dựng được: " + problems.Count);
                 text.AddRange(problems);
+                if (fitPositions != null && fitPositions.Count > 0) { text.Add("--- Vị trí côn / cút so với bản vẽ: " + fitPositions.Count); text.AddRange(fitPositions); }
                 System.IO.File.WriteAllLines(path, text.ToArray(), System.Text.Encoding.UTF8);
                 return path;
             }
@@ -6726,6 +7279,60 @@ namespace HDTool
             return false;
         }
 
+        /// <summary>
+        /// Côn có hình vẽ (hình thang): đầu ống lớn dừng ở mặt lớn, đầu ống nhỏ dừng ở mặt nhỏ của côn vẽ (chiếu lên trục ống lớn).
+        /// Trả false (dùng cách cũ) khi hình côn không nằm giữa 2 ống hoặc làm ống ngắn hơn 120mm.
+        /// </summary>
+        private static bool TryUseDrawnTransitionFaces(CadDuctSegment fit, CadDuctSegment anchor, CadDuctSegment mate, int aiBest, int miBest,
+            XYZ aFace, XYZ aFar, XYZ mFar, XYZ outDir, Dictionary<string, XYZ> starts, Dictionary<string, XYZ> ends)
+        {
+            if (fit == null || fit.ShapeKind != CadShapeKind.Transition || fit.StartPoint == null || fit.EndPoint == null) return false;
+            double s1 = (fit.StartPoint.X - aFace.X) * outDir.X + (fit.StartPoint.Y - aFace.Y) * outDir.Y;
+            double s2 = (fit.EndPoint.X - aFace.X) * outDir.X + (fit.EndPoint.Y - aFace.Y) * outDir.Y;
+            double fA = Math.Min(s1, s2), fM = Math.Max(s1, s2);
+            double minLen = 120.0 * MM_TO_FEET;
+            if (fM - fA < 50.0 * MM_TO_FEET || Math.Abs(fA) > 1500.0 * MM_TO_FEET) return false;
+            double anchorLen = DistXY(aFace, aFar);
+            double mateFar = (mFar.X - aFace.X) * outDir.X + (mFar.Y - aFace.Y) * outDir.Y;
+            if (anchorLen + fA < minLen || mateFar - fM < minLen) return false;
+            XYZ newA = aFace + outDir * fA, newM = aFace + outDir * fM;
+            newA = new XYZ(newA.X, newA.Y, aFace.Z);
+            XYZ mFaceOld = miBest == 0 ? starts[mate.Id] : ends[mate.Id];
+            newM = new XYZ(newM.X, newM.Y, mFaceOld.Z);
+            if (aiBest == 0) starts[anchor.Id] = newA; else ends[anchor.Id] = newA;
+            if (miBest == 0) starts[mate.Id] = newM; else ends[mate.Id] = newM;
+            return true;
+        }
+
+        /// <summary>Đặt chiều dài côn Revit = chiều dài côn vẽ (nếu family có tham số chiều dài sửa được). Trả về tên tham số đã đặt.</summary>
+        private static string TrySetFittingLength(FamilyInstance fi, double lengthFeet)
+        {
+            if (fi == null || lengthFeet <= 0) return null;
+            string[] names = { "length", "l", "transition length", "duct length", "chiều dài", "chieu dai", "chiều dài côn", "lt" };
+            foreach (Parameter p in fi.Parameters)
+            {
+                if (p == null || p.IsReadOnly || p.StorageType != StorageType.Double || p.Definition == null) continue;
+                string n = (p.Definition.Name ?? "").Trim().ToLowerInvariant();
+                if (Array.IndexOf(names, n) < 0) continue;
+                try { if (p.Set(lengthFeet)) return p.Definition.Name; } catch { }
+            }
+            return null;
+        }
+
+        /// <summary>Tâm phụ kiện Revit (trung bình các đầu nối) để so với vị trí vẽ.</summary>
+        private static XYZ FittingCenter(FamilyInstance fi, out double spanFeet)
+        {
+            spanFeet = 0;
+            if (fi == null || fi.MEPModel == null || fi.MEPModel.ConnectorManager == null) return null;
+            List<XYZ> pts = new List<XYZ>();
+            foreach (Connector c in fi.MEPModel.ConnectorManager.Connectors) pts.Add(c.Origin);
+            if (pts.Count == 0) return null;
+            double x = 0, y = 0, z = 0;
+            foreach (XYZ p in pts) { x += p.X; y += p.Y; z += p.Z; }
+            if (pts.Count >= 2) spanFeet = pts[0].DistanceTo(pts[1]);
+            return new XYZ(x / pts.Count, y / pts.Count, z / pts.Count);
+        }
+
         private static void PrepareBimJunctionEndpoints(
             List<CadDuctSegment> ducts,
             List<CadConnectionEdge> edges,
@@ -6968,7 +7575,12 @@ namespace HDTool
                         || (Math.Abs(anchor.WidthMm - mate.WidthMm) >= 15.0)
                         || (anchor.HeightMm > 0 && mate.HeightMm > 0 && Math.Abs(anchor.HeightMm - mate.HeightMm) >= 15.0);
 
-                    if (isDimTransition)
+                    if (isDimTransition && edge.Kind == CadConnectionKind.Transition
+                        && TryUseDrawnTransitionFaces(edge.BridgePolygon, anchor, mate, aiBest, miBest, aFace, aFar, mFar, outFromAnchor, starts, ends))
+                    {
+                        // Côn vẽ sẵn trên bản vẽ: 2 đầu ống dừng đúng 2 mặt côn vẽ (vị trí + chiều dài côn như thiết kế)
+                    }
+                    else if (isDimTransition)
                     {
                         double dimDelta = Math.Max(Math.Abs(anchor.WidthMm - mate.WidthMm), Math.Abs(anchor.HeightMm - mate.HeightMm));
                         double targetGap = Math.Max(150.0, Math.Min(350.0, dimDelta * 0.8)) * MM_TO_FEET;

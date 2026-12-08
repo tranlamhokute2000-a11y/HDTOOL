@@ -86,6 +86,15 @@ namespace HDTool
         // Kỹ sư bỏ đoạn này ở cửa sổ xem trước 3D -> không dựng
         public bool IsExcluded { get; set; }
 
+        // Điểm tin cậy "đúng là ống gió" (0-100, CadToDuctService.AssessDuctConfidence) + lý do.
+        // NeedsReview = điểm thấp: không tự dựng (IsExcluded) tới khi kỹ sư bấm Dựng / Bỏ.
+        public int Confidence { get; set; }
+        public string ConfidenceReason { get; set; }
+        public bool NeedsReview { get; set; }
+
+        // Đoạn thay thân thiết bị (quạt nối ống / van hộp) nằm giữa 2 côn vẽ đối đầu: dựng để 2 côn đúng vị trí bản vẽ
+        public bool IsEquipmentBridge { get; set; }
+
         // Kết nối mạng lưới đồ thị hình học (Geometric Graph Topology)
         public List<CadDuctSegment> ConnectedNeighbors { get; set; }
         public List<CadConnectionEdge> Connections { get; set; }
@@ -222,6 +231,14 @@ namespace HDTool
         public double WidthMm { get; set; }
         public double HeightMm { get; set; }
         public XYZ Direction { get; set; }
+
+        // Van đọc từ chữ ký hiệu (NRD / MFD / FD / VCD...) cạnh hình van; HasLeader = vị trí lấy từ mũi tên đường dẫn
+        public bool FromLabel { get; set; }
+        public bool HasLeader { get; set; }
+        public XYZ LabelPoint { get; set; }
+        // Ống chứa van (CadToDuctService.LocateDampersOnDucts) + cách tìm ra vị trí (ghi nhật ký / bảng)
+        public CadDuctSegment Host { get; set; }
+        public string LocateNote { get; set; }
 
         public CadDamperItem(string typeName, XYZ pos, double w, double h, XYZ dir)
         {

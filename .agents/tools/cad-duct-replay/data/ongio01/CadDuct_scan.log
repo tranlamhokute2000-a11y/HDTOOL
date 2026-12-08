@@ -1,0 +1,1540 @@
+﻿Lần quét: 2026-12-08 15:06:44 | Layer: (Tự động - chỉ các Layer ống gió) | quét toàn bộ
+DIAG|DWG 'mau ban ve ong gio_01.dwg' (FreshExtract:6828ms): 30 text kích thước ống gió (lọc bỏ 8 miệng gió, 16 tiêu âm ATT; tổng 124 text CAD; 0 van gió; 141 vùng loại trừ).
+STAGE|truoc-loc|StraightDuct|1100x0|S=42619.9,50938.9|E=43950.1,50049.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=8814.6,6185.9|E=8164.6,6185.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|481x0|S=7647.5,6185.9|E=6549.5,6185.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=5575.0,5440.8|E=5575.0,4640.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|481x0|S=5575.0,4123.7|E=5575.0,3025.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|250x0|S=10625.3,24190.9|E=10625.3,31730.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|450x0|S=8164.6,7935.0|E=8814.6,7935.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|400x0|S=7964.6,8659.4|E=3153.5,8659.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|400x0|S=8614.6,8959.4|E=8614.6,10951.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=12195.3,41440.8|E=12195.3,42020.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=71225.3,16595.8|E=71805.3,16595.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=7216.1,31133.3|E=10400.3,31133.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=10625.3,31879.2|E=10625.3,33615.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=10425.3,33815.7|E=6975.3,33815.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1000x0|S=8875.3,83540.8|E=5875.3,83540.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|550x0|S=10184.2,82790.8|E=12985.5,80918.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|359x0|S=9482.4,83592.5|E=9176.8,83135.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|550x0|S=1907.4,76946.2|E=2654.5,76946.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=1457.2,69242.1|E=1855.7,69242.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=1157.2,69542.1|E=1157.3,71658.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=7295.8,69242.1|E=2470.0,69242.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|700x0|S=1414.0,77751.5|E=3314.3,82118.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|700x0|S=3957.1,82540.8|E=5875.3,82540.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|550x0|S=8611.3,76946.2|E=3503.8,76946.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|700x0|S=1357.4,72458.3|E=1357.4,77475.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|500x0|S=30717.3,50427.2|E=35048.3,56901.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|700x0|S=30027.4,49183.7|E=30027.4,46399.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=41694.1,49137.8|E=42506.5,50353.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=38978.6,46211.6|E=40064.5,47836.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|400x0|S=10577.6,72578.5|E=10577.6,71997.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|400x0|S=10577.6,71297.9|E=10577.6,67134.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|400x0|S=1907.4,72978.5|E=10177.6,72978.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=3613.9,14381.5|E=3613.9,23665.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=3613.9,12399.9|E=3613.9,13776.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=3313.9,12099.9|E=1789.4,12099.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|300x0|S=1075.3,23965.9|E=3780.5,23965.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|400x0|S=30577.4,46599.7|E=35941.9,46599.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=11095.3,11104.9|E=10093.8,11104.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|481x0|S=9698.7,11104.9|E=8600.7,11104.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=5574.3,-690.9|E=5574.3,1297.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|481x0|S=5574.3,1593.2|E=5574.3,2691.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=13360.8,84731.5|E=10197.0,86846.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=9826.6,86291.9|E=12990.3,84177.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=13175.6,84454.4|E=10011.8,86569.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=11345.7,74691.5|E=11345.7,73891.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=-283.4,78517.8|E=-4088.9,78517.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=-4088.9,77851.1|E=-283.4,77851.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=-283.4,78184.5|E=-4088.9,78184.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=13249.9,81124.2|E=13458.4,81436.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=8737.7,77345.7|E=8737.7,77720.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=5881.4,71665.7|E=5881.4,72040.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=-303.6,68187.2|E=-4109.0,68187.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=-4109.0,67520.5|E=-303.6,67520.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=-303.6,67853.8|E=-4109.0,67853.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=3935.5,68566.2|E=3435.5,68566.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=8362.8,68090.7|E=8362.8,68465.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=15250.6,68266.4|E=11445.1,68266.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=11445.1,67599.8|E=15250.6,67599.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=15250.6,67933.1|E=11445.1,67933.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=11475.3,72141.2|E=12175.3,72141.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=31896.5,44878.0|E=28091.1,44878.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=28091.1,44211.4|E=31896.5,44211.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=31896.5,44544.7|E=28091.1,44544.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=4635.9,30178.4|E=830.5,30178.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=830.5,29511.7|E=4635.9,29511.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=4635.9,29845.1|E=830.5,29845.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=-486.3,16452.0|E=-4291.8,16452.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=-4291.8,15785.3|E=-486.3,15785.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=-486.3,16118.6|E=-4291.8,16118.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=9225.0,14405.7|E=9225.0,13905.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=28402.9,50806.0|E=28402.9,51181.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=7541.3,10472.1|E=3735.8,10472.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=3735.8,9805.4|E=7541.3,9805.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=7541.3,10138.8|E=3735.8,10138.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=8814.6,5540.5|E=7814.6,5540.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=3162.9,10890.7|E=3162.9,11265.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=10095.3,11305.5|E=11095.3,11305.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=41310.1,44878.0|E=37504.7,44878.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=37504.7,44211.4|E=41310.1,44211.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=41310.1,44544.7|E=37504.7,44544.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=44175.3,45841.1|E=43675.3,45841.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=11432.9,40728.8|E=11432.9,41103.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=38962.9,47331.2|E=38962.9,47706.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=11869.9,78686.5|E=11425.3,78021.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=993.9,11405.8|E=993.9,11781.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=10135.8,4239.0|E=6330.4,4239.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|667x0|S=6330.4,3572.3|E=10135.8,3572.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1333x0|S=10135.8,3905.7|E=6330.4,3905.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|375x0|S=986.8,5065.7|E=986.8,5440.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=5775.0,1309.1|E=5775.0,-690.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|200x0|S=5775.3,4640.8|E=5775.3,5440.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|188x0|S=69645.3,15704.6|E=69832.9,15704.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=9380.5,83660.6|E=9074.9,83203.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=9074.9,83203.3|E=9380.5,83660.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=1964.4,77221.2|E=1964.4,76671.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=1964.4,76671.2|E=1964.4,77221.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=1307.4,71601.2|E=1007.4,71601.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=1007.4,71601.2|E=1307.4,71601.2|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=34697.5,56827.1|E=35113.2,56549.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=35113.2,56549.3|E=34697.5,56827.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=42599.5,50222.4|E=42350.1,50389.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=42350.1,50389.1|E=42599.5,50222.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=1964.4,73176.3|E=1964.4,72778.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=1964.4,72778.5|E=1964.4,73176.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=3463.9,14640.9|E=3763.9,14640.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|114x0|S=3763.9,14640.9|E=3463.9,14640.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|250x0|S=10375.3,23940.9|E=3880.5,23940.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|950x0|S=6025.3,82590.8|E=8725.3,83490.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1075x0|S=43423.1,51594.5|E=43869.3,50475.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|775x0|S=8714.7,6571.6|E=8264.5,6571.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|2560x0|S=31514.5,49151.7|E=31261.2,49020.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|450x0|S=8189.6,8859.4|E=8189.6,8656.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|800x0|S=8414.6,8559.4|E=8814.6,8559.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|2889x0|S=10615.9,84427.6|E=10825.8,84287.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|125x0|S=8538.0,7041.5|E=8693.7,7041.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|109x0|S=8289.8,7023.3|E=8449.6,7023.3|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|167x0|S=8428.6,7279.1|E=8559.0,7279.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|100x0|S=8428.6,7334.5|E=8559.0,7334.5|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|262x0|S=8289.8,7242.6|E=8449.6,7242.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|310x0|S=8525.4,7220.1|E=8681.1,7232.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|225x0|S=8378.1,6991.1|E=8378.1,7351.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|1535x0|S=7754.4,4672.9|E=8874.8,4672.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|159x0|S=9891.7,82890.6|E=9682.2,83030.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|156x0|S=2953.1,76868.1|E=3205.6,76868.1|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|156x0|S=2036.9,69164.0|E=2289.4,69164.0|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|125x0|S=30571.7,50122.5|E=30701.0,50035.9|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|109x0|S=30375.6,50275.8|E=30508.4,50186.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|167x0|S=30348.6,49986.0|E=30457.0,49913.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|100x0|S=30317.7,49939.9|E=30426.1,49867.4|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|262x0|S=30253.5,50093.5|E=30386.4,50004.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|225x0|S=30466.9,50253.4|E=30266.2,49953.7|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|156x0|S=40240.9,48239.5|E=40100.4,48029.8|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|156x0|S=10499.5,71774.1|E=10499.5,71521.6|Chưa có ghi chú
+STAGE|truoc-loc|StraightDuct|156x0|S=3535.9,14209.8|E=3535.9,13957.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=8814.6,6185.9|E=8164.6,6185.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|481x0|S=7647.5,6185.9|E=6549.5,6185.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|481x0|S=5575.0,4123.7|E=5575.0,3025.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|250x0|S=10625.3,24190.9|E=10625.3,31730.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|450x0|S=8164.6,7935.0|E=8814.6,7935.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|400x0|S=7964.6,8659.4|E=3153.5,8659.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|400x0|S=8614.6,8959.4|E=8614.6,10951.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=7216.1,31133.3|E=10400.3,31133.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=10625.3,31879.2|E=10625.3,33615.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=10425.3,33815.7|E=6975.3,33815.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|550x0|S=10184.2,82790.8|E=12985.5,80918.5|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|359x0|S=9482.4,83592.5|E=9176.8,83135.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|550x0|S=1907.4,76946.2|E=2654.5,76946.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=1457.2,69242.1|E=1855.7,69242.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=1157.2,69542.1|E=1157.3,71658.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=7295.8,69242.1|E=2470.0,69242.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|700x0|S=1414.0,77751.5|E=3314.3,82118.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|700x0|S=3957.1,82540.8|E=5875.3,82540.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|550x0|S=8611.3,76946.2|E=3503.8,76946.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|700x0|S=1357.4,72458.3|E=1357.4,77475.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|500x0|S=30717.3,50427.2|E=35048.3,56901.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|700x0|S=30027.4,49183.7|E=30027.4,46399.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=41694.1,49137.8|E=42506.5,50353.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=38978.6,46211.6|E=40064.5,47836.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|400x0|S=10577.6,72578.5|E=10577.6,71997.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|400x0|S=10577.6,71297.9|E=10577.6,67134.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|400x0|S=1907.4,72978.5|E=10177.6,72978.5|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=3613.9,14381.5|E=3613.9,23665.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=3613.9,12399.9|E=3613.9,13776.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=3313.9,12099.9|E=1789.4,12099.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|300x0|S=1075.3,23965.9|E=3780.5,23965.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|400x0|S=30577.4,46599.7|E=35941.9,46599.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=11095.3,11104.9|E=10093.8,11104.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|481x0|S=9698.7,11104.9|E=8600.7,11104.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=5574.3,-690.9|E=5574.3,1297.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|481x0|S=5574.3,1593.2|E=5574.3,2691.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=13360.8,84731.5|E=10197.0,86846.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=9826.6,86291.9|E=12990.3,84177.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=13175.6,84454.4|E=10011.8,86569.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=-283.4,78517.8|E=-4088.9,78517.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=-4088.9,77851.1|E=-283.4,77851.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=-283.4,78184.5|E=-4088.9,78184.5|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=13249.9,81124.2|E=13458.4,81436.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=8737.7,77345.7|E=8737.7,77720.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=5881.4,71665.7|E=5881.4,72040.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=-303.6,68187.2|E=-4109.0,68187.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=-4109.0,67520.5|E=-303.6,67520.5|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=-303.6,67853.8|E=-4109.0,67853.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=3935.5,68566.2|E=3435.5,68566.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=8362.8,68090.7|E=8362.8,68465.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=15250.6,68266.4|E=11445.1,68266.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=11445.1,67599.8|E=15250.6,67599.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=15250.6,67933.1|E=11445.1,67933.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=31896.5,44878.0|E=28091.1,44878.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=28091.1,44211.4|E=31896.5,44211.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=31896.5,44544.7|E=28091.1,44544.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=4635.9,30178.4|E=830.5,30178.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=830.5,29511.7|E=4635.9,29511.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=4635.9,29845.1|E=830.5,29845.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=-486.3,16452.0|E=-4291.8,16452.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=-4291.8,15785.3|E=-486.3,15785.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=-486.3,16118.6|E=-4291.8,16118.6|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=9225.0,14405.7|E=9225.0,13905.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=28402.9,50806.0|E=28402.9,51181.2|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=7541.3,10472.1|E=3735.8,10472.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=3735.8,9805.4|E=7541.3,9805.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=7541.3,10138.8|E=3735.8,10138.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=3162.9,10890.7|E=3162.9,11265.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=41310.1,44878.0|E=37504.7,44878.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=37504.7,44211.4|E=41310.1,44211.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=41310.1,44544.7|E=37504.7,44544.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|200x0|S=44175.3,45841.1|E=43675.3,45841.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=11432.9,40728.8|E=11432.9,41103.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=38962.9,47331.2|E=38962.9,47706.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=993.9,11405.8|E=993.9,11781.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=10135.8,4239.0|E=6330.4,4239.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|667x0|S=6330.4,3572.3|E=10135.8,3572.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1333x0|S=10135.8,3905.7|E=6330.4,3905.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|375x0|S=986.8,5065.7|E=986.8,5440.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|188x0|S=69645.3,15704.6|E=69832.9,15704.6|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|250x0|S=10375.3,23940.9|E=3880.5,23940.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1075x0|S=43423.1,51594.5|E=43869.3,50475.0|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|775x0|S=8714.7,6571.6|E=8264.5,6571.6|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|2560x0|S=31514.5,49151.7|E=31261.2,49020.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|450x0|S=8189.6,8859.4|E=8189.6,8656.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|800x0|S=8414.6,8559.4|E=8814.6,8559.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|2889x0|S=10615.9,84427.6|E=10825.8,84287.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|125x0|S=8538.0,7041.5|E=8693.7,7041.5|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|109x0|S=8289.8,7023.3|E=8449.6,7023.3|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|167x0|S=8428.6,7279.1|E=8559.0,7279.1|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|100x0|S=8428.6,7334.5|E=8559.0,7334.5|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|262x0|S=8289.8,7242.6|E=8449.6,7242.6|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|310x0|S=8525.4,7220.1|E=8681.1,7232.7|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|1535x0|S=7754.4,4672.9|E=8874.8,4672.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|125x0|S=30571.7,50122.5|E=30701.0,50035.9|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|109x0|S=30375.6,50275.8|E=30508.4,50186.8|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|167x0|S=30348.6,49986.0|E=30457.0,49913.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|100x0|S=30317.7,49939.9|E=30426.1,49867.4|Chưa có ghi chú
+STAGE|sau-loc|StraightDuct|262x0|S=30253.5,50093.5|E=30386.4,50004.6|Chưa có ghi chú
+KHOI-PHUC|0
+CAT-TAI-TRUC|0
+TRUC-DUNG|1 ky hieu, 1 ong dung
+STAGE|cuoi|StraightDuct|200x0|S=8814.6,6185.9|E=8164.6,6185.9|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|481x0|S=7647.5,6185.9|E=6549.5,6185.9|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|481x0|S=5575.0,4123.7|E=5575.0,3025.7|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|250x200|S=10625.3,24190.9|E=10625.3,31730.9|Text CAD: xqc;250x200
+STAGE|cuoi|StraightDuct|650x250|S=8489.6,8159.4|E=8489.6,7710.6|Lan truyền từ tuyến gần nhất (#86: 800x250)
+STAGE|cuoi|StraightDuct|400x250|S=7964.6,8659.4|E=3153.5,8659.4|Text CAD: xqc;400x250
+STAGE|cuoi|StraightDuct|400x250|S=8614.6,8959.4|E=8614.6,10951.8|Lan truyền từ tuyến gần nhất (#86: 800x250)
+STAGE|cuoi|StraightDuct|200x150|S=7216.1,31133.3|E=10400.3,31133.3|Text CAD: xqc;200x150
+STAGE|cuoi|StraightDuct|200x150|S=10625.3,31879.2|E=10625.3,33615.7|Lan truyền từ tuyến gần nhất (#10: 200x150)
+STAGE|cuoi|StraightDuct|200x150|S=10425.3,33815.7|E=6975.3,33815.7|Text CAD: xqc;200x150
+STAGE|cuoi|StraightDuct|550x200|S=10184.2,82790.8|E=12985.5,80918.5|Text CAD: xi1.0166;550x200
+STAGE|cuoi|StraightDuct|550x200|S=9479.0,83264.0|E=9180.2,83463.7|Lan truyền từ tuyến gần nhất (#11: 550x200)
+STAGE|cuoi|StraightDuct|550x250|S=1907.4,76946.2|E=2654.5,76946.2|Lan truyền từ tuyến gần nhất (#20: 700x250)
+STAGE|cuoi|StraightDuct|300x250|S=1457.2,69242.1|E=1855.7,69242.1|Lan truyền từ tuyến gần nhất (#15: 300x250)
+STAGE|cuoi|StraightDuct|300x250|S=1157.2,69542.1|E=1157.3,71658.3|Lan truyền từ tuyến gần nhất (#20: 700x250)
+STAGE|cuoi|StraightDuct|300x200|S=7295.8,69242.1|E=2470.0,69242.1|Text CAD: xqc;300x200
+STAGE|cuoi|StraightDuct|700x250|S=1414.0,77751.5|E=3314.3,82118.0|Text CAD: xqc;700x250
+STAGE|cuoi|StraightDuct|700x250|S=3957.1,82540.8|E=5875.3,82540.8|Lan truyền từ tuyến gần nhất (#17: 700x250)
+STAGE|cuoi|StraightDuct|550x200|S=8611.3,76946.2|E=3503.8,76946.2|Text CAD: xqc;550x200
+STAGE|cuoi|StraightDuct|700x250|S=1357.4,72458.3|E=1357.4,77475.7|Text CAD: xqc;700x250
+STAGE|cuoi|StraightDuct|500x600|S=30717.3,50427.2|E=35048.3,56901.9|Text CAD: xi1.0166;500x600-BOD=FFL+2850
+STAGE|cuoi|StraightDuct|700x400|S=30027.4,49183.7|E=30027.4,46399.7|Leader CAD: xqc;700x400
+STAGE|cuoi|StraightDuct|300x200|S=41694.1,49137.8|E=42506.5,50353.2|Lan truyền từ tuyến gần nhất (#24: 300x200)
+STAGE|cuoi|StraightDuct|300x200|S=38978.6,46211.6|E=40064.5,47836.1|Text CAD: xi1.0166;300x200
+STAGE|cuoi|StraightDuct|400x200|S=10577.6,72578.5|E=10577.6,71997.7|Lan truyền từ tuyến gần nhất (#27: 400x200)
+STAGE|cuoi|StraightDuct|400x200|S=10577.6,71297.9|E=10577.6,67134.4|Lan truyền từ tuyến gần nhất (#25: 400x200)
+STAGE|cuoi|StraightDuct|400x200|S=1907.4,72978.5|E=10177.6,72978.5|Text CAD: xqc;400x200
+STAGE|cuoi|StraightDuct|300x200|S=3613.9,14381.5|E=3613.9,23665.9|Text CAD: xqc;300x200
+STAGE|cuoi|StraightDuct|300x200|S=3613.9,12399.9|E=3613.9,13776.7|Lan truyền từ tuyến gần nhất (#30: 300x200)
+STAGE|cuoi|StraightDuct|300x200|S=3313.9,12099.9|E=1789.4,12099.9|Text CAD: xqc;300x200
+STAGE|cuoi|StraightDuct|300x200|S=1075.3,23965.9|E=3780.5,23965.9|Leader CAD: xqc;300x200, T/A
+STAGE|cuoi|StraightDuct|400x400|S=30577.4,46599.7|E=35941.9,46599.7|Text CAD: xi1.0166;400x400
+STAGE|cuoi|StraightDuct|200x0|S=11095.3,11104.9|E=10093.8,11104.9|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|481x0|S=9698.7,11104.9|E=8600.7,11104.9|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|200x0|S=5574.3,-690.9|E=5574.3,1297.9|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|481x0|S=5574.3,1593.2|E=5574.3,2691.2|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|667x250|S=13360.8,84731.5|E=10197.0,86846.2|Lan truyền từ tuyến gần nhất (#18: 700x250)
+STAGE|cuoi|StraightDuct|667x250|S=9826.6,86291.9|E=12990.3,84177.3|Lan truyền từ tuyến gần nhất (#18: 700x250)
+STAGE|cuoi|StraightDuct|1333x200|S=13175.6,84454.4|E=10011.8,86569.1|Lan truyền từ tuyến gần nhất (#43: 375x200)
+STAGE|cuoi|StraightDuct|667x250|S=-283.4,78517.8|E=-4088.9,78517.8|Lan truyền từ tuyến gần nhất (#41: 667x250)
+STAGE|cuoi|StraightDuct|667x250|S=-4088.9,77851.1|E=-283.4,77851.1|Lan truyền từ tuyến gần nhất (#17: 700x250)
+STAGE|cuoi|StraightDuct|1333x250|S=-283.4,78184.5|E=-4088.9,78184.5|Lan truyền từ tuyến gần nhất (#41: 667x250)
+STAGE|cuoi|StraightDuct|375x200|S=13249.9,81124.2|E=13458.4,81436.1|Lan truyền từ tuyến gần nhất (#11: 550x200)
+STAGE|cuoi|StraightDuct|375x200|S=8737.7,77345.7|E=8737.7,77720.8|Lan truyền từ tuyến gần nhất (#19: 550x200)
+STAGE|cuoi|StraightDuct|375x200|S=5881.4,71665.7|E=5881.4,72040.8|Lan truyền từ tuyến gần nhất (#27: 400x200)
+STAGE|cuoi|StraightDuct|667x250|S=-303.6,68187.2|E=-4109.0,68187.2|Lan truyền từ tuyến gần nhất (#20: 700x250)
+STAGE|cuoi|StraightDuct|667x250|S=-4109.0,67520.5|E=-303.6,67520.5|Lan truyền từ tuyến gần nhất (#20: 700x250)
+STAGE|cuoi|StraightDuct|1333x250|S=-303.6,67853.8|E=-4109.0,67853.8|Lan truyền từ tuyến gần nhất (#15: 300x250)
+STAGE|cuoi|StraightDuct|200x0|S=3935.5,68566.2|E=3435.5,68566.2|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|375x200|S=8362.8,68090.7|E=8362.8,68465.8|Lan truyền từ tuyến gần nhất (#16: 300x200)
+STAGE|cuoi|StraightDuct|667x250|S=15250.6,68266.4|E=11445.1,68266.4|Lan truyền từ tuyến gần nhất (#20: 700x250)
+STAGE|cuoi|StraightDuct|667x250|S=11445.1,67599.8|E=15250.6,67599.8|Lan truyền từ tuyến gần nhất (#20: 700x250)
+STAGE|cuoi|StraightDuct|1333x200|S=15250.6,67933.1|E=11445.1,67933.1|Lan truyền từ tuyến gần nhất (#50: 375x200)
+STAGE|cuoi|StraightDuct|667x400|S=31896.5,44878.0|E=28091.1,44878.0|Lan truyền từ tuyến gần nhất (#22: 700x400)
+STAGE|cuoi|StraightDuct|667x400|S=28091.1,44211.4|E=31896.5,44211.4|Lan truyền từ tuyến gần nhất (#22: 700x400)
+STAGE|cuoi|StraightDuct|1333x400|S=31896.5,44544.7|E=28091.1,44544.7|Lan truyền từ tuyến gần nhất (#22: 700x400)
+STAGE|cuoi|StraightDuct|667x250|S=4635.9,30178.4|E=830.5,30178.4|Lan truyền từ tuyến gần nhất (#66: 650x250)
+STAGE|cuoi|StraightDuct|667x250|S=830.5,29511.7|E=4635.9,29511.7|Lan truyền từ tuyến gần nhất (#66: 650x250)
+STAGE|cuoi|StraightDuct|1333x150|S=4635.9,29845.1|E=830.5,29845.1|Lan truyền từ tuyến gần nhất (#8: 200x150)
+STAGE|cuoi|StraightDuct|667x250|S=-486.3,16452.0|E=-4291.8,16452.0|Lan truyền từ tuyến gần nhất (#66: 650x250)
+STAGE|cuoi|StraightDuct|667x250|S=-4291.8,15785.3|E=-486.3,15785.3|Lan truyền từ tuyến gần nhất (#66: 650x250)
+STAGE|cuoi|StraightDuct|1333x200|S=-486.3,16118.6|E=-4291.8,16118.6|Lan truyền từ tuyến gần nhất (#28: 300x200)
+STAGE|cuoi|StraightDuct|200x0|S=9225.0,14405.7|E=9225.0,13905.7|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|375x400|S=28402.9,50806.0|E=28402.9,51181.2|Lan truyền từ tuyến gần nhất (#32: 400x400)
+STAGE|cuoi|StraightDuct|667x250|S=7541.3,10472.1|E=3735.8,10472.1|Lan truyền từ tuyến gần nhất (#66: 650x250)
+STAGE|cuoi|StraightDuct|650x250|S=3735.8,9805.4|E=7541.3,9805.4|Leader CAD: xqc;650x250
+STAGE|cuoi|StraightDuct|1333x250|S=7541.3,10138.8|E=3735.8,10138.8|Lan truyền từ tuyến gần nhất (#66: 650x250)
+STAGE|cuoi|StraightDuct|375x200|S=3162.9,10890.7|E=3162.9,11265.8|Lan truyền từ tuyến gần nhất (#75: 375x200)
+STAGE|cuoi|StraightDuct|667x400|S=41310.1,44878.0|E=37504.7,44878.0|Lan truyền từ tuyến gần nhất (#22: 700x400)
+STAGE|cuoi|StraightDuct|667x400|S=37504.7,44211.4|E=41310.1,44211.4|Lan truyền từ tuyến gần nhất (#22: 700x400)
+STAGE|cuoi|StraightDuct|1333x200|S=41310.1,44544.7|E=37504.7,44544.7|Lan truyền từ tuyến gần nhất (#24: 300x200)
+STAGE|cuoi|StraightDuct|200x0|S=44175.3,45841.1|E=43675.3,45841.1|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|375x400|S=11432.9,40728.8|E=11432.9,41103.9|Lan truyền từ tuyến gần nhất (#32: 400x400)
+STAGE|cuoi|StraightDuct|375x400|S=38962.9,47331.2|E=38962.9,47706.4|Lan truyền từ tuyến gần nhất (#32: 400x400)
+STAGE|cuoi|StraightDuct|375x200|S=993.9,11405.8|E=993.9,11781.0|Lan truyền từ tuyến gần nhất (#30: 300x200)
+STAGE|cuoi|StraightDuct|667x250|S=10135.8,4239.0|E=6330.4,4239.0|Lan truyền từ tuyến gần nhất (#5: 650x250)
+STAGE|cuoi|StraightDuct|667x250|S=6330.4,3572.3|E=10135.8,3572.3|Lan truyền từ tuyến gần nhất (#5: 650x250)
+STAGE|cuoi|StraightDuct|1333x250|S=10135.8,3905.7|E=6330.4,3905.7|Lan truyền từ tuyến gần nhất (#5: 650x250)
+STAGE|cuoi|StraightDuct|375x250|S=986.8,5065.7|E=986.8,5440.8|Lan truyền từ tuyến gần nhất (#6: 400x250)
+STAGE|cuoi|StraightDuct|188x150|S=69645.3,15704.6|E=69832.9,15704.6|Lan truyền từ tuyến gần nhất (#9: 200x150)
+STAGE|cuoi|StraightDuct|250x200|S=10375.3,23940.9|E=3880.5,23940.9|Text CAD: xqc;250x200
+STAGE|cuoi|StraightDuct|1075x200|S=43423.1,51594.5|E=43869.3,50475.0|Lan truyền từ tuyến gần nhất (#24: 300x200)
+STAGE|cuoi|StraightDuct|775x0|S=8714.7,6571.6|E=8264.5,6571.6|Chưa có ghi chú
+STAGE|cuoi|StraightDuct|2560x400|S=31514.5,49151.7|E=31261.2,49020.4|Lan truyền từ tuyến gần nhất (#22: 700x400)
+STAGE|cuoi|StraightDuct|450x250|S=8189.6,8859.4|E=8189.6,8656.3|Lan truyền từ tuyến gần nhất (#86: 800x250)
+STAGE|cuoi|StraightDuct|800x250|S=8414.6,8559.4|E=8814.6,8559.4|Lan truyền từ tuyến gần nhất (#6: 400x250)
+STAGE|cuoi|StraightDuct|2889x200|S=10615.9,84427.6|E=10825.8,84287.3|Lan truyền từ tuyến gần nhất (#11: 550x200)
+STAGE|cuoi|StraightDuct|150x150|S=8615.8,6979.8|E=8615.8,7103.2|Lan truyền từ tuyến gần nhất (#8: 200x150)
+STAGE|cuoi|StraightDuct|160x150|S=8369.7,6968.6|E=8369.7,7078.0|Lan truyền từ tuyến gần nhất (#8: 200x150)
+STAGE|cuoi|StraightDuct|167x150|S=8428.6,7279.1|E=8559.0,7279.1|Lan truyền từ tuyến gần nhất (#8: 200x150)
+STAGE|cuoi|StraightDuct|125x250|S=8493.8,7284.2|E=8493.8,7384.9|Lan truyền từ tuyến gần nhất (#5: 650x250)
+STAGE|cuoi|StraightDuct|262x200|S=8289.8,7242.6|E=8449.6,7242.6|Lan truyền từ tuyến gần nhất (#30: 300x200)
+STAGE|cuoi|StraightDuct|310x200|S=8525.4,7220.1|E=8681.1,7232.7|Lan truyền từ tuyến gần nhất (#29: 300x200)
+STAGE|cuoi|StraightDuct|1535x250|S=7754.4,4672.9|E=8874.8,4672.9|Lan truyền từ tuyến gần nhất (#5: 650x250)
+STAGE|cuoi|StraightDuct|150x150|S=30602.0,50027.9|E=30670.7,50130.5|Lan truyền từ tuyến gần nhất (#9: 200x150)
+STAGE|cuoi|StraightDuct|160x150|S=30411.6,50185.9|E=30472.4,50276.8|Lan truyền từ tuyến gần nhất (#9: 200x150)
+STAGE|cuoi|StraightDuct|167x150|S=30253.5,50093.5|E=30457.0,49913.4|Lan truyền từ tuyến gần nhất (#9: 200x150)
+STAGE|cuoi|StraightDuct|125x600|S=30343.9,49861.8|E=30400.0,49945.5|Lan truyền từ tuyến gần nhất (#21: 500x600)
+STAGE|cuoi|StraightDuct|300x200|S=43285.0,50494.3|E=43285.0,50494.3|Trục đứng - lan truyền từ ống đấu vào 300x200
+STAGE|phu-kien|Elbow|200x0|S=10625.3,33615.7|E=10425.3,33815.7|Chưa có ghi chú
+STAGE|phu-kien|Elbow|250x0|S=10625.3,24190.9|E=10375.3,23940.9|Chưa có ghi chú
+STAGE|phu-kien|Elbow|300x0|S=3313.9,12099.9|E=3613.9,12399.9|Chưa có ghi chú
+STAGE|phu-kien|Elbow|300x0|S=1157.2,69542.1|E=1457.2,69242.1|Chưa có ghi chú
+STAGE|phu-kien|Elbow|400x0|S=10177.6,72978.5|E=10577.6,72578.5|Chưa có ghi chú
+STAGE|phu-kien|Elbow|550x0|S=9180.5,83463.5|E=8875.3,83555.9|Chưa có ghi chú
+STAGE|phu-kien|Elbow|700x0|S=30027.4,49183.7|E=30145.8,49573.2|Chưa có ghi chú
+STAGE|phu-kien|Elbow|700x0|S=3314.3,82118.0|E=3957.1,82540.8|Chưa có ghi chú
+STAGE|phu-kien|Elbow|700x0|S=1357.4,77475.7|E=1414.0,77751.5|Chưa có ghi chú
+STAGE|phu-kien|Transition|650x0|S=8489.6,7710.6|E=8489.6,7385.6|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=8489.6,6558.9|E=8489.6,6558.9|Chưa có ghi chú
+STAGE|phu-kien|Transition|1000x0|S=8314.6,5640.8|E=8489.6,6085.6|Chưa có ghi chú
+STAGE|phu-kien|TakeoffTap|300x0|S=10500.3,31083.3|E=10400.3,31133.3|Chưa có ghi chú
+STAGE|phu-kien|Transition|250x0|S=10625.3,31729.2|E=10625.3,31879.2|Chưa có ghi chú
+STAGE|phu-kien|Transition|550x0|S=10184.2,82790.8|E=9955.6,82943.6|Chưa có ghi chú
+STAGE|phu-kien|Transition|550x0|S=9479.0,83264.0|E=9707.6,83111.2|Chưa có ghi chú
+STAGE|phu-kien|Transition|550x0|S=2654.5,76946.2|E=2929.5,76946.2|Chưa có ghi chú
+STAGE|phu-kien|Transition|550x0|S=3503.8,76946.2|E=3228.8,76946.2|Chưa có ghi chú
+STAGE|phu-kien|TakeoffTap|750x0|S=1707.4,77046.2|E=1907.4,76946.2|Chưa có ghi chú
+STAGE|phu-kien|Transition|700x0|S=1357.4,72458.3|E=1157.4,71658.3|Chưa có ghi chú
+STAGE|phu-kien|Transition|500x0|S=30717.3,50427.2|E=30578.3,50219.4|Chưa có ghi chú
+STAGE|phu-kien|Transition|700x0|S=30145.8,49573.2|E=30340.4,49864.1|Chưa có ghi chú
+STAGE|phu-kien|TakeoffTap|600x0|S=30377.4,46699.7|E=30577.4,46599.7|Chưa có ghi chú
+STAGE|phu-kien|Transition|150x0|S=8550.5,31033.3|E=8525.5,30983.3|Chưa có ghi chú
+STAGE|phu-kien|Transition|150x0|S=7330.5,31033.3|E=7305.5,30983.3|Chưa có ghi chú
+STAGE|phu-kien|Transition|400x0|S=10577.6,71997.7|E=10577.6,71797.7|Chưa có ghi chú
+STAGE|phu-kien|Transition|400x0|S=10577.6,71298.4|E=10577.6,71498.4|Chưa có ghi chú
+STAGE|phu-kien|TakeoffTap|600x0|S=1707.4,73078.5|E=1907.4,72978.5|Chưa có ghi chú
+STAGE|phu-kien|Transition|450x0|S=3538.9,23815.9|E=3613.9,23665.9|Chưa có ghi chú
+STAGE|phu-kien|Transition|300x0|S=3780.5,23965.9|E=3880.5,23940.9|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=41050.3,48742.2|E=41050.3,48742.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=32568.2,49092.3|E=32568.2,49092.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3843.0,68355.0|E=3843.0,68355.0|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3511.9,68355.0|E=3511.9,68355.0|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=11659.8,72352.3|E=11659.8,72352.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=11990.8,72352.3|E=11990.8,72352.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=9436.1,14313.1|E=9436.1,14313.1|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=9436.1,13982.1|E=9436.1,13982.1|Chưa có ghi chú
+STAGE|phu-kien|TakeoffTap|0x0|S=8492.4,7237.9|E=8492.4,7237.9|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10991.6,11576.7|E=10991.6,11576.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10585.5,11576.7|E=10585.5,11576.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10160.2,11576.7|E=10160.2,11576.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=43762.7,45570.8|E=43762.7,45570.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=44065.3,45570.8|E=44065.3,45570.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=11658.2,74437.7|E=11658.2,74437.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=11658.2,74106.7|E=11658.2,74106.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=12050.4,78260.6|E=12050.4,78260.6|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=11866.4,77985.4|E=11866.4,77985.4|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=6045.0,1127.3|E=6045.0,1127.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=6035.4,4768.4|E=6035.4,4768.4|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=6035.4,5257.0|E=6035.4,5257.0|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=6045.0,565.0|E=6045.0,565.0|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=6045.0,2.7|E=6045.0,2.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=6045.0,-559.6|E=6045.0,-559.6|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=9868.9,82999.1|E=9868.9,82999.1|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3125.9,76948.2|E=3125.9,76948.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=2209.6,69244.0|E=2209.6,69244.0|Chưa có ghi chú
+STAGE|phu-kien|TakeoffTap|0x0|S=30424.6,49984.7|E=30424.6,49984.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=40211.2,48051.5|E=40211.2,48051.5|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10579.5,71601.3|E=10579.5,71601.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3615.9,14037.1|E=3615.9,14037.1|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3797.1,9052.3|E=3797.1,9052.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3797.1,8266.5|E=3797.1,8266.5|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=9007.5,10360.7|E=9007.5,10360.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=8221.7,10360.7|E=8221.7,10360.7|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3932.3,13174.4|E=3932.3,13174.4|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3267.4,13174.4|E=3267.4,13174.4|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=1989.6,11781.0|E=1989.6,11781.0|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=1989.6,12418.8|E=1989.6,12418.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=1657.0,12096.5|E=1657.0,12096.5|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=39360.2,46184.3|E=39360.2,46184.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=38908.6,46107.0|E=38908.6,46107.0|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=38807.8,46554.3|E=38807.8,46554.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=40195.7,47434.2|E=40195.7,47434.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=40099.0,47886.9|E=40099.0,47886.9|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=39643.2,47804.2|E=39643.2,47804.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=7428.1,69226.1|E=7428.1,69226.1|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=7091.9,68914.8|E=7091.9,68914.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=7100.0,69552.6|E=7100.0,69552.6|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3632.8,68914.8|E=3632.8,68914.8|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=3640.9,69552.6|E=3640.9,69552.6|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10909.8,67318.5|E=10909.8,67318.5|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10573.6,67007.1|E=10573.6,67007.1|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10245.0,67326.9|E=10245.0,67326.9|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10909.8,70850.9|E=10909.8,70850.9|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=10245.0,70859.3|E=10245.0,70859.3|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=30425.9,47893.2|E=30425.9,47893.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=29629.0,47893.2|E=29629.0,47893.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=35107.1,46998.2|E=35107.1,46998.2|Chưa có ghi chú
+STAGE|phu-kien|TeeBranch|0x0|S=35107.1,46201.3|E=35107.1,46201.3|Chưa có ghi chú
+POLY|M-EAD|5875.3,83040.8;8875.3,82040.8;5875.3,82040.8;5875.3,83040.8
+POLY|M-EAD|42925.5,51396.2;42314.2,50481.6;43644.5,49592.5;44255.7,50507.1;42925.5,51396.2
+POLY|M-OAD|8814.6,6286.3;8814.6,6085.6;8164.6,6085.6;8164.6,6286.3;8814.6,6286.3
+POLY|M-OAD|7647.5,5945.4;7647.5,6426.5;6549.5,6426.5;6549.5,5945.4;7647.5,5945.4
+POLY|M-OAD|5474.7,5440.8;5675.3,5440.8;5675.3,4640.8;5474.7,4640.8;5474.7,5440.8
+POLY|M-OAD|5815.5,4123.7;5334.5,4123.7;5334.5,3025.7;5815.5,3025.7;5815.5,4123.7
+POLY|M-EAD|7105.3,33993.0;7005.3,33993.0;7005.3,33965.7;7105.3,33965.7;7105.3,33993.0
+POLY|M-EAD|7105.3,34075.0;7105.3,34102.3;7005.3,34102.3;7005.3,34075.0;7105.3,34075.0
+POLY|M-EAD|7005.3,33636.8;7105.3,33636.8;7105.3,33665.7;7005.3,33665.7;7005.3,33636.8
+POLY|M-EAD|7005.3,33579.0;7005.3,33550.0;7105.2,33550.0;7105.2,33578.9;7005.3,33578.9
+POLY|M-EAD|8055.2,31309.3;7955.2,31309.3;7955.2,31283.3;8055.2,31283.3;8055.2,31309.3
+POLY|M-EAD|8055.2,31880.9;8055.2,31906.9;7955.2,31906.9;7955.2,31880.9;8055.2,31880.9
+POLY|M-EAD|8475.5,30958.1;8575.5,30958.1;8575.5,30983.3;8475.5,30983.3;8475.5,30958.1
+POLY|M-EAD|8475.5,30050.0;8475.5,30024.7;8575.5,30024.7;8575.5,30050.0;8475.5,30050.0
+POLY|M-EAD|7255.5,30958.1;7355.5,30958.1;7355.5,30983.3;7255.5,30983.3;7255.5,30958.1
+POLY|M-EAD|7255.5,30050.0;7255.5,30024.7;7355.5,30024.7;7355.5,30050.0;7255.5,30050.0
+POLY|M-EAD|3422.0,8659.4;2922.0,8575.7;2922.0,8742.3;3422.0,8659.4
+POLY|M-EAD|8164.6,6633.0;7733.9,6900.3;7843.9,7025.6;8164.6,6633.0
+POLY|M-EAD|7814.6,5640.8;7314.6,5557.5;7314.6,5724.2;7814.6,5640.8
+POLY|M-EAD|11906.8,42023.5;11823.5,42523.5;11990.2,42523.5;11906.8,42023.5
+POLY|M-EAD|12175.3,42020.8;12092.0,42520.8;12258.7,42520.8;12175.3,42020.8
+POLY|M-EAD|71701.4,16267.6;71768.1,15867.6;71634.7,15867.6;71701.4,16267.6
+POLY|M-EAD|71303.2,16540.8;71369.8,16140.8;71236.5,16140.8;71303.2,16540.8
+POLY|M-EAD|7180.5,29844.0;6680.5,29760.6;6680.5,29927.3;7180.5,29844.0
+POLY|M-EAD|9918.1,83156.4;10144.0,83610.2;10279.0,83512.4;9918.1,83156.4
+POLY|M-EAD|12872.2,81234.8;13079.9,81697.1;13218.6,81604.8;12872.2,81234.8
+POLY|M-EAD|7375.3,83540.8;7292.0,84040.8;7458.7,84040.8;7375.3,83540.8
+POLY|M-EAD|8440.5,83040.8;8357.2,83540.8;8523.8,83540.8;8440.5,83040.8
+POLY|M-EAD|2163.1,69086.0;2246.5,68586.0;2079.8,68586.0;2163.1,69086.0
+POLY|M-EAD|3074.2,76974.4;2990.8,77474.4;3157.5,77474.4;3074.2,76974.4
+POLY|M-EAD|3636.8,69442.1;3553.4,69942.1;3720.1,69942.1;3636.8,69442.1
+POLY|M-EAD|29677.4,48887.0;29177.4,48803.7;29177.4,48970.4;29677.4,48887.0
+POLY|M-EAD|29827.4,47577.4;29327.4,47494.1;29327.4,47660.8;29827.4,47577.4
+POLY|M-EAD|44713.6,51885.0;44922.2,52347.0;45060.7,52254.3;44713.6,51885.0
+POLY|M-EAD|43285.0,50494.3;43254.9,51000.3;43420.6,50982.8;43285.0,50494.3
+POLY|M-EAD|39925.2,47627.8;39463.2,47836.4;39555.9,47975.0;39925.2,47627.8
+POLY|M-EAD|975.5,23965.9;631.9,23593.2;529.6,23724.7;975.5,23965.9
+POLY|M-EAD|10577.6,67184.4;10660.9,66684.4;10494.2,66684.4;10577.6,67184.4
+POLY|M-EAD|3456.4,13949.9;2956.5,13865.5;2956.2,14032.2;3456.4,13949.9
+POLY|M-EAD|3449.9,13240.4;2950.0,13156.0;2949.7,13322.7;3449.9,13240.4
+POLY|M-EAD|4013.7,76946.2;3930.4,77446.2;4097.1,77446.2;4013.7,76946.2
+POLY|M-EAD|10500.3,24190.9;10750.3,24190.9;10750.3,31730.9;10500.3,31730.9;10500.3,24190.9
+POLY|M-EAD|8164.6,7710.6;8264.6,7385.6;8714.6,7385.6;8814.6,7710.6;8164.6,7710.6
+POLY|M-EAD|8164.6,7710.6;8164.6,8159.4;8814.6,8159.4;8814.6,7710.6;8164.6,7710.6
+POLY|M-EAD|8164.6,6633.0;8164.6,6085.6;8814.6,6085.6;8814.6,6633.0;8714.6,6958.0;8264.6,6958.0;8164.6,6633.0
+POLY|M-EAD|8164.6,6085.6;8814.6,6085.6;8814.6,5640.8;7814.6,5640.8;8164.6,6085.6
+POLY|M-EAD|7964.6,8859.4;7964.6,8459.4;3153.5,8459.4;3153.5,8859.4;7964.6,8859.4
+POLY|M-EAD|8814.6,8959.4;8414.6,8959.4;8414.6,10951.8;8814.6,10951.8;8814.6,8959.4
+POLY|M-EAD|12095.3,42020.8;12095.3,41440.8;12295.3,41440.8;12295.3,42020.8;12095.3,42020.8
+POLY|M-EAD|71805.3,16495.8;71225.3,16495.8;71225.3,16695.8;71805.3,16695.8;71805.3,16495.8
+POLY|M-EAD|10500.3,31233.3;10500.3,30933.3;10400.3,31033.3;10400.3,31233.3;10500.3,31233.3
+POLY|M-EAD|10400.3,31033.3;7216.1,31033.3;7216.1,31233.3;10400.3,31233.3;10400.3,31033.3
+POLY|M-EAD|10750.3,31729.2;10500.3,31729.2;10525.3,31879.2;10725.3,31879.2;10750.3,31729.2
+POLY|M-EAD|10725.3,31879.2;10525.3,31879.2;10525.3,33615.7;10725.3,33615.7;10725.3,31879.2
+POLY|M-EAD|10425.3,33715.7;10425.3,33915.7;6975.3,33915.7;6975.3,33715.7;10425.3,33715.7
+POLY|M-EAD|7005.3,33915.7;7155.3,33915.7;7105.3,33965.7;7005.3,33965.7;7005.3,33915.7
+POLY|M-EAD|5875.3,84040.8;8875.3,84040.8;8875.3,83040.8;5875.3,83040.8;5875.3,84040.8
+POLY|M-EAD|10031.4,82562.2;10337.1,83019.5;13138.3,81147.1;12832.7,80689.8;10031.4,82562.2
+POLY|M-EAD|10031.4,82562.2;10337.1,83019.5;10043.1,83074.6;9868.1,82812.7;10031.4,82562.2
+POLY|M-EAD|9326.2,83035.4;9631.8,83492.6;9333.1,83692.3;9027.4,83235.0;9326.2,83035.4
+POLY|M-EAD|9326.2,83035.4;9631.8,83492.6;9795.1,83242.1;9620.1,82980.2;9326.2,83035.4
+POLY|M-EAD|1907.4,76671.2;1907.4,77221.2;2654.5,77221.2;2654.5,76671.2;1907.4,76671.2
+POLY|M-EAD|1855.7,69092.1;2013.2,69084.6;2013.2,69399.6;1855.7,69392.1;1855.7,69092.1
+POLY|M-EAD|1855.7,69092.1;1457.2,69092.1;1457.2,69392.1;1855.7,69392.1;1855.7,69092.1
+POLY|M-EAD|1307.2,69542.1;1007.2,69542.1;1007.2,71658.3;1307.4,71658.3;1307.4,69542.1
+POLY|M-EAD|2470.0,69392.1;7295.8,69392.1;7295.8,69092.1;2470.0,69092.1;2470.0,69392.1
+POLY|M-EAD|2470.0,69392.1;2312.5,69399.6;2312.5,69084.6;2470.0,69092.1;2470.0,69392.1
+POLY|M-EAD|1735.4,77612.9;1092.6,77890.1;2992.9,82256.6;3635.7,81979.4;1735.4,77612.9
+POLY|M-EAD|3957.1,82890.8;3957.1,82190.8;5875.3,82190.8;5875.3,82890.8;3957.1,82890.8
+POLY|M-EAD|2654.5,76671.2;2654.5,77221.2;2929.5,77103.7;2929.5,76788.7;2654.5,76671.2
+POLY|M-EAD|8611.3,76671.2;8611.3,77221.2;3503.8,77221.2;3503.8,76671.2;8611.3,76671.2
+POLY|M-EAD|3503.8,76671.2;3503.8,77221.2;3228.8,77103.7;3228.8,76788.7;3503.8,76671.2
+POLY|M-EAD|1707.4,76671.2;1707.4,77421.2;1907.4,77221.2;1907.4,76671.2;1707.4,76671.2
+POLY|M-EAD|1007.4,72458.3;1707.4,72458.3;1707.4,77475.7;1007.4,77475.7;1007.4,72458.3
+POLY|M-EAD|1007.4,72458.3;1707.4,72458.3;1307.4,71658.3;1007.4,71658.3;1007.4,72458.3
+POLY|M-EAD|30925.2,50288.3;30509.5,50566.1;34840.4,57040.8;35256.1,56762.9;30925.2,50288.3
+POLY|M-EAD|30509.5,50566.2;30925.1,50288.2;30765.3,50094.3;30391.3,50344.5;30509.5,50566.2
+POLY|M-EAD|29677.4,49183.7;30377.4,49183.7;30377.4,46399.7;29677.4,46399.7;29677.4,49183.7
+POLY|M-EAD|30436.7,49378.6;29854.9,49767.8;30153.4,49989.2;30527.4,49739.0;30436.7,49378.6
+POLY|M-EAD|30377.4,46399.7;30377.4,46999.7;30577.4,46799.7;30577.4,46399.7;30377.4,46399.7
+POLY|M-EAD|45033.7,51671.0;43036.6,51562.4;44366.9,50673.3;45033.7,51671.0
+POLY|M-EAD|41818.8,49054.4;41569.4,49221.2;42381.8,50436.5;42631.2,50269.8;41818.8,49054.4
+POLY|M-EAD|40281.7,48430.1;40531.1,48263.3;40449.8,48128.2;40187.9,48303.3;40281.7,48430.1
+POLY|M-EAD|39939.7,47919.5;40188.9,47752.3;40282.9,47878.9;40021.3,48054.4;39939.7,47919.5
+POLY|M-EAD|39103.3,46128.3;38853.9,46295.0;39939.7,47919.5;40189.2,47752.8;39103.3,46128.3
+POLY|M-EAD|7005.3,33715.7;7155.3,33715.7;7105.3,33665.7;7005.3,33665.7;7005.3,33715.7
+POLY|M-EAD|7955.2,31233.3;8105.2,31233.3;8055.2,31283.3;7955.2,31283.3;7955.2,31233.3
+POLY|M-EAD|8475.5,31033.3;8625.5,31033.3;8575.5,30983.3;8475.5,30983.3;8475.5,31033.3
+POLY|M-EAD|7255.5,31033.3;7405.5,31033.3;7355.5,30983.3;7255.5,30983.3;7255.5,31033.3
+POLY|M-EAD|10377.6,71997.7;10420.1,71797.7;10735.1,71797.7;10777.6,71997.7;10377.6,71997.7
+POLY|M-EAD|10377.6,71997.7;10377.6,72578.5;10777.6,72578.5;10777.6,71997.7;10377.6,71997.7
+POLY|M-EAD|10377.6,71298.4;10777.6,71298.4;10735.1,71498.4;10420.1,71498.4;10377.6,71298.4
+POLY|M-EAD|10777.6,71297.9;10377.6,71297.9;10377.6,67134.4;10777.6,67134.4;10777.6,71297.9
+POLY|M-EAD|10177.6,73178.5;1907.4,73178.5;1907.4,72778.5;10177.6,72778.5;10177.6,73178.5
+POLY|M-EAD|1707.4,72778.5;1707.4,73378.5;1907.4,73178.5;1907.4,72778.5;1707.4,72778.5
+POLY|M-EAD|3763.9,14381.5;3463.9,14381.5;3463.9,23665.9;3763.9,23665.9;3763.9,14381.5
+POLY|M-EAD|3463.9,14391.0;3763.9,14391.0;3771.4,14233.5;3456.4,14233.5;3463.9,14391.0
+POLY|M-EAD|3763.9,13776.7;3763.9,12399.9;3463.9,12399.9;3463.9,13776.7;3763.9,13776.7
+POLY|M-EAD|3763.9,13776.7;3771.4,13934.2;3456.4,13934.2;3463.9,13776.7;3763.9,13776.7
+POLY|M-EAD|3313.9,12249.9;3313.9,11949.9;1789.4,11949.9;1789.4,12249.9;3313.9,12249.9
+POLY|M-EAD|3763.9,23815.9;3313.9,23815.9;3463.9,23665.9;3763.9,23665.9;3763.9,23815.9
+POLY|M-EAD|3780.5,23815.9;3880.5,23815.9;3880.5,24065.9;3780.5,24115.9;3780.5,23815.9
+POLY|M-EAD|3780.5,23815.9;1075.3,23815.9;1075.3,24115.9;3780.5,24115.9;3780.5,23815.9
+POLY|M-EAD|30577.4,46399.7;30577.4,46799.7;35941.9,46799.7;35941.9,46399.7;30577.4,46399.7
+POLY|M-EAD|41569.4,49221.2;41513.9,49138.0;40381.9,48580.0;40281.7,48430.1;40531.1,48263.3;40586.7,48346.5;41718.6,48904.5;41818.8,49054.4;41569.4,49221.2
+POLY|M-OAD|3640.6,68465.8;3724.0,67965.8;3557.3,67965.8;3640.6,68465.8
+POLY|M-OAD|12175.3,72040.8;12351.6,71565.6;12187.9,71534.1;12175.3,72040.8
+POLY|M-OAD|43971.0,45881.1;43887.6,46381.1;44054.3,46381.1;43971.0,45881.1
+POLY|M-OAD|5875.3,695.0;6375.3,778.3;6375.3,611.7;5875.3,695.0
+POLY|M-OAD|11095.3,11205.2;11095.3,11004.5;10093.8,11004.5;10093.8,11205.2;11095.3,11205.2
+POLY|M-OAD|9698.7,10864.3;9698.7,11345.4;8600.7,11345.4;8600.7,10864.3;9698.7,10864.3
+POLY|M-OAD|31575.3,47741.1;36157.0,47741.1;31829.7,50633.5;31683.6,50009.4;31595.6,49336.2;31575.3,47741.1
+POLY|M-OAD|5674.7,-690.9;5474.0,-690.9;5474.0,1297.9;5674.7,1297.9;5674.7,-690.9
+POLY|M-OAD|5333.8,1593.2;5814.9,1593.2;5814.9,2691.2;5333.8,2691.2;5333.8,1593.2
+POLY|M-EAD|10382.3,87123.3;13546.0,85008.7;13175.6,84454.4;10011.8,86569.1;10382.3,87123.3
+POLY|M-EAD|10011.8,86569.1;9641.3,86014.8;12805.1,83900.1;13175.6,84454.4;10011.8,86569.1
+POLY|M-EAD|9641.3,86014.8;12805.1,83900.1;13546.0,85008.7;10382.3,87123.3;9641.3,86014.8
+POLY|M-OAD|11446.0,73891.5;11446.0,74691.5;11245.3,74691.5;11245.3,73891.5;11446.0,73891.5
+POLY|M-EAD|-4088.9,78851.1;-283.4,78851.1;-283.4,78184.5;-4088.9,78184.5;-4088.9,78851.1
+POLY|M-EAD|-4088.9,78184.5;-4088.9,77517.8;-283.4,77517.8;-283.4,78184.5;-4088.9,78184.5
+POLY|M-EAD|-4088.9,77517.8;-283.4,77517.8;-283.4,78851.1;-4088.9,78851.1;-4088.9,77517.8
+POLY|M-EAD|13405.9,81020.0;13094.0,81228.4;13302.5,81540.3;13614.4,81331.9;13405.9,81020.0
+POLY|M-EAD|8925.3,77345.7;8550.2,77345.7;8550.2,77720.8;8925.3,77720.8;8925.3,77345.7
+POLY|M-EAD|6069.0,71665.7;5693.9,71665.7;5693.9,72040.8;6069.0,72040.8;6069.0,71665.7
+POLY|M-EAD|-4109.0,68520.5;-303.6,68520.5;-303.6,67853.8;-4109.0,67853.8;-4109.0,68520.5
+POLY|M-EAD|-4109.0,67853.8;-4109.0,67187.2;-303.6,67187.2;-303.6,67853.8;-4109.0,67853.8
+POLY|M-EAD|-4109.0,67187.2;-303.6,67187.2;-303.6,68520.5;-4109.0,68520.5;-4109.0,67187.2
+POLY|M-OAD|3435.5,68465.8;3935.5,68465.8;3935.5,68666.5;3435.5,68666.5;3435.5,68465.8
+POLY|M-OAD|3843.0,68423.7;3938.6,68368.5;3909.5,68368.5;3909.5,68301.3;3843.0,68339.7;3776.4,68301.3;3776.4,68368.5;3747.3,68368.5;3843.0,68423.7
+POLY|M-OAD|3511.9,68423.7;3416.2,68368.5;3445.3,68368.5;3445.3,68301.3;3511.9,68339.7;3578.5,68301.3;3578.5,68368.5;3607.6,68368.5;3511.9,68423.7
+POLY|M-EAD|8550.4,68090.7;8175.3,68090.7;8175.3,68465.8;8550.4,68465.8;8550.4,68090.7
+POLY|M-EAD|11445.1,68599.8;15250.6,68599.8;15250.6,67933.1;11445.1,67933.1;11445.1,68599.8
+POLY|M-EAD|11445.1,67933.1;11445.1,67266.4;15250.6,67266.4;15250.6,67933.1;11445.1,67933.1
+POLY|M-EAD|11445.1,67266.4;15250.6,67266.4;15250.6,68599.8;11445.1,68599.8;11445.1,67266.4
+POLY|M-OAD|12175.3,72241.5;11475.3,72241.5;11475.3,72040.8;12175.3,72040.8;12175.3,72241.5
+POLY|M-OAD|11659.8,72283.6;11564.1,72338.8;11593.2,72338.8;11593.2,72406.0;11659.8,72367.6;11726.4,72406.0;11726.4,72338.8;11755.5,72338.8;11659.8,72283.6
+POLY|M-OAD|11990.8,72283.6;12086.5,72338.8;12057.4,72338.8;12057.4,72406.0;11990.8,72367.6;11924.3,72406.0;11924.3,72338.8;11895.2,72338.8;11990.8,72283.6
+POLY|M-EAD|28091.1,45211.4;31896.5,45211.4;31896.5,44544.7;28091.1,44544.7;28091.1,45211.4
+POLY|M-EAD|28091.1,44544.7;28091.1,43878.0;31896.5,43878.0;31896.5,44544.7;28091.1,44544.7
+POLY|M-EAD|28091.1,43878.0;31896.5,43878.0;31896.5,45211.4;28091.1,45211.4;28091.1,43878.0
+POLY|M-EAD|830.5,30511.7;4635.9,30511.7;4635.9,29845.1;830.5,29845.1;830.5,30511.7
+POLY|M-EAD|830.5,29845.1;830.5,29178.4;4635.9,29178.4;4635.9,29845.1;830.5,29845.1
+POLY|M-EAD|830.5,29178.4;4635.9,29178.4;4635.9,30511.7;830.5,30511.7;830.5,29178.4
+POLY|M-EAD|-4291.8,16785.3;-486.3,16785.3;-486.3,16118.6;-4291.8,16118.6;-4291.8,16785.3
+POLY|M-EAD|-4291.8,16118.6;-4291.8,15452.0;-486.3,15452.0;-486.3,16118.6;-4291.8,16118.6
+POLY|M-EAD|-4291.8,15452.0;-486.3,15452.0;-486.3,16785.3;-4291.8,16785.3;-4291.8,15452.0
+POLY|M-OAD|9325.3,13905.7;9325.3,14405.7;9124.7,14405.7;9124.7,13905.7;9325.3,13905.7
+POLY|M-OAD|9367.4,14313.1;9422.7,14408.8;9422.7,14379.7;9489.8,14379.7;9451.4,14313.1;9489.8,14246.5;9422.7,14246.5;9422.7,14217.5;9367.4,14313.1
+POLY|M-OAD|9367.4,13982.1;9422.7,13886.4;9422.7,13915.5;9489.8,13915.5;9451.4,13982.1;9489.8,14048.7;9422.7,14048.7;9422.7,14077.8;9367.4,13982.1
+POLY|M-EAD|8428.6,7301.0;8432.8,7313.6;8445.4,7317.8;8538.0,7317.8;8550.6,7313.6;8559.0,7301.0;8559.0,7174.8;8550.6,7162.1;8538.0,7157.9;8445.4,7157.9;8432.8,7162.1;8428.6,7174.8;8428.6,7301.0
+POLY|M-EAD|8538.0,7044.3;8449.6,7044.3;8449.6,7136.9;8538.0,7136.9;8538.0,7044.3
+POLY|M-EAD|28590.5,50806.0;28215.3,50806.0;28215.3,51181.2;28590.5,51181.2;28590.5,50806.0
+POLY|M-EAD|3735.8,10805.4;7541.3,10805.4;7541.3,10138.8;3735.8,10138.8;3735.8,10805.4
+POLY|M-EAD|3735.8,10138.8;3735.8,9472.1;7541.3,9472.1;7541.3,10138.8;3735.8,10138.8
+POLY|M-EAD|3735.8,9472.1;7541.3,9472.1;7541.3,10805.4;3735.8,10805.4;3735.8,9472.1
+POLY|M-EAD|7814.6,5440.2;8814.6,5440.2;8814.6,5640.8;7814.6,5640.8;7814.6,5440.2
+POLY|M-EAD|7918.3,5170.1;7822.7,5225.3;7851.7,5225.3;7851.7,5292.5;7918.3,5254.1;7984.9,5292.6;7984.9,5225.4;8014.0,5225.4;7918.3,5170.1
+POLY|M-EAD|8324.5,5170.1;8228.8,5225.3;8257.9,5225.3;8257.8,5292.5;8324.4,5254.1;8391.0,5292.6;8391.0,5225.4;8420.1,5225.4;8324.5,5170.1
+POLY|M-EAD|8749.8,5170.1;8654.1,5225.3;8683.2,5225.3;8683.2,5292.5;8749.8,5254.1;8816.3,5292.6;8816.4,5225.4;8845.4,5225.4;8749.8,5170.1
+POLY|M-EAD|3350.5,10890.7;2975.3,10890.7;2975.3,11265.8;3350.5,11265.8;3350.5,10890.7
+POLY|M-OAD|11095.3,11405.8;10095.3,11405.8;10095.3,11205.2;11095.3,11205.2;11095.3,11405.8
+POLY|M-OAD|10991.6,11507.9;11087.3,11563.2;11058.2,11563.2;11058.2,11630.4;10991.6,11591.9;10925.0,11630.4;10925.0,11563.2;10895.9,11563.2;10991.6,11507.9
+POLY|M-OAD|10585.5,11507.9;10681.1,11563.2;10652.1,11563.2;10652.1,11630.4;10585.5,11591.9;10518.9,11630.4;10518.9,11563.2;10489.8,11563.2;10585.5,11507.9
+POLY|M-OAD|10160.1,11507.9;10255.8,11563.2;10226.7,11563.2;10226.8,11630.4;10160.2,11591.9;10093.6,11630.4;10093.6,11563.2;10064.5,11563.2;10160.1,11507.9
+POLY|M-EAD|37504.7,45211.4;41310.1,45211.4;41310.1,44544.7;37504.7,44544.7;37504.7,45211.4
+POLY|M-EAD|37504.7,44544.7;37504.7,43878.0;41310.1,43878.0;41310.1,44544.7;37504.7,44544.7
+POLY|M-EAD|37504.7,43878.0;41310.1,43878.0;41310.1,45211.4;37504.7,45211.4;37504.7,43878.0
+POLY|M-OAD|43675.3,45740.8;44175.3,45740.8;44175.3,45941.5;43675.3,45941.5;43675.3,45740.8
+POLY|M-OAD|43762.7,45639.6;43858.4,45584.3;43829.3,45584.3;43829.3,45517.1;43762.7,45555.6;43696.2,45517.1;43696.2,45584.3;43667.1,45584.3;43762.7,45639.6
+POLY|M-OAD|44065.3,45639.6;44161.0,45584.3;44131.9,45584.3;44131.9,45517.1;44065.3,45555.6;43998.7,45517.1;43998.7,45584.3;43969.6,45584.3;44065.3,45639.6
+POLY|M-EAD|11620.5,40728.8;11245.3,40728.8;11245.3,41103.9;11620.5,41103.9;11620.5,40728.8
+POLY|M-EAD|39150.5,47331.2;38775.3,47331.2;38775.3,47706.4;39150.5,47706.4;39150.5,47331.2
+POLY|M-OAD|11589.5,74437.7;11644.8,74533.4;11644.8,74504.3;11712.0,74504.3;11673.5,74437.7;11712.0,74371.1;11644.8,74371.1;11644.8,74342.0;11589.5,74437.7
+POLY|M-OAD|11589.5,74106.7;11644.8,74011.0;11644.8,74040.1;11712.0,74040.1;11673.5,74106.7;11712.0,74173.3;11644.8,74173.3;11644.8,74202.3;11589.5,74106.7
+POLY|M-OAD|11508.7,77965.7;11953.3,78630.8;11786.5,78742.3;11341.9,78077.2;11508.7,77965.7
+POLY|M-OAD|11993.2,78298.8;12092.3,78347.7;12076.1,78323.5;12132.0,78286.1;12063.0,78252.1;12058.0,78175.4;12002.1,78212.8;11986.0,78188.6;11993.2,78298.8
+POLY|M-OAD|11809.3,78023.6;11802.0,77913.4;11818.2,77937.5;11874.0,77900.2;11879.1,77976.9;11948.1,78010.9;11892.2,78048.3;11908.3,78072.4;11809.3,78023.6
+POLY|M-EAD|1181.5,11405.8;806.4,11405.8;806.4,11781.0;1181.5,11781.0;1181.5,11405.8
+POLY|M-EAD|6330.4,4572.3;10135.8,4572.3;10135.8,3905.7;6330.4,3905.7;6330.4,4572.3
+POLY|M-EAD|6330.4,3905.7;6330.4,3239.0;10135.8,3239.0;10135.8,3905.7;6330.4,3905.7
+POLY|M-EAD|6330.4,3239.0;10135.8,3239.0;10135.8,4572.3;6330.4,4572.3;6330.4,3239.0
+POLY|M-EAD|1174.3,5065.7;799.2,5065.7;799.2,5440.8;1174.3,5440.8;1174.3,5065.7
+POLY|M-OAD|5875.3,-690.9;5875.3,1309.1;5674.7,1309.1;5674.7,-690.9;5875.3,-690.9
+POLY|M-OAD|5976.3,1127.3;6031.5,1223.0;6031.5,1193.9;6098.7,1193.9;6060.3,1127.3;6098.7,1060.7;6031.5,1060.7;6031.6,1031.6;5976.3,1127.3
+POLY|M-EAD|5675.3,4640.8;5875.3,4640.8;5875.3,5440.8;5675.3,5440.8;5675.3,4640.8
+POLY|M-EAD|6104.2,4768.4;6048.9,4672.7;6048.9,4701.8;5981.7,4701.8;6020.2,4768.4;5981.7,4835.0;6048.9,4835.0;6048.9,4864.1;6104.2,4768.4
+POLY|M-EAD|6104.2,5257.0;6048.9,5161.3;6048.9,5190.4;5981.7,5190.4;6020.2,5257.0;5981.7,5323.6;6048.9,5323.6;6048.9,5352.7;6104.2,5257.0
+POLY|M-OAD|5976.3,565.0;6031.5,660.7;6031.5,631.6;6098.7,631.6;6060.3,565.0;6098.7,498.4;6031.5,498.4;6031.6,469.4;5976.3,565.0
+POLY|M-OAD|5976.3,2.7;6031.5,98.4;6031.5,69.3;6098.7,69.3;6060.3,2.7;6098.7,-63.8;6031.5,-63.9;6031.6,-92.9;5976.3,2.7
+POLY|M-OAD|5976.3,-559.6;6031.5,-463.9;6031.5,-493.0;6098.7,-493.0;6060.3,-559.6;6098.7,-626.1;6031.5,-626.2;6031.6,-655.2;5976.3,-559.6
+POLY|M-EAD|69832.9,15610.8;69645.3,15610.8;69645.3,15798.4;69832.9,15798.4;69832.9,15610.8
+POLY|M-OAD|9930.5,83011.7;9936.2,83004.4;9933.7,82995.4;9897.7,82941.5;9890.3,82935.8;9879.7,82935.8;9806.3,82984.9;9802.2,82994.7;9804.7,83003.7;9840.7,83057.6;9848.0,83063.3;9857.0,83060.8;9930.5,83011.7
+POLY|M-OAD|9738.6,83047.9;9772.9,83099.3;9826.8,83063.3;9792.4,83011.9;9738.6,83047.9
+POLY|M-OAD|3170.1,76903.5;3178.9,76906.4;3181.8,76915.3;3181.8,76980.1;3178.9,76988.9;3170.1,76994.8;3081.7,76994.8;3072.9,76988.9;3069.9,76980.1;3069.9,76915.3;3072.9,76906.4;3081.7,76903.5;3170.1,76903.5
+POLY|M-OAD|2990.4,76980.1;2990.4,76918.2;3055.2,76918.2;3055.2,76980.1;2990.4,76980.1
+POLY|M-OAD|2253.8,69199.4;2262.6,69202.3;2265.6,69211.1;2265.6,69275.9;2262.6,69284.8;2253.8,69290.7;2165.4,69290.7;2156.6,69284.8;2153.7,69275.9;2153.7,69211.1;2156.6,69202.3;2165.4,69199.4;2253.8,69199.4
+POLY|M-OAD|2074.1,69275.9;2074.1,69214.1;2138.9,69214.1;2138.9,69275.9;2074.1,69275.9
+POLY|M-EAD|9333.1,83692.3;9427.9,83628.9;9122.3,83171.6;9027.4,83235.0;9333.1,83692.3
+POLY|M-EAD|9027.4,83235.0;9122.3,83171.6;9427.9,83628.9;9333.1,83692.3;9027.4,83235.0
+POLY|M-EAD|1907.4,77221.2;2021.5,77221.2;2021.5,76671.2;1907.4,76671.2;1907.4,77221.2
+POLY|M-EAD|1907.4,76671.2;2021.5,76671.2;2021.5,77221.2;1907.4,77221.2;1907.4,76671.2
+POLY|M-EAD|1307.4,71658.3;1307.4,71544.2;1007.4,71544.2;1007.4,71658.3;1307.4,71658.3
+POLY|M-EAD|1007.4,71658.3;1007.4,71544.2;1307.4,71544.2;1307.4,71658.3;1007.4,71658.3
+POLY|M-EAD|30336.4,49967.8;30332.9,49955.0;30341.0,49944.5;30417.9,49893.0;30430.8,49889.4;30444.8,49895.2;30515.0,50000.1;30515.0,50015.3;30506.9,50025.8;30430.0,50077.3;30417.2,50080.8;30406.6,50072.7;30336.4,49967.8
+POLY|M-EAD|30570.1,50120.2;30496.7,50169.3;30445.2,50092.4;30518.6,50043.3;30570.1,50120.2
+POLY|M-EAD|34665.8,56779.7;34729.2,56874.6;35144.9,56596.7;35081.5,56501.8;34665.8,56779.7
+POLY|M-EAD|35081.5,56501.8;35144.9,56596.7;34729.2,56874.6;34665.8,56779.7;35081.5,56501.8
+POLY|M-EAD|40149.5,48039.6;40147.1,48030.7;40152.8,48023.3;40206.6,47987.2;40215.6,47984.8;40225.4,47988.8;40274.6,48062.3;40274.6,48072.9;40268.9,48080.2;40215.0,48116.3;40206.1,48118.8;40198.7,48113.1;40149.5,48039.6
+POLY|M-EAD|40313.1,48146.3;40261.7,48180.7;40225.7,48126.9;40277.1,48092.5;40313.1,48146.3
+POLY|M-EAD|42631.2,50269.8;42567.8,50175.0;42318.4,50341.7;42381.8,50436.5;42631.2,50269.8
+POLY|M-EAD|42381.8,50436.5;42318.4,50341.7;42567.8,50175.0;42631.2,50269.8;42381.8,50436.5
+POLY|M-EAD|7132.7,34239.7;6978.0,34239.7;6978.0,34238.3;7132.7,34238.3;7132.7,34239.7
+POLY|M-EAD|7132.7,34422.5;7132.7,34423.9;6978.0,34423.9;6978.0,34422.5;7132.7,34422.5
+POLY|M-EAD|7125.1,34154.8;7105.3,34102.3;7005.3,34102.3;6985.6,34154.8;7125.1,34154.8
+POLY|M-EAD|6869.5,34334.8;6838.6,34388.3;6838.6,34372.1;6800.9,34372.1;6822.5,34334.8;6800.9,34297.5;6838.6,34297.5;6838.6,34281.2;6869.5,34334.8
+POLY|M-EAD|7232.8,34334.8;7263.7,34388.3;7263.7,34372.1;7301.3,34372.1;7279.8,34334.8;7301.3,34297.5;7263.7,34297.5;7263.7,34281.2;7232.8,34334.8
+POLY|M-EAD|7053.9,34508.0;7000.3,34538.9;7016.6,34538.9;7016.6,34576.5;7053.9,34555.0;7091.2,34576.5;7091.2,34538.9;7107.4,34538.9;7053.9,34508.0
+POLY|M-EAD|7132.6,33412.6;6977.9,33412.6;6977.9,33414.0;7132.6,33414.0;7132.6,33412.6
+POLY|M-EAD|7132.6,33229.7;7132.6,33228.3;6977.9,33228.3;6977.9,33229.7;7132.6,33229.7
+POLY|M-EAD|7125.0,33497.5;7105.2,33550.0;7005.2,33550.0;6985.5,33497.5;7125.0,33497.5
+POLY|M-EAD|6869.4,33317.5;6838.4,33263.9;6838.4,33280.2;6800.8,33280.2;6822.3,33317.5;6800.8,33354.8;6838.4,33354.8;6838.4,33371.1;6869.4,33317.5
+POLY|M-EAD|7232.7,33317.5;7263.6,33263.9;7263.6,33280.2;7301.2,33280.2;7279.7,33317.5;7301.2,33354.8;7263.6,33354.8;7263.6,33371.1;7232.7,33317.5
+POLY|M-EAD|7053.8,33144.3;7000.2,33113.4;7016.5,33113.4;7016.5,33075.7;7053.8,33097.3;7091.0,33075.7;7091.0,33113.4;7107.3,33113.4;7053.8,33144.3
+POLY|M-EAD|8082.6,32044.3;7927.9,32044.3;7927.9,32042.9;8082.6,32042.9;8082.6,32044.3
+POLY|M-EAD|8082.6,32227.1;8082.6,32228.6;7927.9,32228.6;7927.9,32227.1;8082.6,32227.1
+POLY|M-EAD|8075.0,31959.4;8055.2,31906.9;7955.2,31906.9;7935.5,31959.4;8075.0,31959.4
+POLY|M-EAD|7819.4,32139.4;7788.4,32193.0;7788.4,32176.7;7750.8,32176.7;7772.3,32139.4;7750.8,32102.1;7788.4,32102.1;7788.4,32085.8;7819.4,32139.4
+POLY|M-EAD|8182.7,32139.4;8213.6,32193.0;8213.6,32176.7;8251.2,32176.7;8229.7,32139.4;8251.2,32102.1;8213.6,32102.1;8213.6,32085.8;8182.7,32139.4
+POLY|M-EAD|8003.8,32312.6;7950.2,32343.5;7966.5,32343.5;7966.5,32381.1;8003.8,32359.6;8041.1,32381.1;8041.1,32343.5;8057.3,32343.5;8003.8,32312.6
+POLY|M-EAD|7382.8,29887.3;7228.1,29887.3;7228.1,29888.7;7382.8,29888.7;7382.8,29887.3
+POLY|M-EAD|7382.8,29704.5;7382.8,29703.1;7228.1,29703.1;7228.1,29704.5;7382.8,29704.5
+POLY|M-EAD|7375.2,29972.3;7355.5,30024.7;7255.5,30024.7;7235.7,29972.3;7375.2,29972.3
+POLY|M-EAD|7119.6,29792.3;7088.7,29738.7;7088.7,29755.0;7051.1,29755.0;7072.6,29792.3;7051.1,29829.6;7088.7,29829.6;7088.7,29845.8;7119.6,29792.3
+POLY|M-EAD|7482.9,29792.3;7513.8,29738.7;7513.8,29755.0;7551.5,29755.0;7529.9,29792.3;7551.5,29829.6;7513.8,29829.6;7513.8,29845.8;7482.9,29792.3
+POLY|M-EAD|7304.0,29619.1;7250.4,29588.1;7266.7,29588.1;7266.7,29550.5;7304.0,29572.0;7341.3,29550.5;7341.3,29588.1;7357.6,29588.1;7304.0,29619.1
+POLY|M-EAD|8602.8,29887.3;8448.1,29887.3;8448.1,29888.7;8602.8,29888.7;8602.8,29887.3
+POLY|M-EAD|8602.8,29704.5;8602.8,29703.1;8448.1,29703.1;8448.1,29704.5;8602.8,29704.5
+POLY|M-EAD|8595.2,29972.3;8575.5,30024.7;8475.5,30024.7;8455.7,29972.3;8595.2,29972.3
+POLY|M-EAD|8339.6,29792.3;8308.7,29738.7;8308.7,29755.0;8271.1,29755.0;8292.6,29792.3;8271.1,29829.6;8308.7,29829.6;8308.7,29845.8;8339.6,29792.3
+POLY|M-EAD|8702.9,29792.3;8733.8,29738.7;8733.8,29755.0;8771.5,29755.0;8749.9,29792.3;8771.5,29829.6;8733.8,29829.6;8733.8,29845.8;8702.9,29792.3
+POLY|M-EAD|8524.0,29619.1;8470.4,29588.1;8486.7,29588.1;8486.7,29550.5;8524.0,29572.0;8561.3,29550.5;8561.3,29588.1;8577.6,29588.1;8524.0,29619.1
+POLY|M-OAD|10534.9,71557.1;10537.8,71548.3;10546.6,71545.4;10611.4,71545.4;10620.3,71548.3;10626.2,71557.1;10626.2,71645.5;10620.3,71654.3;10611.4,71657.3;10546.6,71657.3;10537.8,71654.3;10534.9,71645.5;10534.9,71557.1
+POLY|M-OAD|10611.4,71736.8;10549.6,71736.8;10549.6,71672.0;10611.4,71672.0;10611.4,71736.8
+POLY|M-EAD|1907.4,73176.3;2021.5,73176.3;2021.5,72778.5;1907.4,72778.5;1907.4,73176.3
+POLY|M-EAD|1907.4,72778.5;2021.5,72778.5;2021.5,73176.3;1907.4,73176.3;1907.4,72778.5
+POLY|M-OAD|3571.2,13992.9;3574.2,13984.1;3583.0,13981.1;3647.8,13981.1;3656.6,13984.1;3662.5,13992.9;3662.5,14081.3;3656.6,14090.1;3647.8,14093.0;3583.0,14093.0;3574.2,14090.1;3571.2,14081.3;3571.2,13992.9
+POLY|M-OAD|3647.8,14172.6;3585.9,14172.6;3585.9,14107.8;3647.8,14107.8;3647.8,14172.6
+POLY|M-EAD|3463.9,14583.8;3463.9,14697.9;3763.9,14697.9;3763.9,14583.8;3463.9,14583.8
+POLY|M-EAD|3763.9,14583.8;3763.9,14697.9;3463.9,14697.9;3463.9,14583.8;3763.9,14583.8
+POLY|M-EAD|3798.0,8983.6;3893.0,9040.0;3863.9,9039.6;3863.1,9106.8;3797.0,9067.6;3729.9,9105.2;3730.7,9038.0;3701.6,9037.7;3798.0,8983.6
+POLY|M-EAD|4348.3,8655.2;4404.7,8560.2;4404.4,8589.3;4471.6,8590.1;4432.3,8656.2;4470.0,8723.2;4402.8,8722.4;4402.4,8751.5;4348.3,8655.2
+POLY|M-EAD|3245.6,8655.2;3189.2,8560.2;3189.6,8589.3;3122.4,8590.1;3161.6,8656.2;3123.9,8723.2;3191.1,8722.4;3191.5,8751.5;3245.6,8655.2
+POLY|M-EAD|3798.0,8335.2;3893.0,8278.8;3863.9,8279.2;3863.1,8212.0;3797.0,8251.2;3729.9,8213.6;3730.7,8280.8;3701.6,8281.2;3798.0,8335.2
+POLY|M-EAD|8938.8,10359.9;8995.2,10264.9;8994.8,10294.0;9062.0,10294.8;9022.8,10360.9;9060.4,10428.0;8993.2,10427.2;8992.9,10456.2;8938.8,10359.9
+POLY|M-EAD|8610.4,9809.5;8515.4,9753.2;8544.5,9753.5;8545.3,9686.3;8611.4,9725.6;8678.4,9687.9;8677.6,9755.1;8706.7,9755.4;8610.4,9809.5
+POLY|M-EAD|8610.4,10912.3;8515.4,10968.7;8544.5,10968.3;8545.3,11035.5;8611.4,10996.3;8678.4,11033.9;8677.6,10966.8;8706.7,10966.4;8610.4,10912.3
+POLY|M-EAD|8290.4,10359.9;8234.0,10264.9;8234.4,10294.0;8167.2,10294.8;8206.4,10360.9;8168.8,10428.0;8236.0,10427.2;8236.4,10456.2;8290.4,10359.9
+POLY|M-EAD|3863.6,13173.6;3920.0,13078.6;3919.6,13107.7;3986.8,13108.5;3947.6,13174.6;3985.2,13241.6;3918.0,13240.8;3917.7,13269.9;3863.6,13173.6
+POLY|M-EAD|3600.9,12927.6;3695.9,12871.2;3666.8,12871.5;3666.0,12804.3;3599.9,12843.6;3532.8,12806.0;3533.6,12873.2;3504.6,12873.5;3600.9,12927.6
+POLY|M-EAD|3600.9,13428.0;3695.9,13484.4;3666.8,13484.1;3666.0,13551.2;3599.9,13512.0;3532.8,13549.6;3533.6,13482.4;3504.6,13482.1;3600.9,13428.0
+POLY|M-EAD|3336.1,13173.6;3279.8,13078.6;3280.1,13107.7;3212.9,13108.5;3252.2,13174.6;3214.5,13241.6;3281.7,13240.8;3282.0,13269.9;3336.1,13173.6
+POLY|M-EAD|2253.2,12095.7;2309.5,12000.7;2309.2,12029.8;2376.4,12030.6;2337.2,12096.7;2374.8,12163.7;2307.6,12163.0;2307.3,12192.0;2253.2,12095.7
+POLY|M-EAD|1990.5,11849.7;2085.5,11793.3;2056.4,11793.6;2055.6,11726.5;1989.4,11765.7;1922.4,11728.1;1923.2,11795.3;1894.1,11795.6;1990.5,11849.7
+POLY|M-EAD|1990.5,12350.1;2085.5,12406.5;2056.4,12406.2;2055.6,12473.4;1989.4,12434.1;1922.4,12471.7;1923.2,12404.5;1894.1,12404.2;1990.5,12350.1
+POLY|M-EAD|1725.7,12095.7;1669.3,12000.7;1669.7,12029.8;1602.5,12030.6;1641.7,12096.7;1604.1,12163.7;1671.3,12163.0;1671.6,12192.0;1725.7,12095.7
+POLY|M-EAD|39302.7,46221.8;39296.7,46111.5;39312.5,46135.9;39368.8,46099.2;39373.0,46175.9;39441.6,46210.7;39385.3,46247.4;39401.2,46271.8;39302.7,46221.8
+POLY|M-EAD|38947.5,46163.6;38995.1,46063.9;38971.1,46080.4;38933.0,46025.0;38899.9,46094.4;38823.3,46100.5;38861.4,46155.8;38837.4,46172.3;38947.5,46163.6
+POLY|M-EAD|39226.0,46579.4;39336.3,46573.4;39311.9,46589.3;39348.6,46645.6;39271.9,46649.8;39237.1,46718.3;39200.4,46662.1;39176.0,46677.9;39226.0,46579.4
+POLY|M-EAD|38864.4,46515.4;38764.7,46467.8;38781.2,46491.7;38725.8,46529.8;38795.2,46562.9;38801.2,46639.6;38856.6,46601.5;38873.1,46625.5;38864.4,46515.4
+POLY|M-EAD|40138.1,47471.8;40132.1,47361.5;40148.0,47385.8;40204.3,47349.1;40208.5,47425.9;40277.1,47460.6;40220.8,47497.4;40236.7,47521.7;40138.1,47471.8
+POLY|M-EAD|39783.0,47413.6;39830.5,47313.8;39806.5,47330.3;39768.5,47274.9;39735.4,47344.3;39658.7,47350.4;39696.8,47405.8;39672.8,47422.2;39783.0,47413.6
+POLY|M-EAD|40061.4,47829.4;40171.7,47823.4;40147.4,47839.3;40184.1,47895.5;40107.3,47899.7;40072.5,47968.3;40035.8,47912.0;40011.5,47927.9;40061.4,47829.4
+POLY|M-EAD|39699.9,47765.3;39600.2,47717.7;39616.6,47741.7;39561.3,47779.7;39630.7,47812.8;39636.7,47889.5;39692.1,47851.5;39708.5,47875.4;39699.9,47765.3
+POLY|M-EAD|12973.9,80912.5;12967.9,80802.2;12983.8,80826.5;13040.1,80789.8;13044.3,80866.6;13112.8,80901.3;13056.6,80938.0;13072.5,80962.4;12973.9,80912.5
+POLY|M-EAD|12618.7,80854.2;12666.3,80754.5;12642.3,80771.0;12604.2,80715.6;12571.2,80785.0;12494.5,80791.1;12532.6,80846.4;12508.6,80862.9;12618.7,80854.2
+POLY|M-EAD|12897.2,81270.0;13007.5,81264.0;12983.2,81279.9;13019.9,81336.2;12943.1,81340.4;12908.3,81409.0;12871.6,81352.7;12847.2,81368.6;12897.2,81270.0
+POLY|M-EAD|12535.7,81206.0;12436.0,81158.4;12452.4,81182.4;12397.0,81220.4;12466.4,81253.5;12472.4,81330.2;12527.8,81292.1;12544.3,81316.1;12535.7,81206.0
+POLY|M-EAD|10793.1,82375.7;10787.0,82265.4;10802.9,82289.8;10859.2,82253.0;10863.4,82329.8;10932.0,82364.6;10875.7,82401.3;10891.6,82425.7;10793.1,82375.7
+POLY|M-EAD|10437.9,82317.5;10485.4,82217.8;10461.5,82234.2;10423.4,82178.9;10390.3,82248.3;10313.6,82254.3;10351.7,82309.7;10327.7,82326.2;10437.9,82317.5
+POLY|M-EAD|10716.3,82733.3;10826.7,82727.3;10802.3,82743.2;10839.0,82799.5;10762.2,82803.6;10727.4,82872.2;10690.7,82815.9;10666.4,82831.8;10716.3,82733.3
+POLY|M-EAD|10354.8,82669.2;10255.1,82621.6;10271.6,82645.6;10216.2,82683.7;10285.6,82716.8;10291.6,82793.4;10347.0,82755.4;10363.4,82779.4;10354.8,82669.2
+POLY|M-EAD|8604.8,76930.3;8660.0,76834.6;8660.0,76863.7;8727.2,76863.6;8688.8,76930.2;8727.3,76996.8;8660.1,76996.9;8660.1,77025.9;8604.8,76930.3
+POLY|M-EAD|8339.0,76687.6;8433.3,76630.0;8404.2,76630.8;8402.5,76563.6;8336.9,76603.7;8269.4,76566.9;8271.1,76634.1;8242.0,76634.8;8339.0,76687.6
+POLY|M-EAD|8345.3,77188.0;8441.0,77243.2;8412.0,77243.2;8412.0,77310.4;8345.4,77272.0;8278.8,77310.5;8278.8,77243.3;8249.7,77243.3;8345.3,77188.0
+POLY|M-EAD|8077.4,76937.0;8019.8,76842.7;8020.5,76871.8;7953.4,76873.4;7993.4,76939.0;7956.6,77006.6;8023.8,77004.9;8024.5,77034.0;8077.4,76937.0
+POLY|M-EAD|4277.3,76930.3;4332.4,76834.6;4332.5,76863.7;4399.7,76863.6;4361.3,76930.2;4399.8,76996.8;4332.6,76996.9;4332.6,77025.9;4277.3,76930.3
+POLY|M-EAD|4011.5,76687.6;4105.8,76630.0;4076.7,76630.8;4075.0,76563.6;4009.4,76603.7;3941.9,76566.9;3943.5,76634.1;3914.5,76634.8;4011.5,76687.6
+POLY|M-EAD|4017.8,77188.0;4113.5,77243.2;4084.4,77243.2;4084.5,77310.4;4017.9,77272.0;3951.3,77310.5;3951.3,77243.3;3922.2,77243.3;4017.8,77188.0
+POLY|M-EAD|3749.9,76937.0;3692.3,76842.7;3693.0,76871.8;3625.8,76873.4;3665.9,76939.0;3629.1,77006.6;3696.3,77004.9;3697.0,77034.0;3749.9,76937.0
+POLY|M-EAD|7359.4,69226.2;7414.6,69130.5;7414.6,69159.6;7481.8,69159.5;7443.4,69226.1;7481.9,69292.7;7414.7,69292.7;7414.7,69321.8;7359.4,69226.2
+POLY|M-EAD|7093.6,68983.5;7187.9,68925.9;7158.8,68926.6;7157.1,68859.5;7091.5,68899.6;7024.0,68862.8;7025.7,68930.0;6996.6,68930.7;7093.6,68983.5
+POLY|M-EAD|7099.9,69483.9;7195.6,69539.1;7166.5,69539.1;7166.6,69606.3;7100.0,69567.9;7033.4,69606.4;7033.4,69539.2;7004.3,69539.2;7099.9,69483.9
+POLY|M-EAD|6832.0,69232.9;6774.4,69138.6;6775.1,69167.7;6707.9,69169.3;6748.0,69234.9;6711.2,69302.4;6778.4,69300.8;6779.1,69329.9;6832.0,69232.9
+POLY|M-EAD|3900.3,69226.2;3955.5,69130.5;3955.5,69159.6;4022.7,69159.5;3984.3,69226.1;4022.8,69292.7;3955.6,69292.7;3955.6,69321.8;3900.3,69226.2
+POLY|M-EAD|3634.5,68983.5;3728.8,68925.9;3699.7,68926.6;3698.0,68859.5;3632.4,68899.6;3564.9,68862.8;3566.6,68930.0;3537.5,68930.7;3634.5,68983.5
+POLY|M-EAD|3640.9,69483.9;3736.5,69539.1;3707.5,69539.1;3707.5,69606.3;3640.9,69567.9;3574.3,69606.4;3574.3,69539.2;3545.2,69539.2;3640.9,69483.9
+POLY|M-EAD|3372.9,69232.9;3315.3,69138.6;3316.0,69167.7;3248.9,69169.3;3288.9,69234.9;3252.1,69302.4;3319.3,69300.8;3320.0,69329.9;3372.9,69232.9
+POLY|M-EAD|10841.1,67318.5;10896.3,67222.8;10896.3,67251.9;10963.5,67251.8;10925.1,67318.4;10963.6,67385.0;10896.4,67385.1;10896.4,67414.1;10841.1,67318.5
+POLY|M-EAD|10575.3,67075.8;10669.6,67018.2;10640.5,67019.0;10638.8,66951.8;10573.2,66991.9;10505.7,66955.1;10507.4,67022.3;10478.3,67023.0;10575.3,67075.8
+POLY|M-EAD|10581.7,67576.2;10677.4,67631.4;10648.3,67631.4;10648.3,67698.6;10581.7,67660.2;10515.1,67698.7;10515.1,67631.5;10486.0,67631.5;10581.7,67576.2
+POLY|M-EAD|10313.7,67325.2;10256.1,67230.9;10256.8,67260.0;10189.7,67261.6;10229.7,67327.2;10192.9,67394.8;10260.1,67393.1;10260.8,67422.2;10313.7,67325.2
+POLY|M-EAD|10841.1,70850.9;10896.3,70755.2;10896.3,70784.3;10963.5,70784.2;10925.1,70850.8;10963.6,70917.4;10896.4,70917.5;10896.4,70946.5;10841.1,70850.9
+POLY|M-EAD|10575.3,70608.2;10669.6,70550.6;10640.5,70551.4;10638.8,70484.2;10573.2,70524.3;10505.7,70487.5;10507.4,70554.7;10478.3,70555.4;10575.3,70608.2
+POLY|M-EAD|10581.7,71108.6;10677.4,71163.8;10648.3,71163.8;10648.3,71231.0;10581.7,71192.6;10515.1,71231.1;10515.1,71163.9;10486.0,71163.9;10581.7,71108.6
+POLY|M-EAD|10313.7,70857.6;10256.1,70763.3;10256.8,70792.4;10189.7,70794.0;10229.7,70859.6;10192.9,70927.2;10260.1,70925.5;10260.8,70954.6;10313.7,70857.6
+POLY|M-EAD|30357.2,47893.2;30412.3,47797.5;30412.3,47826.6;30479.5,47826.5;30441.2,47893.2;30479.7,47959.7;30412.5,47959.8;30412.5,47988.9;30357.2,47893.2
+POLY|M-EAD|30025.2,47140.2;30119.5,47082.6;30090.4,47083.3;30088.7,47016.1;30023.1,47056.2;29955.6,47019.4;29957.2,47086.6;29928.2,47087.3;30025.2,47140.2
+POLY|M-EAD|30031.5,48661.3;30127.2,48716.5;30098.1,48716.5;30098.2,48783.7;30031.6,48745.3;29965.0,48783.8;29965.0,48716.6;29935.9,48716.6;30031.5,48661.3
+POLY|M-EAD|29697.7,47893.2;29642.5,47797.5;29642.5,47826.6;29575.3,47826.5;29613.7,47893.2;29575.2,47959.7;29642.4,47959.8;29642.4,47988.9;29697.7,47893.2
+POLY|M-EAD|35107.0,46929.5;35202.7,46984.6;35173.6,46984.6;35173.7,47051.8;35107.1,47013.5;35040.5,47052.0;35040.5,46984.8;35011.4,46984.8;35107.0,46929.5
+POLY|M-EAD|35860.1,46597.5;35917.7,46691.8;35916.9,46662.7;35984.1,46661.0;35944.0,46595.4;35980.8,46527.9;35913.6,46529.5;35912.9,46500.5;35860.1,46597.5
+POLY|M-EAD|34338.9,46603.8;34283.7,46699.5;34283.7,46670.4;34216.5,46670.5;34254.9,46603.9;34216.4,46537.3;34283.6,46537.3;34283.6,46508.2;34338.9,46603.8
+POLY|M-EAD|35107.0,46270.0;35202.7,46214.8;35173.6,46214.8;35173.7,46147.6;35107.1,46186.0;35040.5,46147.5;35040.5,46214.7;35011.4,46214.7;35107.0,46270.0
+POLY|M-EAD|10375.3,23815.9;10375.3,24065.9;3880.5,24065.9;3880.5,23815.9;10375.3,23815.9
+LINE|M-EAD|5875.3,83040.8;8875.3,83040.8
+LINE|M-EAD|8875.3,83040.8;8875.3,82040.8
+LINE|M-EAD|5875.3,82040.8;8875.3,83040.8
+LINE|M-EAD|42925.5,51396.2;43644.5,49592.5
+LINE|M-EAD|42314.2,50481.6;44255.7,50507.1
+LINE|M-OAD|8820.0,6185.9;7647.5,6185.9
+LINE|M-OAD|5575.0,5446.3;5575.0,4123.7
+LINE|M-EAD|8377.1,7385.6;8164.6,7710.6
+LINE|M-EAD|8164.6,7710.6;8489.6,7385.6
+LINE|M-EAD|8489.6,7385.6;8814.6,7710.6
+LINE|M-EAD|8814.6,7710.6;8602.1,7385.6
+LINE|M-EAD|8377.1,6958.0;8164.6,6633.0
+LINE|M-EAD|8164.6,6633.0;8489.6,6958.0
+LINE|M-EAD|8489.6,6958.0;8814.6,6633.0
+LINE|M-EAD|8814.6,6633.0;8602.1,6958.0
+LINE|M-EAD|7005.3,33915.7;7055.3,33965.7
+LINE|M-EAD|7055.3,33965.7;7155.3,33915.7
+LINE|M-EAD|9911.8,82878.2;10031.4,82562.2
+LINE|M-EAD|10031.4,82562.2;9955.6,82943.6
+LINE|M-EAD|9955.6,82943.6;10337.1,83019.5
+LINE|M-EAD|10337.1,83019.5;9999.4,83009.1
+LINE|M-EAD|9663.8,83045.7;9326.2,83035.4
+LINE|M-EAD|9326.2,83035.4;9707.6,83111.2
+LINE|M-EAD|9707.6,83111.2;9631.8,83492.6
+LINE|M-EAD|9631.8,83492.6;9751.4,83176.6
+LINE|M-EAD|2013.2,69163.3;1855.7,69092.1
+LINE|M-EAD|1855.7,69092.1;2013.2,69242.1
+LINE|M-EAD|2013.2,69242.1;1855.7,69392.1
+LINE|M-EAD|1855.7,69392.1;2013.2,69320.8
+LINE|M-EAD|2312.5,69163.3;2470.0,69092.1
+LINE|M-EAD|2470.0,69092.1;2312.5,69242.1
+LINE|M-EAD|2312.5,69242.1;2470.0,69392.1
+LINE|M-EAD|2470.0,69392.1;2312.5,69320.8
+LINE|M-EAD|2929.5,76867.4;2654.5,76671.2
+LINE|M-EAD|2654.5,76671.2;2929.5,76946.2
+LINE|M-EAD|2929.5,76946.2;2654.5,77221.2
+LINE|M-EAD|2654.5,77221.2;2929.5,77024.9
+LINE|M-EAD|3228.8,76867.4;3503.8,76671.2
+LINE|M-EAD|3503.8,76671.2;3228.8,76946.2
+LINE|M-EAD|3228.8,76946.2;3503.8,77221.2
+LINE|M-EAD|3503.8,77221.2;3228.8,77024.9
+LINE|M-EAD|30484.8,50281.9;30509.5,50566.2
+LINE|M-EAD|30509.5,50566.2;30578.3,50219.4
+LINE|M-EAD|30578.3,50219.4;30925.1,50288.2
+LINE|M-EAD|30925.1,50288.2;30671.8,50156.8
+LINE|M-EAD|30433.9,49801.6;30436.7,49378.6
+LINE|M-EAD|30436.7,49378.6;30340.4,49864.1
+LINE|M-EAD|30340.4,49864.1;29854.9,49767.8
+LINE|M-EAD|29854.9,49767.8;30246.9,49926.7
+LINE|M-EAD|40253.4,48259.5;40281.7,48430.1
+LINE|M-EAD|40281.7,48430.1;40318.9,48215.8
+LINE|M-EAD|40318.9,48215.8;40531.1,48263.3
+LINE|M-EAD|40531.1,48263.3;40384.3,48172.0
+LINE|M-EAD|40086.7,48010.6;39939.7,47919.5
+LINE|M-EAD|39939.7,47919.5;40152.1,47966.7
+LINE|M-EAD|40152.1,47966.7;40188.9,47752.3
+LINE|M-EAD|40188.9,47752.3;40217.5,47922.8
+LINE|M-EAD|7005.3,33715.7;7055.3,33665.7
+LINE|M-EAD|7055.3,33665.7;7155.3,33715.7
+LINE|M-EAD|7955.2,31233.3;8005.2,31283.3
+LINE|M-EAD|8005.2,31283.3;8105.2,31233.3
+LINE|M-EAD|8475.5,31033.3;8525.5,30983.3
+LINE|M-EAD|8525.5,30983.3;8625.5,31033.3
+LINE|M-EAD|7255.5,31033.3;7305.5,30983.3
+LINE|M-EAD|7305.5,30983.3;7405.5,31033.3
+LINE|M-EAD|10498.8,71797.7;10377.6,71997.7
+LINE|M-EAD|10377.6,71997.7;10577.6,71797.7
+LINE|M-EAD|10577.6,71797.7;10777.6,71997.7
+LINE|M-EAD|10777.6,71997.7;10656.3,71797.7
+LINE|M-EAD|10498.8,71498.4;10377.6,71298.4
+LINE|M-EAD|10377.6,71298.4;10577.6,71498.4
+LINE|M-EAD|10577.6,71498.4;10777.6,71298.4
+LINE|M-EAD|10777.6,71298.4;10656.3,71498.4
+LINE|M-EAD|3535.2,14233.5;3463.9,14391.0
+LINE|M-EAD|3463.9,14391.0;3613.9,14233.5
+LINE|M-EAD|3613.9,14233.5;3763.9,14391.0
+LINE|M-EAD|3763.9,14391.0;3692.7,14233.5
+LINE|M-EAD|3535.2,13934.2;3463.9,13776.7
+LINE|M-EAD|3463.9,13776.7;3613.9,13934.2
+LINE|M-EAD|3613.9,13934.2;3763.9,13776.7
+LINE|M-EAD|3763.9,13776.7;3692.7,13934.2
+LINE|M-EAD|3422.0,8659.4;-618.3,8659.4
+LINE|M-EAD|8164.6,6633.0;7104.6,7563.9
+LINE|M-EAD|7104.6,7563.9;4756.3,7563.9
+LINE|M-EAD|7814.6,5640.8;-554.8,5640.8
+LINE|M-EAD|11906.8,42023.5;11906.8,43425.2
+LINE|M-EAD|11906.8,43425.2;7603.9,43425.2
+LINE|M-EAD|12175.3,42020.8;12175.3,45587.1
+LINE|M-EAD|12175.3,45587.1;7390.9,45587.1
+LINE|M-EAD|71701.4,16267.6;71701.4,14940.3
+LINE|M-EAD|71701.4,14940.3;75867.6,14940.3
+LINE|M-EAD|71303.2,16540.8;71303.2,11729.7
+LINE|M-EAD|71303.2,11729.7;76165.7,11729.7
+LINE|M-EAD|7180.5,29844.0;4597.1,29844.0
+LINE|M-EAD|9918.1,83156.4;11223.2,84957.5
+LINE|M-EAD|12872.2,81234.8;14161.2,83170.5
+LINE|M-EAD|14161.2,83170.5;18592.9,83170.5
+LINE|M-EAD|7375.3,83540.8;7375.3,86059.2
+LINE|M-EAD|7375.3,86059.2;3364.6,86059.2
+LINE|M-EAD|8440.5,83040.8;8440.5,87794.2
+LINE|M-EAD|8440.5,87794.2;3252.6,87794.2
+LINE|M-EAD|2163.1,69086.0;2163.1,67853.8
+LINE|M-EAD|2163.1,67853.8;-303.6,67853.8
+LINE|M-EAD|3074.2,76974.4;3074.2,78184.5
+LINE|M-EAD|3074.2,78184.5;-283.4,78184.5
+LINE|M-EAD|3636.8,69442.1;3636.8,70890.4
+LINE|M-EAD|3636.8,70890.4;-799.0,70890.4
+LINE|M-EAD|29677.4,48887.0;24844.2,48887.0
+LINE|M-EAD|29827.4,47577.4;27228.5,47577.4
+LINE|M-EAD|44713.6,51885.0;48328.0,57292.5
+LINE|M-EAD|43285.0,50494.3;43618.3,53637.0
+LINE|M-EAD|43618.3,53637.0;46761.5,58339.5
+LINE|M-EAD|39925.2,47627.8;38641.8,48485.6
+LINE|M-EAD|38641.8,48485.6;36996.3,46147.5
+LINE|M-EAD|975.5,23965.9;-487.0,22828.7
+LINE|M-EAD|-487.0,22828.7;-3821.0,22828.7
+LINE|M-EAD|10577.6,67184.4;10577.6,65976.9
+LINE|M-EAD|10577.6,65976.9;11522.6,65976.9
+LINE|M-EAD|3456.4,13949.9;-1010.3,13940.5
+LINE|M-EAD|-1010.3,13940.5;-1010.3,15452.0
+LINE|M-EAD|3449.9,13240.4;-1334.7,13230.9
+LINE|M-EAD|4013.7,76946.2;4013.7,80079.1
+LINE|M-EAD|4013.7,80079.1;-54.5,80079.1
+LINE|M-EAD|10500.3,24190.9;10750.3,24190.9
+LINE|M-EAD|8164.6,6633.0;8814.6,6633.0
+LINE|M-EAD|8814.6,6633.0;8164.6,6633.0
+LINE|M-EAD|7964.6,8859.4;7964.6,8459.4
+LINE|M-EAD|8414.6,8656.3;8414.6,8959.4
+LINE|M-EAD|8414.6,8959.4;8814.6,8959.4
+LINE|M-EAD|8814.6,8959.4;8814.6,8159.4
+LINE|M-EAD|8814.6,8159.4;8164.6,8159.4
+LINE|M-EAD|8164.6,8159.4;8164.6,8259.4
+LINE|M-EAD|12295.3,41940.8;12095.3,41440.8
+LINE|M-EAD|12295.3,41440.8;12095.3,41940.8
+LINE|M-EAD|71725.3,16695.8;71225.3,16495.8
+LINE|M-EAD|71225.3,16695.8;71725.3,16495.8
+LINE|M-EAD|10425.3,33715.7;10425.3,33915.7
+LINE|M-EAD|10725.3,33615.7;10525.3,33615.7
+LINE|M-EAD|5875.3,84040.8;8875.3,83040.8
+LINE|M-EAD|8875.3,84040.8;5875.3,83040.8
+LINE|M-EAD|8875.3,83280.9;8875.3,83830.9
+LINE|M-EAD|9333.1,83692.3;9027.9,83234.7
+LINE|M-EAD|1307.2,69542.1;1007.2,69542.1
+LINE|M-EAD|1457.2,69392.1;1457.2,69092.1
+LINE|M-EAD|1735.7,77613.6;1092.3,77889.4
+LINE|M-EAD|1007.4,77475.7;1707.4,77475.7
+LINE|M-EAD|3957.1,82890.8;3957.1,82190.8
+LINE|M-EAD|2992.9,82256.6;3635.7,81979.4
+LINE|M-EAD|29677.4,49183.7;30377.4,49183.7
+LINE|M-EAD|30436.6,49378.5;29855.0,49768.0
+LINE|M-EAD|45033.7,51671.0;43703.5,52560.1
+LINE|M-EAD|43703.5,52560.1;43036.6,51562.4
+LINE|M-EAD|44366.9,50673.3;43703.5,52560.1
+LINE|M-EAD|10375.3,24065.9;10375.3,23815.9
+LINE|M-EAD|10375.3,23815.9;10375.3,24065.9
+LINE|M-EAD|10375.3,24065.9;3880.5,24065.9
+LINE|M-EAD|3880.5,24065.9;3880.5,23815.9
+LINE|M-EAD|3880.5,23815.9;10375.3,23815.9
+LINE|M-EAD|10377.6,72578.5;10777.6,72578.5
+LINE|M-EAD|10177.6,73178.5;10177.6,72778.5
+LINE|M-EAD|3313.9,12249.9;3313.9,11949.9
+LINE|M-EAD|3463.9,12399.9;3763.9,12399.9
+LINE|M-OAD|3640.6,68465.8;3640.6,65905.6
+LINE|M-OAD|3640.6,65905.6;-736.5,65905.6
+LINE|M-OAD|12175.3,72040.8;12411.3,70814.0
+LINE|M-OAD|12411.3,70814.0;13145.5,70814.0
+LINE|M-OAD|43971.0,45881.1;43971.0,47618.2
+LINE|M-OAD|43971.0,47618.2;48108.7,53759.0
+LINE|M-OAD|5875.3,695.0;12075.6,695.0
+LINE|M-OAD|11100.7,11104.9;9698.7,11104.9
+LINE|M-OAD|31575.3,47741.1;33866.1,49272.3
+LINE|M-OAD|31829.7,50633.5;33979.2,47741.1
+LINE|M-OAD|5574.3,-690.9;5574.3,1593.2
+LINE|M-EAD|10011.8,86569.1;13175.6,84454.4
+LINE|M-OAD|11446.0,73831.3;11446.0,74751.7
+LINE|M-OAD|11305.7,74403.5;11305.7,74487.1
+LINE|M-OAD|11305.7,74487.1;11389.3,74565.6
+LINE|M-OAD|11389.3,74565.6;11389.3,74649.2
+LINE|M-OAD|11305.7,74115.5;11305.7,74199.1
+LINE|M-OAD|11305.7,74199.1;11389.3,74277.6
+LINE|M-OAD|11389.3,74277.6;11389.3,74361.2
+LINE|M-EAD|-4088.9,78184.5;-283.4,78184.5
+LINE|M-EAD|-4109.0,67853.8;-303.6,67853.8
+LINE|M-OAD|3375.3,68465.8;3995.6,68465.8
+LINE|M-OAD|3647.5,68606.2;3731.1,68606.2
+LINE|M-OAD|3731.1,68606.2;3809.6,68522.5
+LINE|M-OAD|3809.6,68522.5;3893.2,68522.5
+LINE|M-EAD|11445.1,67933.1;15250.6,67933.1
+LINE|M-OAD|12235.5,72241.5;11415.2,72241.5
+LINE|M-OAD|11763.3,72101.2;11679.7,72101.2
+LINE|M-OAD|11679.7,72101.2;11601.2,72184.8
+LINE|M-OAD|11601.2,72184.8;11517.6,72184.8
+LINE|M-OAD|12051.3,72101.2;11967.7,72101.2
+LINE|M-OAD|11967.7,72101.2;11889.2,72184.8
+LINE|M-OAD|11889.2,72184.8;11805.6,72184.8
+LINE|M-EAD|28091.1,44544.7;31896.5,44544.7
+LINE|M-EAD|830.5,29845.1;4635.9,29845.1
+LINE|M-EAD|-4291.8,16118.6;-486.3,16118.6
+LINE|M-OAD|9325.3,13845.5;9325.3,14465.8
+LINE|M-OAD|9185.0,14117.7;9185.0,14201.3
+LINE|M-OAD|9185.0,14201.3;9268.6,14279.8
+LINE|M-OAD|9268.6,14279.8;9268.6,14363.4
+LINE|M-EAD|8264.5,6979.8;8714.7,6979.8
+LINE|M-EAD|8264.5,6957.3;8714.7,6957.3
+LINE|M-EAD|8245.0,6968.6;8734.2,6968.6
+LINE|M-EAD|8264.5,7362.4;8714.7,7362.4
+LINE|M-EAD|8264.5,7384.9;8714.7,7384.9
+LINE|M-EAD|8245.0,7373.6;8734.2,7373.6
+LINE|M-EAD|8428.6,7284.2;8559.0,7284.2
+LINE|M-EAD|8428.6,7195.8;8559.0,7195.8
+LINE|M-EAD|8449.6,7111.7;8289.8,7103.2
+LINE|M-EAD|8289.8,7078.0;8449.6,7065.4
+LINE|M-EAD|8538.0,7065.4;8693.7,7078.0
+LINE|M-EAD|8693.7,7103.2;8538.0,7111.7
+LINE|M-EAD|8266.6,6991.1;8266.6,7351.8
+LINE|M-EAD|8716.8,7351.1;8716.8,6991.1
+LINE|M-EAD|8489.6,7422.2;8489.6,6931.7
+LINE|M-EAD|8220.3,7351.1;8758.9,7351.1
+LINE|M-EAD|8220.3,6991.1;8758.9,6991.1
+LINE|M-EAD|3735.8,10138.8;7541.3,10138.8
+LINE|M-EAD|7754.4,5440.2;8874.8,5440.2
+LINE|M-EAD|8526.6,5580.5;8610.3,5580.5
+LINE|M-EAD|8610.3,5580.5;8688.7,5496.9
+LINE|M-EAD|8688.7,5496.9;8772.4,5496.9
+LINE|M-EAD|8238.6,5580.5;8322.3,5580.5
+LINE|M-EAD|8322.3,5580.5;8400.7,5496.9
+LINE|M-EAD|8400.7,5496.9;8484.4,5496.9
+LINE|M-EAD|7950.6,5580.5;8034.3,5580.5
+LINE|M-EAD|8034.3,5580.5;8112.7,5496.9
+LINE|M-EAD|8112.7,5496.9;8196.3,5496.9
+LINE|M-OAD|11155.5,11405.8;10035.2,11405.8
+LINE|M-OAD|10383.3,11265.5;10299.7,11265.5
+LINE|M-OAD|10299.7,11265.5;10221.2,11349.2
+LINE|M-OAD|10221.2,11349.2;10137.6,11349.2
+LINE|M-OAD|10671.3,11265.5;10587.7,11265.5
+LINE|M-OAD|10587.7,11265.5;10509.2,11349.2
+LINE|M-OAD|10509.2,11349.2;10425.6,11349.2
+LINE|M-OAD|10959.3,11265.5;10875.7,11265.5
+LINE|M-OAD|10875.7,11265.5;10797.2,11349.2
+LINE|M-OAD|10797.2,11349.2;10713.6,11349.2
+LINE|M-EAD|37504.7,44544.7;41310.1,44544.7
+LINE|M-OAD|43615.2,45740.8;44235.5,45740.8
+LINE|M-OAD|43887.3,45881.1;43971.0,45881.1
+LINE|M-OAD|43971.0,45881.1;44049.4,45797.5
+LINE|M-OAD|44049.4,45797.5;44133.1,45797.5
+LINE|M-OAD|11475.3,77915.6;11986.7,78680.8
+LINE|M-OAD|11676.6,78469.3;11723.1,78538.9
+LINE|M-OAD|11723.1,78538.9;11836.2,78557.6
+LINE|M-OAD|11836.2,78557.6;11882.7,78627.1
+LINE|M-OAD|11516.6,78229.9;11563.0,78299.4
+LINE|M-OAD|11563.0,78299.4;11676.2,78318.1
+LINE|M-OAD|11676.2,78318.1;11722.7,78387.7
+LINE|M-EAD|6330.4,3905.7;10135.8,3905.7
+LINE|M-OAD|5875.3,-751.1;5875.3,1369.3
+LINE|M-OAD|5735.0,1021.1;5735.0,1104.8
+LINE|M-OAD|5735.0,1104.8;5818.6,1183.2
+LINE|M-OAD|5818.6,1183.2;5818.6,1266.8
+LINE|M-OAD|5735.0,733.1;5735.0,816.8
+LINE|M-OAD|5735.0,816.8;5818.6,895.2
+LINE|M-OAD|5818.6,895.2;5818.6,978.8
+LINE|M-OAD|5735.0,445.1;5735.0,528.8
+LINE|M-OAD|5735.0,528.8;5818.6,607.2
+LINE|M-OAD|5818.6,607.2;5818.6,690.8
+LINE|M-OAD|5735.0,157.1;5735.0,240.8
+LINE|M-OAD|5735.0,240.8;5818.6,319.2
+LINE|M-OAD|5818.6,319.2;5818.6,402.8
+LINE|M-OAD|5735.0,-130.9;5735.0,-47.3
+LINE|M-OAD|5735.0,-47.3;5818.6,31.2
+LINE|M-OAD|5818.6,31.2;5818.6,114.8
+LINE|M-OAD|5735.0,-418.9;5735.0,-335.3
+LINE|M-OAD|5735.0,-335.3;5818.6,-256.8
+LINE|M-OAD|5818.6,-256.8;5818.6,-173.2
+LINE|M-EAD|5675.3,5169.8;5755.3,5169.8
+LINE|M-EAD|5755.3,5169.8;5755.3,4911.8
+LINE|M-EAD|5755.3,4911.8;5675.3,4911.8
+LINE|M-EAD|5755.3,4961.8;5806.0,4961.8
+LINE|M-EAD|5806.0,4961.8;5806.0,5119.8
+LINE|M-EAD|5806.0,5119.8;5755.3,5119.8
+LINE|M-EAD|5812.5,5111.1;5812.5,5040.8
+LINE|M-EAD|5812.5,5040.8;5812.5,4970.6
+LINE|M-EAD|5807.0,5127.0;5809.5,5355.8
+LINE|M-EAD|5847.1,5355.8;5849.0,5127.0
+LINE|M-EAD|5848.5,4970.6;5848.5,5040.8
+LINE|M-EAD|5848.5,5040.8;5848.5,5111.1
+LINE|M-EAD|5807.0,4954.7;5809.5,4725.8
+LINE|M-EAD|5847.1,4725.8;5849.0,4954.7
+LINE|M-EAD|5961.5,5040.8;5578.2,5040.8
+LINE|M-OAD|9807.4,83232.1;9632.3,82970.1
+LINE|M-OAD|9794.3,83240.9;9619.2,82978.9
+LINE|M-OAD|9808.4,83247.9;9618.2,82963.2
+LINE|M-OAD|10030.0,83083.3;9854.9,82821.3
+LINE|M-OAD|10043.1,83074.6;9868.0,82812.6
+LINE|M-OAD|10044.2,83090.3;9853.9,82805.6
+LINE|M-OAD|9920.7,83018.3;9869.9,82942.4
+LINE|M-OAD|9869.3,83052.6;9818.5,82976.7
+LINE|M-OAD|9812.1,83073.1;9869.4,83169.5
+LINE|M-OAD|9854.7,83179.3;9785.2,83091.1
+LINE|M-OAD|9750.8,83039.7;9697.6,82944.2
+LINE|M-OAD|9712.3,82934.4;9777.7,83021.7
+LINE|M-OAD|9813.1,83226.5;10023.1,83086.2
+LINE|M-OAD|9847.5,82824.5;9638.0,82964.5
+LINE|M-OAD|9977.3,82929.1;9691.8,83119.9
+LINE|M-OAD|10040.7,83113.4;9831.2,82800.0
+LINE|M-OAD|9831.1,83253.5;9621.7,82940.1
+LINE|M-OAD|2945.3,76788.6;2945.3,77103.8
+LINE|M-OAD|2929.5,76788.6;2929.5,77103.8
+LINE|M-OAD|2937.4,76775.0;2937.4,77117.4
+LINE|M-OAD|3213.0,76788.6;3213.0,77103.8
+LINE|M-OAD|3228.8,76788.6;3228.8,77103.8
+LINE|M-OAD|3220.9,76775.0;3220.9,77117.4
+LINE|M-OAD|3158.3,76903.5;3158.3,76994.8
+LINE|M-OAD|3096.4,76903.5;3096.4,76994.8
+LINE|M-OAD|3037.5,76918.2;3031.6,76806.3
+LINE|M-OAD|3014.0,76806.3;3005.1,76918.2
+LINE|M-OAD|3005.1,76980.1;3014.0,77089.0
+LINE|M-OAD|3031.6,77089.0;3037.5,76980.1
+LINE|M-OAD|2953.1,76790.1;3205.6,76790.1
+LINE|M-OAD|3205.2,77105.2;2953.1,77105.2
+LINE|M-OAD|3254.9,76946.2;2911.5,76946.2
+LINE|M-OAD|3205.2,76757.7;3205.2,77134.7
+LINE|M-OAD|2953.1,76757.7;2953.1,77134.7
+LINE|M-OAD|2029.0,69084.5;2029.0,69399.6
+LINE|M-OAD|2013.2,69084.5;2013.2,69399.6
+LINE|M-OAD|2021.1,69070.9;2021.1,69413.3
+LINE|M-OAD|2296.8,69084.5;2296.8,69399.6
+LINE|M-OAD|2312.5,69084.5;2312.5,69399.6
+LINE|M-OAD|2304.7,69070.9;2304.7,69413.3
+LINE|M-OAD|2242.0,69199.4;2242.0,69290.7
+LINE|M-OAD|2180.2,69199.4;2180.2,69290.7
+LINE|M-OAD|2121.3,69214.1;2115.4,69102.2
+LINE|M-OAD|2097.7,69102.2;2088.9,69214.1
+LINE|M-OAD|2088.9,69275.9;2097.7,69384.9
+LINE|M-OAD|2115.4,69384.9;2121.3,69275.9
+LINE|M-OAD|2036.9,69086.0;2289.4,69086.0
+LINE|M-OAD|2288.9,69401.1;2036.9,69401.1
+LINE|M-OAD|2338.6,69242.1;1995.3,69242.1
+LINE|M-OAD|2288.9,69053.6;2288.9,69430.6
+LINE|M-OAD|2036.9,69053.6;2036.9,69430.6
+LINE|M-EAD|9396.2,83634.8;9312.5,83643.9
+LINE|M-EAD|9364.5,83587.4;9280.8,83596.4
+LINE|M-EAD|9332.8,83539.9;9249.1,83549.0
+LINE|M-EAD|9301.1,83492.5;9217.4,83501.6
+LINE|M-EAD|9269.4,83445.1;9185.7,83454.2
+LINE|M-EAD|9237.7,83397.7;9154.0,83406.7
+LINE|M-EAD|9206.0,83350.2;9122.3,83359.3
+LINE|M-EAD|9174.3,83302.8;9090.6,83311.9
+LINE|M-EAD|9142.6,83255.4;9058.9,83264.5
+LINE|M-EAD|1991.8,77208.5;1917.2,77169.5
+LINE|M-EAD|1991.8,77151.4;1917.2,77112.5
+LINE|M-EAD|1991.8,77094.4;1917.2,77055.4
+LINE|M-EAD|1991.8,77037.3;1917.2,76998.4
+LINE|M-EAD|1991.8,76980.3;1917.2,76941.3
+LINE|M-EAD|1991.8,76923.3;1917.2,76884.3
+LINE|M-EAD|1991.8,76866.2;1917.2,76827.2
+LINE|M-EAD|1991.8,76809.2;1917.2,76770.2
+LINE|M-EAD|1991.8,76752.1;1917.2,76713.2
+LINE|M-EAD|1294.6,71573.8;1255.7,71648.4
+LINE|M-EAD|1237.6,71573.8;1198.6,71648.4
+LINE|M-EAD|1180.6,71573.8;1141.6,71648.4
+LINE|M-EAD|1123.5,71573.8;1084.6,71648.4
+LINE|M-EAD|1066.5,71573.8;1027.5,71648.4
+LINE|M-EAD|30378.8,50325.9;30752.8,50075.4
+LINE|M-EAD|30391.3,50344.6;30765.3,50094.1
+LINE|M-EAD|30368.8,50346.1;30775.3,50073.9
+LINE|M-EAD|30165.9,50008.1;30540.0,49757.6
+LINE|M-EAD|30153.4,49989.4;30527.4,49738.9
+LINE|M-EAD|30143.4,50009.6;30549.9,49737.4
+LINE|M-EAD|30345.8,49981.8;30454.1,49909.2
+LINE|M-EAD|30394.9,50055.2;30503.3,49982.6
+LINE|M-EAD|30459.2,50113.4;30331.1,50209.4
+LINE|M-EAD|30345.1,50230.3;30485.0,50151.9
+LINE|M-EAD|30558.4,50102.7;30680.7,50005.6
+LINE|M-EAD|30666.7,49984.6;30532.7,50064.2
+LINE|M-EAD|30374.3,50315.4;30173.5,50015.7
+LINE|M-EAD|30548.0,49765.8;30748.3,50064.9
+LINE|M-EAD|30319.7,49833.2;30592.6,50240.7
+LINE|M-EAD|30135.5,50042.0;30582.9,49742.4
+LINE|M-EAD|30335.8,50341.2;30783.3,50041.5
+LINE|M-EAD|34723.3,56842.8;34714.3,56759.2
+LINE|M-EAD|34770.7,56811.1;34761.7,56727.5
+LINE|M-EAD|34818.2,56779.4;34809.1,56695.8
+LINE|M-EAD|34865.6,56747.7;34856.5,56664.1
+LINE|M-EAD|34913.0,56716.0;34903.9,56632.4
+LINE|M-EAD|34960.4,56684.3;34951.4,56600.7
+LINE|M-EAD|35007.9,56652.6;34998.8,56569.0
+LINE|M-EAD|35055.3,56620.9;35046.2,56537.3
+LINE|M-EAD|40179.2,48290.3;40441.0,48115.0
+LINE|M-EAD|40187.9,48303.4;40449.8,48128.1
+LINE|M-EAD|40172.2,48304.5;40456.7,48113.9
+LINE|M-EAD|40030.2,48067.8;40292.0,47892.5
+LINE|M-EAD|40021.4,48054.8;40283.2,47879.4
+LINE|M-EAD|40014.5,48068.9;40299.0,47878.4
+LINE|M-EAD|40156.1,48049.4;40231.9,47998.6
+LINE|M-EAD|40190.5,48100.8;40266.4,48050.0
+LINE|M-EAD|40235.5,48141.6;40145.8,48208.7
+LINE|M-EAD|40155.6,48223.4;40253.5,48168.5
+LINE|M-EAD|40304.9,48134.1;40390.6,48066.1
+LINE|M-EAD|40380.7,48051.4;40286.9,48107.2
+LINE|M-EAD|40176.0,48283.0;40035.5,48073.2
+LINE|M-EAD|40297.6,47898.2;40437.9,48107.6
+LINE|M-EAD|40137.8,47945.4;40328.9,48230.7
+LINE|M-EAD|40008.9,48091.6;40322.1,47881.8
+LINE|M-EAD|40149.1,48301.0;40462.3,48091.2
+LINE|M-EAD|42573.7,50206.7;42582.7,50290.4
+LINE|M-EAD|42526.3,50238.4;42535.3,50322.1
+LINE|M-EAD|42478.8,50270.1;42487.9,50353.8
+LINE|M-EAD|42431.4,50301.8;42440.5,50385.5
+LINE|M-EAD|42384.0,50333.5;42393.1,50417.2
+LINE|M-EAD|6978.6,34192.6;7131.1,34192.6
+LINE|M-EAD|6978.6,34194.0;7131.1,34194.0
+LINE|M-EAD|6948.4,34331.8;7162.3,34331.8
+LINE|M-EAD|6948.4,34330.4;7162.3,34330.4
+LINE|M-EAD|6948.4,34346.6;7162.3,34346.6
+LINE|M-EAD|6948.4,34345.2;7162.3,34345.2
+LINE|M-EAD|6948.4,34362.1;7162.3,34362.1
+LINE|M-EAD|6948.4,34377.5;7162.3,34377.5
+LINE|M-EAD|6948.4,34393.0;7162.3,34393.0
+LINE|M-EAD|6948.4,34408.5;7162.3,34408.5
+LINE|M-EAD|6948.4,34360.7;7162.3,34360.7
+LINE|M-EAD|6948.4,34376.1;7162.3,34376.1
+LINE|M-EAD|6948.4,34391.6;7162.3,34391.6
+LINE|M-EAD|6948.4,34407.1;7162.3,34407.1
+LINE|M-EAD|6948.4,34315.7;7162.3,34315.7
+LINE|M-EAD|6948.4,34300.2;7162.3,34300.2
+LINE|M-EAD|6948.4,34284.7;7162.3,34284.7
+LINE|M-EAD|6948.4,34269.2;7162.3,34269.2
+LINE|M-EAD|6948.4,34253.8;7162.3,34253.8
+LINE|M-EAD|6948.4,34317.1;7162.3,34317.1
+LINE|M-EAD|6948.4,34286.1;7162.3,34286.1
+LINE|M-EAD|6948.4,34301.6;7162.3,34301.6
+LINE|M-EAD|6948.4,34270.7;7162.3,34270.7
+LINE|M-EAD|6948.4,34255.2;7162.3,34255.2
+LINE|M-EAD|6985.6,34276.5;6985.6,34154.8
+LINE|M-EAD|6985.6,34154.8;7125.1,34154.8
+LINE|M-EAD|7125.1,34154.8;7125.1,34276.5
+LINE|M-EAD|6955.4,34438.1;7155.3,34438.1
+LINE|M-EAD|6948.4,34431.1;6948.4,34231.2
+LINE|M-EAD|7162.3,34431.1;7162.3,34231.2
+LINE|M-EAD|6955.4,34224.1;7155.3,34224.1
+LINE|M-EAD|6956.9,34218.6;7153.8,34218.6
+LINE|M-EAD|7167.8,34232.7;7167.8,34429.6
+LINE|M-EAD|7153.8,34443.6;6956.9,34443.6
+LINE|M-EAD|6942.8,34429.6;6942.8,34232.7
+LINE|M-EAD|6978.5,33459.7;7131.0,33459.7
+LINE|M-EAD|6978.5,33458.3;7131.0,33458.3
+LINE|M-EAD|6948.3,33320.4;7162.2,33320.4
+LINE|M-EAD|6948.3,33321.8;7162.2,33321.8
+LINE|M-EAD|6948.3,33305.7;7162.2,33305.7
+LINE|M-EAD|6948.3,33307.1;7162.2,33307.1
+LINE|M-EAD|6948.3,33290.2;7162.2,33290.2
+LINE|M-EAD|6948.3,33274.7;7162.2,33274.7
+LINE|M-EAD|6948.3,33259.3;7162.2,33259.3
+LINE|M-EAD|6948.3,33243.8;7162.2,33243.8
+LINE|M-EAD|6948.3,33291.6;7162.2,33291.6
+LINE|M-EAD|6948.3,33276.1;7162.2,33276.1
+LINE|M-EAD|6948.3,33260.7;7162.2,33260.7
+LINE|M-EAD|6948.3,33245.2;7162.2,33245.2
+LINE|M-EAD|6948.3,33336.6;7162.2,33336.6
+LINE|M-EAD|6948.3,33352.1;7162.2,33352.1
+LINE|M-EAD|6948.3,33367.6;7162.2,33367.6
+LINE|M-EAD|6948.3,33383.0;7162.2,33383.0
+LINE|M-EAD|6948.3,33398.5;7162.2,33398.5
+LINE|M-EAD|6948.3,33335.2;7162.2,33335.2
+LINE|M-EAD|6948.3,33366.1;7162.2,33366.1
+LINE|M-EAD|6948.3,33350.7;7162.2,33350.7
+LINE|M-EAD|6948.3,33381.6;7162.2,33381.6
+LINE|M-EAD|6948.3,33397.1;7162.2,33397.1
+LINE|M-EAD|6985.5,33375.8;6985.5,33497.5
+LINE|M-EAD|6985.5,33497.5;7125.0,33497.5
+LINE|M-EAD|7125.0,33497.5;7125.0,33375.8
+LINE|M-EAD|6955.3,33214.2;7155.2,33214.2
+LINE|M-EAD|6948.3,33221.2;6948.3,33421.1
+LINE|M-EAD|7162.2,33221.2;7162.2,33421.1
+LINE|M-EAD|6955.3,33428.1;7155.2,33428.1
+LINE|M-EAD|6956.8,33433.6;7153.7,33433.6
+LINE|M-EAD|7167.7,33419.6;7167.7,33222.7
+LINE|M-EAD|7153.7,33208.6;6956.8,33208.6
+LINE|M-EAD|6942.7,33222.7;6942.7,33419.6
+LINE|M-EAD|7928.5,31997.2;8081.0,31997.2
+LINE|M-EAD|7928.5,31998.6;8081.0,31998.6
+LINE|M-EAD|7898.3,32136.4;8112.2,32136.4
+LINE|M-EAD|7898.3,32135.0;8112.2,32135.0
+LINE|M-EAD|7898.3,32151.2;8112.2,32151.2
+LINE|M-EAD|7898.3,32149.8;8112.2,32149.8
+LINE|M-EAD|7898.3,32166.7;8112.2,32166.7
+LINE|M-EAD|7898.3,32182.1;8112.2,32182.1
+LINE|M-EAD|7898.3,32197.6;8112.2,32197.6
+LINE|M-EAD|7898.3,32213.1;8112.2,32213.1
+LINE|M-EAD|7898.3,32165.3;8112.2,32165.3
+LINE|M-EAD|7898.3,32180.7;8112.2,32180.7
+LINE|M-EAD|7898.3,32196.2;8112.2,32196.2
+LINE|M-EAD|7898.3,32211.7;8112.2,32211.7
+LINE|M-EAD|7898.3,32120.3;8112.2,32120.3
+LINE|M-EAD|7898.3,32104.8;8112.2,32104.8
+LINE|M-EAD|7898.3,32089.3;8112.2,32089.3
+LINE|M-EAD|7898.3,32073.9;8112.2,32073.9
+LINE|M-EAD|7898.3,32058.4;8112.2,32058.4
+LINE|M-EAD|7898.3,32121.7;8112.2,32121.7
+LINE|M-EAD|7898.3,32090.7;8112.2,32090.7
+LINE|M-EAD|7898.3,32106.2;8112.2,32106.2
+LINE|M-EAD|7898.3,32075.3;8112.2,32075.3
+LINE|M-EAD|7898.3,32059.8;8112.2,32059.8
+LINE|M-EAD|7935.5,32081.1;7935.5,31959.4
+LINE|M-EAD|7935.5,31959.4;8075.0,31959.4
+LINE|M-EAD|8075.0,31959.4;8075.0,32081.1
+LINE|M-EAD|7905.3,32242.7;8105.2,32242.7
+LINE|M-EAD|7898.3,32235.7;7898.3,32035.8
+LINE|M-EAD|8112.2,32235.7;8112.2,32035.8
+LINE|M-EAD|7905.3,32028.8;8105.2,32028.8
+LINE|M-EAD|7906.8,32023.2;8103.7,32023.2
+LINE|M-EAD|8117.7,32037.3;8117.7,32234.2
+LINE|M-EAD|8103.7,32248.2;7906.8,32248.2
+LINE|M-EAD|7892.7,32234.2;7892.7,32037.3
+LINE|M-EAD|7228.7,29934.4;7381.3,29934.4
+LINE|M-EAD|7228.7,29933.0;7381.3,29933.0
+LINE|M-EAD|7198.5,29795.2;7412.5,29795.2
+LINE|M-EAD|7198.5,29796.6;7412.5,29796.6
+LINE|M-EAD|7198.5,29780.4;7412.5,29780.4
+LINE|M-EAD|7198.5,29781.9;7412.5,29781.9
+LINE|M-EAD|7198.5,29765.0;7412.5,29765.0
+LINE|M-EAD|7198.5,29749.5;7412.5,29749.5
+LINE|M-EAD|7198.5,29734.0;7412.5,29734.0
+LINE|M-EAD|7198.5,29718.6;7412.5,29718.6
+LINE|M-EAD|7198.5,29766.4;7412.5,29766.4
+LINE|M-EAD|7198.5,29750.9;7412.5,29750.9
+LINE|M-EAD|7198.5,29735.4;7412.5,29735.4
+LINE|M-EAD|7198.5,29720.0;7412.5,29720.0
+LINE|M-EAD|7198.5,29811.4;7412.5,29811.4
+LINE|M-EAD|7198.5,29826.9;7412.5,29826.9
+LINE|M-EAD|7198.5,29842.3;7412.5,29842.3
+LINE|M-EAD|7198.5,29857.8;7412.5,29857.8
+LINE|M-EAD|7198.5,29873.3;7412.5,29873.3
+LINE|M-EAD|7198.5,29810.0;7412.5,29810.0
+LINE|M-EAD|7198.5,29840.9;7412.5,29840.9
+LINE|M-EAD|7198.5,29825.4;7412.5,29825.4
+LINE|M-EAD|7198.5,29856.4;7412.5,29856.4
+LINE|M-EAD|7198.5,29871.9;7412.5,29871.9
+LINE|M-EAD|7235.7,29850.5;7235.7,29972.3
+LINE|M-EAD|7235.7,29972.3;7375.2,29972.3
+LINE|M-EAD|7375.2,29972.3;7375.2,29850.5
+LINE|M-EAD|7205.5,29688.9;7405.4,29688.9
+LINE|M-EAD|7198.5,29696.0;7198.5,29895.9
+LINE|M-EAD|7412.5,29696.0;7412.5,29895.9
+LINE|M-EAD|7205.5,29902.9;7405.4,29902.9
+LINE|M-EAD|7207.0,29908.4;7403.9,29908.4
+LINE|M-EAD|7418.0,29894.4;7418.0,29697.5
+LINE|M-EAD|7403.9,29683.4;7207.0,29683.4
+LINE|M-EAD|7193.0,29697.5;7193.0,29894.4
+LINE|M-EAD|8448.7,29934.4;8601.3,29934.4
+LINE|M-EAD|8448.7,29933.0;8601.3,29933.0
+LINE|M-EAD|8418.5,29795.2;8632.5,29795.2
+LINE|M-EAD|8418.5,29796.6;8632.5,29796.6
+LINE|M-EAD|8418.5,29780.4;8632.5,29780.4
+LINE|M-EAD|8418.5,29781.9;8632.5,29781.9
+LINE|M-EAD|8418.5,29765.0;8632.5,29765.0
+LINE|M-EAD|8418.5,29749.5;8632.5,29749.5
+LINE|M-EAD|8418.5,29734.0;8632.5,29734.0
+LINE|M-EAD|8418.5,29718.6;8632.5,29718.6
+LINE|M-EAD|8418.5,29766.4;8632.5,29766.4
+LINE|M-EAD|8418.5,29750.9;8632.5,29750.9
+LINE|M-EAD|8418.5,29735.4;8632.5,29735.4
+LINE|M-EAD|8418.5,29720.0;8632.5,29720.0
+LINE|M-EAD|8418.5,29811.4;8632.5,29811.4
+LINE|M-EAD|8418.5,29826.9;8632.5,29826.9
+LINE|M-EAD|8418.5,29842.3;8632.5,29842.3
+LINE|M-EAD|8418.5,29857.8;8632.5,29857.8
+LINE|M-EAD|8418.5,29873.3;8632.5,29873.3
+LINE|M-EAD|8418.5,29810.0;8632.5,29810.0
+LINE|M-EAD|8418.5,29840.9;8632.5,29840.9
+LINE|M-EAD|8418.5,29825.4;8632.5,29825.4
+LINE|M-EAD|8418.5,29856.4;8632.5,29856.4
+LINE|M-EAD|8418.5,29871.9;8632.5,29871.9
+LINE|M-EAD|8455.7,29850.5;8455.7,29972.3
+LINE|M-EAD|8455.7,29972.3;8595.2,29972.3
+LINE|M-EAD|8595.2,29972.3;8595.2,29850.5
+LINE|M-EAD|8425.5,29688.9;8625.4,29688.9
+LINE|M-EAD|8418.5,29696.0;8418.5,29895.9
+LINE|M-EAD|8632.5,29696.0;8632.5,29895.9
+LINE|M-EAD|8425.5,29902.9;8625.4,29902.9
+LINE|M-EAD|8427.0,29908.4;8623.9,29908.4
+LINE|M-EAD|8638.0,29894.4;8638.0,29697.5
+LINE|M-EAD|8623.9,29683.4;8427.0,29683.4
+LINE|M-EAD|8413.0,29697.5;8413.0,29894.4
+LINE|M-OAD|10420.0,71781.9;10735.1,71781.9
+LINE|M-OAD|10420.0,71797.7;10735.1,71797.7
+LINE|M-OAD|10406.4,71789.8;10748.8,71789.8
+LINE|M-OAD|10420.0,71514.2;10735.1,71514.2
+LINE|M-OAD|10420.0,71498.4;10735.1,71498.4
+LINE|M-OAD|10406.4,71506.3;10748.8,71506.3
+LINE|M-OAD|10534.9,71568.9;10626.2,71568.9
+LINE|M-OAD|10534.9,71630.8;10626.2,71630.8
+LINE|M-OAD|10549.6,71689.7;10437.7,71695.6
+LINE|M-OAD|10437.7,71713.2;10549.6,71722.1
+LINE|M-OAD|10611.4,71722.1;10720.4,71713.2
+LINE|M-OAD|10720.4,71695.6;10611.4,71689.7
+LINE|M-OAD|10421.5,71774.1;10421.5,71521.6
+LINE|M-OAD|10736.6,71522.0;10736.6,71774.1
+LINE|M-OAD|10577.6,71472.3;10577.6,71815.7
+LINE|M-OAD|10389.1,71522.0;10766.1,71522.0
+LINE|M-OAD|10389.1,71774.1;10766.1,71774.1
+LINE|M-EAD|1991.8,73163.6;1917.2,73124.7
+LINE|M-EAD|1991.8,73106.6;1917.2,73067.6
+LINE|M-EAD|1991.8,73049.5;1917.2,73010.6
+LINE|M-EAD|1991.8,72992.5;1917.2,72953.5
+LINE|M-EAD|1991.8,72935.5;1917.2,72896.5
+LINE|M-EAD|1991.8,72878.4;1917.2,72839.4
+LINE|M-OAD|3456.4,14217.7;3771.5,14217.7
+LINE|M-OAD|3456.4,14233.5;3771.5,14233.5
+LINE|M-OAD|3442.7,14225.6;3785.1,14225.6
+LINE|M-OAD|3456.4,13949.9;3771.5,13949.9
+LINE|M-OAD|3456.4,13934.2;3771.5,13934.2
+LINE|M-OAD|3442.7,13942.0;3785.1,13942.0
+LINE|M-OAD|3571.2,14004.7;3662.5,14004.7
+LINE|M-OAD|3571.2,14066.5;3662.5,14066.5
+LINE|M-OAD|3585.9,14125.4;3474.0,14131.3
+LINE|M-OAD|3474.0,14149.0;3585.9,14157.8
+LINE|M-OAD|3647.8,14157.8;3756.8,14149.0
+LINE|M-OAD|3756.8,14131.3;3647.8,14125.4
+LINE|M-OAD|3457.8,14209.8;3457.8,13957.3
+LINE|M-OAD|3773.0,13957.8;3773.0,14209.8
+LINE|M-OAD|3613.9,13908.1;3613.9,14251.4
+LINE|M-OAD|3425.4,13957.8;3802.4,13957.8
+LINE|M-OAD|3425.4,14209.8;3802.4,14209.8
+LINE|M-EAD|3476.6,14668.3;3515.6,14593.7
+LINE|M-EAD|3533.7,14668.3;3572.7,14593.7
+LINE|M-EAD|3590.7,14668.3;3629.7,14593.7
+LINE|M-EAD|3647.8,14668.3;3686.7,14593.7
+LINE|M-EAD|3704.8,14668.3;3743.8,14593.7
+NOTE|xqc;300x200|2252.7,12610.5
+NOTE|xqc;300x200|3104.3,18660.4
+NOTE|xqc;400x200|5876.2,73521.8
+NOTE|xqc;700x250|1344.9,74945.1
+NOTE|xqc;300x200, T/A|-2249.3,23206.3|LDR=975.5,23965.9
+NOTE|xqc;250x200|5316.8,23974.2
+NOTE|xi1.0166;300x200|40111.7,46814.9
+NOTE|xi1.0166;2xEAG-1050x400 W/IS-988L/S BOG=FFL+2950|25547.9,47577.4|LDR=29827.4,47577.4
+NOTE|xqc;700x400|25698.6,49283.6|LDR=29677.4,48887.0
+NOTE|xi1.0166;400x400|32476.7,47118.1
+NOTE|xi1.0166;500x600-BOD=FFL+2850|32758.7,53499.0
+NOTE|xqc;700x250|2888.6,81117.3
+NOTE|xqc;550x200|5865.6,76955.6
+NOTE|xqc;300x200|5613.1,70387.9
+NOTE|xi1.0166;550x200|11959.2,82365.8
+NOTE|xqc;200x150|8808.1,34168.9
+NOTE|xqc;200x150|9266.2,31574.3
+NOTE|xi1.0166;FAL-2000x400 W/IS-1915L/S BOL=FFL+2500|13733.2,695.0|LDR=5875.3,695.0
+NOTE|xi1.0166;FAL-800x250 W/IS-455L/S BOL=FFL+2700|13866.1,74124.9
+NOTE|xi1.0166;FAL-500x250 W/IS-160L/S BOL=FFL+2700|47471.5,52280.9|LDR=43971.0,45881.1
+NOTE|xi1.0166;FAL-1000x400 W/IS-970L/S|9917.0,12326.5
+NOTE|xi1.0166;2xEAG-700x300 W/IS-485L/S BOG=FFL+2650|-2162.2,8653.3|LDR=3422.0,8659.4
+NOTE|xi1.0166;EAL-1000x400 W/IS-970L/S BOL=FFL+2650|-2136.2,5640.9|LDR=7814.6,5640.9
+NOTE|xqc;400x250|6706.6,8669.8
+NOTE|xqc;650x250|5388.4,7901.4|LDR=8164.6,6633.0
+NOTE|xi1.0166;FAL-500x250 W/IS-215L/S|7501.6,13818.4
+NOTE|xqc;250x200|10146.0,28135.2
+NOTE|xi1.0166;FAL-700x250 W/IS-365L/S BOL=FFL+2700|14726.8,70814.0|LDR=12175.3,72040.8
+NOTE|xi1.0166;FAL-500x250 W/IS-190L/S BOL=FFL+2700|-2317.8,65905.6|LDR=3640.6,68465.8
+NOTE|xi1.0166;FAL-800x250 W/IS-510L/S BOL=FFL+2050|14082.5,78226.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|35202.8,46147.7;35011.4,46147.5;35011.3,46269.9;35202.7,46270.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|34216.5,46699.6;34216.4,46508.2;34338.8,46508.2;34338.9,46699.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|35984.8,46690.1;35980.1,46498.8;35857.7,46501.9;35862.5,46693.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|35202.8,47051.8;35011.4,47052.0;35011.3,46929.5;35202.7,46929.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|29575.4,47797.5;29575.2,47988.8;29697.6,47988.9;29697.8,47797.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|30127.3,48783.7;29935.9,48783.8;29935.9,48661.4;30127.2,48661.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|30117.8,47015.4;29926.5,47020.1;29929.6,47142.5;30120.8,47137.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|30479.5,47797.5;30479.7,47988.8;30357.2,47988.9;30357.1,47797.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10189.0,70764.9;10193.6,70956.2;10316.0,70953.2;10311.4,70761.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10677.4,71231.0;10486.0,71231.1;10486.0,71108.7;10677.3,71108.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10667.9,70483.5;10476.6,70488.2;10479.7,70610.6;10671.0,70605.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10963.5,70755.1;10963.6,70946.5;10841.2,70946.6;10841.0,70755.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10189.0,67232.5;10193.6,67423.8;10316.0,67420.8;10311.4,67229.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10677.4,67698.6;10486.0,67698.7;10486.0,67576.3;10677.3,67576.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10667.9,66951.1;10476.6,66955.8;10479.7,67078.2;10671.0,67073.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10963.5,67222.7;10963.6,67414.1;10841.2,67414.2;10841.0,67222.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3248.2,69140.2;3252.8,69331.5;3375.2,69328.5;3370.6,69137.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3736.6,69606.3;3545.2,69606.4;3545.2,69484.0;3736.5,69483.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3727.1,68858.8;3535.8,68863.5;3538.9,68985.9;3730.2,68981.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|4022.7,69130.4;4022.8,69321.8;3900.4,69321.9;3900.2,69130.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|6707.2,69140.2;6711.9,69331.5;6834.3,69328.5;6829.6,69137.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7195.7,69606.3;7004.3,69606.4;7004.3,69484.0;7195.6,69483.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7186.2,68858.8;6994.9,68863.5;6998.0,68985.9;7189.2,68981.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7481.8,69130.4;7481.9,69321.8;7359.5,69321.9;7359.3,69130.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3625.1,76844.4;3629.8,77035.6;3752.2,77032.6;3747.5,76841.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|4113.6,77310.4;3922.2,77310.5;3922.2,77188.1;4113.5,77188.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|4104.1,76562.9;3912.8,76567.6;3915.9,76690.0;4107.1,76685.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|4399.7,76834.5;4399.8,77025.9;4277.4,77026.0;4277.2,76834.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7952.7,76844.4;7957.3,77035.6;8079.7,77032.6;8075.1,76841.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8441.1,77310.4;8249.7,77310.5;8249.7,77188.1;8441.0,77188.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8431.6,76562.9;8240.3,76567.6;8243.4,76690.0;8434.7,76685.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8727.2,76834.5;8727.3,77025.9;8604.9,77026.0;8604.7,76834.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10199.7,82659.7;10308.1,82817.4;10409.0,82748.1;10300.6,82590.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10863.4,82783.6;10703.1,82888.1;10636.2,82785.6;10796.5,82681.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10447.4,82162.4;10289.7,82270.8;10359.1,82371.7;10516.7,82263.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|10843.3,82228.7;10947.9,82388.9;10845.3,82455.8;10740.8,82295.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|12380.6,81196.4;12488.9,81354.2;12589.8,81284.8;12481.5,81127.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|13044.2,81320.3;12883.9,81424.9;12817.1,81322.3;12977.4,81217.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|12628.2,80699.1;12470.5,80807.6;12539.9,80908.4;12697.6,80800.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|13024.2,80765.4;13128.7,80925.7;13026.2,80992.6;12921.6,80832.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|39544.8,47755.8;39653.1,47913.5;39754.1,47844.2;39645.7,47686.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|40208.5,47879.7;40048.2,47984.2;39981.3,47881.6;40141.6,47777.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|39792.4,47258.5;39634.8,47366.9;39704.1,47467.8;39861.8,47359.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|40188.4,47324.8;40293.0,47485.0;40190.4,47551.9;40085.9,47391.7
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|38709.3,46505.8;38817.7,46663.5;38918.6,46594.2;38810.3,46436.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|39373.0,46629.7;39212.7,46734.2;39145.8,46631.7;39306.1,46527.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|38957.0,46008.5;38799.3,46116.9;38868.7,46217.8;39026.4,46109.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|39352.9,46074.8;39457.5,46235.1;39355.0,46302.0;39250.4,46141.7
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|1602.2,12001.5;1604.4,12192.8;1726.8,12191.4;1724.6,12000.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|2084.6,12473.7;1893.3,12471.4;1894.8,12349.0;2086.1,12351.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|2084.6,11726.1;1893.3,11728.5;1894.8,11850.9;2086.1,11848.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|2376.7,12001.5;2374.5,12192.8;2252.0,12191.4;2254.3,12000.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3212.6,13079.4;3214.9,13270.7;3337.3,13269.3;3335.0,13077.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3695.1,13551.6;3503.7,13549.3;3505.2,13426.8;3696.6,13429.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3695.1,12804.0;3503.7,12806.3;3505.2,12928.8;3696.6,12926.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3987.2,13079.4;3984.9,13270.7;3862.5,13269.3;3864.7,13077.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8166.8,10265.7;8169.2,10457.1;8291.6,10455.6;8289.2,10264.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8516.2,11035.9;8707.5,11033.6;8706.1,10911.2;8514.7,10913.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8516.2,9686.0;8707.5,9688.2;8706.1,9810.7;8514.7,9808.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|9062.4,10265.7;9060.1,10457.1;8937.6,10455.6;8940.0,10264.2
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3892.2,8211.6;3700.8,8214.0;3702.3,8336.4;3893.7,8334.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3122.0,8561.0;3124.3,8752.3;3246.7,8750.9;3244.4,8559.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|4471.9,8561.0;4469.6,8752.3;4347.2,8750.9;4349.5,8559.5
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|3892.2,9107.2;3700.8,9104.9;3702.3,8982.4;3893.7,8984.8
+ZONE|Grille|*U30|M-EAD|3763.9,14583.8;3763.9,14697.9;3463.9,14697.9;3463.9,14583.8
+ZONE|Attenuator|$G250x250|M-EAD|3399.9,12977.8;3799.9,12977.8;3799.9,13377.8;3399.9,13377.8
+ZONE|Attenuator|$G250x250|M-EAD|2189.4,11899.9;1789.4,11899.9;1789.4,12299.9;2189.4,12299.9
+ZONE|Grille|*U29|M-EAD|1907.4,72778.5;2021.5,72778.5;2021.5,73176.4;1907.4,73176.4
+ZONE|Attenuator|$G250x250|M-EAD|10377.6,67134.4;10777.6,67134.4;10777.6,67534.4;10377.6,67534.4
+ZONE|Attenuator|$G250x250|M-EAD|10377.6,70666.8;10777.6,70666.8;10777.6,71066.8;10377.6,71066.8
+ZONE|FanEquipment|QUAT GAN TRAN|M-EAD|8638.0,29683.4;8413.0,29683.4;8413.0,30024.8;8638.0,30024.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8470.4,29550.5;8577.6,29550.5;8577.6,29619.1;8470.4,29619.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8771.5,29738.7;8771.5,29845.9;8702.9,29845.9;8702.9,29738.7
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8271.1,29738.7;8271.1,29845.9;8339.6,29845.9;8339.6,29738.7
+ZONE|FanEquipment|QUAT GAN TRAN|M-EAD|7418.0,29683.4;7193.0,29683.4;7193.0,30024.8;7418.0,30024.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7250.4,29550.5;7357.6,29550.5;7357.6,29619.1;7250.4,29619.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7551.5,29738.7;7551.5,29845.9;7482.9,29845.9;7482.9,29738.7
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7051.1,29738.7;7051.1,29845.9;7119.6,29845.9;7119.6,29738.7
+ZONE|FanEquipment|QUAT GAN TRAN|M-EAD|8117.7,32248.2;7892.7,32248.2;7892.7,31906.9;8117.7,31906.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7950.2,32381.1;8057.3,32381.1;8057.3,32312.6;7950.2,32312.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8251.2,32193.0;8251.2,32085.8;8182.7,32085.8;8182.7,32193.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7750.8,32193.0;7750.8,32085.8;7819.4,32085.8;7819.4,32193.0
+ZONE|FanEquipment|QUAT GAN TRAN|M-EAD|7167.7,33208.7;6942.7,33208.7;6942.7,33550.0;7167.7,33550.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7000.2,33075.8;7107.3,33075.8;7107.3,33144.3;7000.2,33144.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7301.2,33263.9;7301.2,33371.1;7232.7,33371.1;7232.7,33263.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|6800.8,33263.9;6800.8,33371.1;6869.4,33371.1;6869.4,33263.9
+ZONE|FanEquipment|QUAT GAN TRAN|M-EAD|7167.9,34443.6;6942.9,34443.6;6942.9,34102.3;7167.9,34102.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7000.3,34576.5;7107.5,34576.5;7107.5,34508.0;7000.3,34508.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7301.3,34388.3;7301.3,34281.2;7232.8,34281.2;7232.8,34388.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|6800.9,34388.3;6800.9,34281.2;6869.5,34281.2;6869.5,34388.3
+ZONE|Grille|*U25|M-EAD|42381.8,50436.5;42318.4,50341.7;42567.8,50175.0;42631.2,50269.8
+ZONE|Attenuator|$G250x250|M-EAD|39034.6,46655.3;38812.4,46322.8;39144.9,46100.5;39367.2,46433.0
+ZONE|Attenuator|$G250x250|M-EAD|39870.1,47905.3;39647.8,47572.7;39980.4,47350.4;40202.7,47683.0
+ZONE|Grille|*U27|M-EAD|35081.5,56501.9;35144.9,56596.7;34729.2,56874.6;34665.8,56779.7
+ZONE|Attenuator|$G1050x400|M-EAD|34331.1,46294.7;35851.1,46294.7;35851.1,46904.7;34331.1,46904.7
+ZONE|Attenuator|$G1050x400|M-EAD|30332.4,47149.1;30332.4,48669.1;29722.4,48669.1;29722.4,47149.1
+ZONE|Grille|*U25|M-EAD|1007.4,71658.3;1007.4,71544.2;1307.4,71544.2;1307.4,71658.3
+ZONE|Grille|*U24|M-EAD|1907.4,76671.2;2021.5,76671.2;2021.5,77221.2;1907.4,77221.2
+ZONE|Attenuator|$G350x350|M-EAD|3743.7,76676.2;4283.7,76676.2;4283.7,77216.2;3743.7,77216.2
+ZONE|Attenuator|$G350x350|M-EAD|8071.3,76676.2;8611.3,76676.2;8611.3,77216.2;8071.3,77216.2
+ZONE|Grille|*U24|M-EAD|9027.4,83235.0;9122.3,83171.6;9427.9,83628.9;9333.1,83692.3
+ZONE|Attenuator|$G250x250|M-EAD|3436.8,69042.1;3836.8,69042.1;3836.8,69442.1;3436.8,69442.1
+ZONE|Attenuator|$G250x250|M-EAD|6895.8,69042.1;7295.8,69042.1;7295.8,69442.1;6895.8,69442.1
+ZONE|Attenuator|$G350x350|M-EAD|12386.5,80994.1;12835.5,80694.0;13135.5,81143.0;12686.6,81443.0
+ZONE|Attenuator|$G350x350|M-EAD|10205.6,82457.3;10654.6,82157.3;10954.7,82606.2;10505.7,82906.3
+ZONE|FanEquipment|eag-150x150|0|71612.4,16208.8;71612.4,16364.8;71800.9,16364.8;71800.9,16208.8
+ZONE|Grille|NTP-FIRE DAMPER1|M-PAD|71631.6,16364.8;71631.6,16495.8;71865.4,16495.8;71865.4,16364.8
+ZONE|FanEquipment|eag-150x150|0|11808.3,41827.9;11964.3,41827.9;11964.3,42016.4;11808.3,42016.4
+ZONE|Grille|NTP-FIRE DAMPER1|M-PAD|11964.3,41847.2;12095.3,41847.2;12095.3,42080.9;11964.3,42080.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|6098.7,-463.9;6098.8,-655.2;5976.3,-655.3;5976.3,-463.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|6098.7,98.4;6098.8,-92.9;5976.3,-93.0;5976.3,98.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|6098.7,660.7;6098.8,469.4;5976.3,469.3;5976.3,660.7
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|5981.7,5161.3;5981.7,5352.7;6104.1,5352.7;6104.2,5161.3
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|5981.7,4672.7;5981.7,4864.0;6104.1,4864.1;6104.2,4672.7
+ZONE|FanEquipment|Fan - Wall mounted|M-EAD|5502.1,4640.8;5961.5,4640.8;5961.5,5440.8;5502.1,5440.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|6098.7,1223.0;6098.8,1031.7;5976.3,1031.6;5976.3,1223.0
+ZONE|Attenuator|*U7|M-AC equipment|28624.9,57061.8;28624.9,56071.8;28115.3,56071.8;28115.3,57061.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11857.9,77876.0;11964.2,78035.1;11862.4,78103.1;11756.1,77944.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|12148.2,78310.3;12041.8,78151.2;11940.1,78219.3;12046.4,78378.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11712.0,74011.0;11712.0,74202.3;11589.5,74202.3;11589.5,74011.0
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11712.0,74533.4;11712.0,74342.0;11589.5,74342.0;11589.5,74533.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|44161.0,45517.1;43969.7,45517.1;43969.7,45639.6;44161.0,45639.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|43858.4,45517.1;43667.1,45517.1;43667.1,45639.6;43858.4,45639.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|10255.9,11630.4;10064.5,11630.4;10064.5,11508.0;10255.8,11507.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|10681.2,11630.4;10489.8,11630.4;10489.8,11508.0;10681.1,11507.9
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11087.3,11630.4;10895.9,11630.4;10895.9,11508.0;11087.3,11507.9
+ZONE|Attenuator|$G700x300|M-EAD|8379.6,10855.9;8379.6,9865.9;8849.6,9865.9;8849.6,10855.9
+ZONE|Attenuator|$G700x300|M-EAD|4292.0,8894.4;3302.0,8894.4;3302.0,8424.4;4292.0,8424.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8654.1,5292.5;8845.4,5292.6;8845.4,5170.1;8654.1,5170.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|8228.8,5292.5;8420.1,5292.6;8420.1,5170.1;8228.8,5170.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-EAD|7822.7,5292.5;8014.0,5292.6;8014.0,5170.1;7822.7,5170.1
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|9489.9,13886.4;9489.9,14077.8;9367.4,14077.8;9367.4,13886.4
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|9489.9,14408.8;9489.9,14217.5;9367.4,14217.5;9367.4,14408.8
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|12086.5,72406.0;11895.2,72406.0;11895.2,72283.6;12086.5,72283.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|11564.1,72406.0;11755.5,72406.0;11755.5,72283.6;11564.1,72283.6
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|3416.2,68301.3;3607.6,68301.3;3607.6,68423.7;3416.2,68423.7
+ZONE|ArrowSymbol|00-pressured & smoke control schematic diagram-block 2$0$arrow|M-OAD|3938.6,68301.3;3747.3,68301.3;3747.3,68423.7;3938.6,68423.7
+ZONE|FanEquipment|*U8|M-AC equipment|31866.9,61202.3;31071.8,61733.7;30845.4,61395.0;31640.4,60863.6
+ZONE|FanEquipment|*U8|M-AC equipment|30739.4,61955.9;29944.4,62487.3;29718.0,62148.5;30513.0,61617.1
+ZONE|Attenuator|*U7|M-AC equipment|32960.7,56582.5;33510.8,57405.6;33934.5,57122.4;33384.4,56299.3
+ZONE|Attenuator|*U7|M-AC equipment|31511.9,54414.9;30961.7,53591.8;31385.4,53308.6;31935.6,54131.7
