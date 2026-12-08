@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HDTOOL - Preview Studio · Dựng Ống Thoát Nước Từ CAD</title>
+<style>
+:root{
+  --pri:#4F46E5; --priH:#4338CA; --priSoft:#EEF2FF; --priText:#3730A3;
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F8FAFC; --line:#E4E7EF; --line2:#EEF1F6; --lineS:#CBD5E1;
+  --text:#0F172A; --text2:#475569; --text3:#94A3B8;
+  --top:#0F172A; --topText:#E2E8F0; --topSub:#94A3B8; --topHover:#1E293B;
+  --ok:#16A34A; --okSoft:#DCFCE7; --warn:#D97706; --warnSoft:#FEF3C7; --err:#DC2626; --errSoft:#FEE2E2;
+  --cv:#FAFAFC; --cvText:#3C3C43;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.05); --r:10px;
+}
+body.dark{
+  --bg:#0B1120; --surface:#111827; --surface2:#0F172A; --line:#1F2937; --line2:#172033; --lineS:#334155;
+  --text:#E5E7EB; --text2:#A3AEC2; --text3:#64748B; --top:#020617;
+  --priSoft:#1E1B4B; --priText:#C7D2FE; --okSoft:#052E16; --warnSoft:#3A2605; --errSoft:#3B0A0A;
+  --cv:#11141C; --cvText:#DEE2EC; --shadow:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;background:#D9DEE7;color:var(--text)}
+body.dark{background:#05070D}
+button,input,select{font-family:inherit;font-size:13px} button{cursor:pointer}
+.studio{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #CBD2DE;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+body.dark .studio{background:#0F172A;border-color:#1F2937;color:#E5E7EB}
+.studio h1{font-size:15px;margin:0} .studio .sub{color:#64748B;font-size:12px}
+.chot{margin-left:auto;background:#16A34A;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:700}
+.note{max-width:1480px;margin:14px auto;color:#334155;font-size:12.5px;line-height:1.6;background:#fff;border:1px solid #CBD2DE;border-radius:10px;padding:10px 14px}
+body.dark .note{background:#111827;border-color:#1F2937;color:#A3AEC2}
+.win{max-width:1480px;min-width:1400px;margin:0 auto 30px;background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 10px 40px rgba(15,23,42,.25);border:1px solid #334155}
+.topbar{height:46px;background:var(--top);display:flex;align-items:center;gap:10px;padding:0 0 0 14px;color:var(--topText)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--pri);color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
+.crumb{font-size:13px;color:var(--topSub)} .crumb b{color:var(--topText)}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:10px;height:100%}
+.chip{border:1px solid #334155;border-radius:20px;padding:3px 10px;font-size:12px;color:var(--topSub)}
+.pill{display:flex;background:var(--topHover);border-radius:20px;padding:3px}
+.pill button{border:0;background:transparent;color:var(--topSub);padding:3px 12px;border-radius:16px;font-size:12px}
+.pill button.on{background:var(--pri);color:#fff}
+.wbtn{width:44px;height:46px;display:flex;align-items:center;justify-content:center;color:var(--topSub)} .wbtn:last-child:hover{background:#DC2626;color:#fff}
+.head{background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 20px}
+.tile{width:44px;height:44px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.head h1{font-size:18px;margin:0} .head .d{color:var(--text2);font-size:12.5px;margin-top:2px}
+.steps{margin-left:auto;display:flex;gap:8px;align-items:center}
+.step{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 5px;font-size:12.5px;color:var(--text2);background:var(--surface)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+.step.done i{background:var(--ok);border-color:var(--ok);color:#fff} .step.cur{border-color:var(--pri);color:var(--priText);font-weight:600;background:var(--priSoft)} .step.cur i{background:var(--pri);color:#fff;border-color:var(--pri)}
+.body{display:grid;grid-template-columns:270px 1fr 500px;gap:14px;padding:14px;height:820px}.body>div{min-height:0}.body>div:first-child{overflow:auto;padding-right:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.06em;color:var(--text3);text-transform:uppercase}
+.lb{font-size:12.5px;color:var(--text2);margin:8px 0 4px} .lb small{color:var(--text3)}
+select,input.t{width:100%;height:30px;border:1px solid var(--lineS);border-radius:7px;background:var(--surface);color:var(--text);padding:0 8px}
+.r2{display:flex;gap:6px;align-items:center} .r2 input.t{width:90px;text-align:right} .u{color:var(--text3);font-size:12px}
+.btn{height:34px;border:0;border-radius:8px;background:var(--pri);color:#fff;font-weight:600;padding:0 16px} .btn:hover{background:var(--priH)}
+.btn2{height:30px;border:1px solid var(--lineS);border-radius:7px;background:var(--surface);color:var(--text);padding:0 10px;white-space:nowrap}
+.btn2:hover{border-color:var(--pri);color:var(--priText)} .btn2.on{background:var(--priSoft);border-color:var(--pri);color:var(--priText);font-weight:600}
+.w100{width:100%;margin-top:8px}
+.lay{border-top:1px solid var(--line2);padding:7px 0} .lay:first-child{border-top:0}
+.lay .n{display:flex;align-items:center;gap:6px;font-weight:600} .lay .m{font-size:11.5px;color:var(--text3);margin:2px 0 4px 20px}
+.lay select{margin-left:20px;width:calc(100% - 20px)}
+.sysdot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.hint{font-size:11.5px;color:var(--text3);margin-top:4px;line-height:1.45}
+.mid{display:flex;flex-direction:column;min-width:0}
+.mh h2{margin:0;font-size:15px} .mh .sub{color:var(--text3);font-size:12px;margin:2px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;box-shadow:var(--shadow)}
+.kpi .k{font-size:11.5px;color:var(--text3)} .kpi .v{font-size:20px;font-weight:700;font-family:Consolas,monospace} .kpi .v small{font-size:11px;color:var(--text3);font-weight:400}
+.cvwrap{flex:1;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;min-height:0}
+.cvbar{display:flex;gap:8px;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--text2);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--priText);font-weight:700;box-shadow:0 0 0 1px var(--lineS)}
+.fixbar{display:none;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--priSoft);flex-wrap:wrap;align-items:center;font-size:12px;color:var(--priText)}
+.fixbar.on{display:flex}
+.cv{position:relative;flex:1;background:var(--cv);cursor:grab} .cv svg{position:absolute;inset:0;width:100%;height:100%}
+.cvhint{position:absolute;left:8px;top:6px;right:8px;font-size:11.5px;color:var(--text3);pointer-events:none}
+.cvhint.mode{color:#fff;background:rgba(234,88,12,.92);border-radius:6px;padding:3px 8px;display:inline-block;right:auto}
+.legend{position:absolute;left:0;right:0;bottom:0;padding:5px 10px;font-size:11.5px;color:var(--text2);background:color-mix(in srgb,var(--cv) 92%,transparent);display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.pop{position:absolute;z-index:5;background:var(--surface);border:1px solid var(--lineS);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:10px;width:250px;display:none}
+.pop b{display:block;margin-bottom:6px} .pop .r2{margin-top:6px}
+.right{display:flex;flex-direction:column;min-width:0}
+.tbl{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:auto;margin-top:8px;min-height:0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--surface2);color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:5px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+tr.sel td{background:var(--priSoft)} tr.err td{background:var(--errSoft)} tr.wrn td{background:var(--warnSoft)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 #F97316}
+td select{height:24px;width:auto;padding:0 4px}
+td input.t{height:24px;width:62px;text-align:right}
+.mono{font-family:Consolas,monospace}
+.pf{font-size:11.5px;color:var(--text2);margin-top:8px;line-height:1.5}
+.badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600}
+.b-ok{background:var(--okSoft);color:var(--ok)} .b-w{background:var(--warnSoft);color:var(--warn)} .b-e{background:var(--errSoft);color:var(--err)} .b-p{background:var(--priSoft);color:var(--priText)}
+.foot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface)}
+.status{flex:1;padding:8px 12px;border-radius:8px;font-size:12.5px} .status.ok{background:var(--okSoft);color:var(--ok)} .status.er{background:var(--errSoft);color:var(--err)}
+.det{display:flex;gap:10px;margin-top:8px} .det>div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;font-size:11.5px;color:var(--text2)}
+.det svg{width:100%;height:120px}
+pre#cfg{display:none;max-width:1480px;margin:0 auto 20px;background:#0F172A;color:#E2E8F0;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap}
+</style></head><body>
+<div class="studio">
+ <h1>Preview Studio · Dựng Ống Thoát Nước Từ CAD</h1><span class="sub">Bản vẽ mẫu: mau ban ve thoat nuoc_01.dwg · tương tác được: chỉ điểm cao nhất / điểm cuối, đảo hướng, gán đầu thoát, sửa độ dốc</span>
+ <button class="chot" id="chot">CHỐT &amp; XUẤT CẤU HÌNH</button>
+</div>
+<div class="note"><b>Cách thử:</b> (1) Bật <b>Điểm cao nhất</b> rồi bấm vào 1 đầu ống của cụm, nhập cao độ đáy ống so với Level. (2) Bật <b>Điểm cuối</b> bấm đầu ống xả của cụm đó. Tool tự suy hướng chảy (mũi tên) và tính cao độ đáy dọc tuyến theo độ dốc. (3) Hướng sai ở đoạn nào: bật <b>Đảo hướng</b> rồi bấm đoạn đó. (4) <b>Gán đầu thoát</b>: chọn loại (Thoát sàn = xi phông; Xí / Tiểu / Lavabo-chậu / Chậu bếp / Máy giặt = 2 chếch 45° + đoạn 50mm) rồi bấm đầu ống. Đầu có block thiết bị CAD tự có ống đứng lên (loại chưa gán = nối 2 chếch 45°). (5) Mỗi cụm ống tách rời chỉ điểm riêng. Ống thông hơi VP dựng phẳng theo cao độ riêng.</div>
+<div class="win" id="win">
+ <div class="topbar"><div class="logo">HD</div><div class="crumb">HDTOOL / Dựng Mô Hình Từ CAD / <b>Dựng Ống Thoát Nước Từ CAD</b></div>
+  <div class="tb-r"><span class="chip">ESC để đóng</span><div class="pill" id="theme"><button class="on" data-m="">Sáng</button><button data-m="dark">Tối</button></div><span class="wbtn">&#8212;</span><span class="wbtn">&#9744;</span><span class="wbtn">&#10005;</span></div></div>
+ <div class="head"><div class="tile"><svg width="34" height="34" viewBox="0 0 32 32"><path d="M4 9h14l6 6v12" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h14l6 6v12" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 5l4 4-4 4" fill="none" stroke="#4F46E5" stroke-width="2"/></svg></div>
+  <div><h1>Dựng Ống Thoát Nước Từ CAD</h1><div class="d">Nét đơn CAD = tim ống · size theo ghi chú SP / WP / RWP / VP-DN·· · cao độ từ điểm cao nhất + độ dốc · ESC để đóng · không khoá Revit</div></div>
+  <div class="steps"><span class="step done"><i>&#10003;</i>Quét CAD</span><span class="step cur"><i>2</i>Điểm cao nhất · dốc · hướng</span><span class="step"><i>3</i>Thiết lập Revit</span><span class="step"><i>4</i>Dựng mô hình</span></div></div>
+ <div class="body">
+  <div>
+   <div class="card"><h3>Nguồn CAD</h3><div class="r2"><select><option>mau ban ve thoat nuoc_01.dwg</option></select><button class="btn2">Pick CAD</button></div>
+    <button class="btn w100">Quét Toàn Bộ CAD</button><div class="r2" style="margin-top:6px"><button class="btn2" style="flex:1">Pick chọn tuyến</button><button class="btn2" style="flex:1">Quét vùng (Box)</button></div>
+    <div class="hint">10 ghi chú size · 34 block · 6 cụm ống tách rời (mỗi cụm chỉ điểm riêng)</div></div>
+   <div class="card"><h3>Layer ống → Hệ thống Revit</h3><div id="layers"></div><div class="hint">Hệ tự nhận theo tiền tố ghi chú (SP = phân, WP = thải, RWP = mưa, VP = thông hơi) và tên layer; đổi System Type nếu sai.</div></div>
+   <div class="card"><h3>Loại ống &amp; phụ kiện</h3>
+    <div class="lb">Pipe Type ống thoát</div><select><option>PVC - Thoát nước (DN)</option><option>uPVC Bình Minh</option></select>
+    <div class="lb">Family xi phông (thoát sàn)</div><div class="r2"><select><option>HD_XiPhong_P-Trap</option><option>(chưa chọn)</option></select><button class="btn2">Load</button></div>
+    <div class="hint">Chỗ rẽ nhánh xiên dùng Y 45° theo Routing Preferences của Pipe Type.</div></div>
+   <div class="card"><h3>Cao độ &amp; độ dốc</h3>
+    <div class="lb">Tầng (Level)</div><select><option>TẦNG 2 (+3600)</option></select>
+    <div class="lb">Độ dốc chung <small>(đoạn sửa riêng ở bảng Đoạn ống)</small></div><div class="r2"><input class="t" id="slope" value="2"><span class="u">%</span></div>
+    <div class="lb">Đỉnh ống đứng tại đầu thoát <small>so với Level</small></div><div class="r2"><input class="t" id="riserTop" value="500"><span class="u">mm (sửa từng đầu ở bảng)</span></div>
+    <div class="lb">Cao độ ống thông hơi VP <small>đáy ống, phẳng không dốc</small></div><div class="r2"><input class="t" id="vpEl" value="-250"><span class="u">mm</span></div>
+    <div class="hint">Cao độ trong tool là <b>đáy ống</b> so với Level đã chọn. Mỗi cụm ống: 1 điểm cao nhất (nhập cao độ) + 1 điểm cuối.</div></div>
+  </div>
+  <div class="mid">
+   <div class="mh"><h2>Mặt bằng nhận diện</h2><div class="sub" id="sub"></div></div>
+   <div class="kpis" id="kpis"></div>
+   <div class="cvwrap">
+    <div class="cvbar">
+     <div class="seg" id="v3"><button class="on" data-v="2">2D</button><button data-v="3">3D</button></div>
+     <div class="seg" id="mode"><button class="on" data-m="view">Xem</button><button data-m="high">Điểm cao nhất</button><button data-m="end">Điểm cuối</button><button data-m="flip">&#8644; Đảo hướng</button><button data-m="fix">Gán đầu thoát</button></div>
+     <button class="btn2" id="fit">Vừa khung</button>
+    </div>
+    <div class="fixbar" id="fixbar"><b>Loại đầu:</b></div>
+    <div class="cv" id="cv"><svg id="svg"></svg><div class="cvhint" id="hint"></div><div class="legend" id="legend"></div><div class="pop" id="pop"></div></div>
+   </div>
+  </div>
+  <div class="right">
+   <div class="seg" id="tabs"></div>
+   <div class="tbl" id="tbl"></div>
+   <div class="pf" id="pf"></div>
+   <div class="det"><div><svg viewBox="0 0 200 120" id="d45"></svg>2 chếch 45° + đoạn bù 50mm: ống đứng đúng đầu ống CAD, ống ngang tự rút ngắn (xí, tiểu, lavabo / chậu, chậu bếp, máy giặt).</div><div><svg viewBox="0 0 200 120" id="dxp"></svg>Thoát sàn: ống đứng nối ống ngang bằng xi phông (family chọn ở thẻ Loại ống &amp; phụ kiện).</div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="status ok" id="status"></div><button class="btn2">Đóng (ESC)</button><button class="btn" id="build">Dựng Mô Hình Revit 3D</button></div>
+</div>
+<pre id="cfg"></pre>
+<script>
+const SEG=[["012-NV - PIPE",3682,243,3582,143],["012-NV - PIPE",3912,823,3762,673],["012-NV - PIPE",2621,5523,2796,5698],["012-NV - PIPE",4293,523,4293,673],["010-NK - PIPE",4296,723,4096,523],["010-NK - PIPE",4712,723,4296,723],["012-NV - PIPE",2062,-122,2062,673],["009-NS - pipe",3337,-327,2768,243],["010-NK - PIPE",4562,1623,3762,823],["010-NK - PIPE",1962,-231,1962,823],["010-NK - PIPE",2187,-231,2187,523],["009-NS - pipe",2437,243,2337,143],["009-NS - pipe",2337,-218,2337,243],["009-NS - pipe",3337,-527,3337,-327],["009-NS - pipe",3907,-277,3388,243],["012-NV - PIPE",4326,-151,4326,143],["003-NB-PIPE",2687,-218,4441,-146],["012-NV - PIPE",2512,-126,2512,143],["010-NK - PIPE",2187,423,2287,523],["010-NK - PIPE",1962,723,2062,823],["010-NK - PIPE",4014,823,2062,823],["012-NV - PIPE",4293,673,2062,673],["010-NK - PIPE",4395,523,2287,523],["009-NS - pipe",2337,53,2237,153],["009-NS - pipe",1967,153,2237,153],["009-NS - pipe",2437,243,3757,243],["012-NV - PIPE",2512,143,4326,143],["008-NM - PIPE",1546,8223,1546,7232],["009-NS - pipe",3007,5873,2907,5773],["012-NV - PIPE",2621,5873,2621,5698],["012-NV - PIPE",3187,5698,2621,5698],["009-NS - pipe",3137,5873,2907,6103],["009-NS - pipe",3037,3945,2907,4075],["009-NS - pipe",2742,6329,3026,6613],["009-NS - pipe",2842,5873,2742,5973],["009-NS - pipe",2742,5973,2742,6329],["003-NB-PIPE",2687,4854,2687,5423],["003-NB-PIPE",2687,5423,2787,5523],["003-NB-PIPE",3279,5523,2508,5523],["009-NS - pipe",2907,5773,2907,4075],["009-NS - pipe",3279,5873,2508,5873]];
+const BLK=[["THONG HOI",2565,5498,2678,5548],["THONG HOI",3626,218,3739,268],["THONG HOI",3855,798,3968,848],["S-1Co",4014,792,4183,855],["S-1TeeElbowDN",4236,498,4350,580],["S-1Co",4395,492,4564,555],["S-1Co",1931,823,1994,992],["S-1Co",2156,523,2219,692],["P-TRAP-DN50",4537,1598,4587,1648],["S-1Co",2306,243,2369,412],["900x300",1887,-327,1887,-327],["S-1TeeElbowDN",4268,-178,4384,-93],["S-1Co",4439,-178,4611,-107],["S-1Co",3757,212,3926,275],["P-TRAP-DN40",3317,-547,3357,-507],["CO 90-DN100",4130,-214,4244,-100],["P-TRAP-DN50",4687,698,4737,748],["P-TRAP-DN50",3882,-302,3932,-252],["P-TRAP-DN50",1942,128,1992,178],["S-1TeeElbowDN",2565,5817,2678,5898],["S-1Co",2339,5842,2508,5905],["S-1Co",2339,5492,2508,5555],["200x200",6338,7123,6338,7123],["200x200",1437,7123,1437,7123],["U-Support",3091,5623,3133,5773],["ONG 114",3187,5698,3187,5698],["U-Support",3341,5423,3383,6123],["ONG 114",3279,5873,3279,5873],["ONG 114",3279,5523,3279,5523],["P-TRAP-DN40",3017,3925,3057,3965],["CO 90-DN100",2630,4797,2744,4911],["P-TRAP-DN50",3001,6588,3051,6638],["P-TRAP-DN50",2882,6078,2932,6128],["P-TRAP-DN50",2882,4479,2932,4529]];
+const TXT=[[2940,696,0,"VP-DN50"],[2940,848,0,"WP-DN50"],[2940,546,0,"WP-DN50"],[2940,290,0,"WP-DN80"],[2940,-147,0,"SP-DN100"],[1492,7625,1.5708,"DN50"],[2381,6130,1.5704,"WP-DN80"],[2695,6024,1.5704,"WP-DN50"],[2840,4251,1.5704,"WP-DN50"],[2640,4900,1.5704,"SP-DN100"]];
+// ===================== Dữ liệu & nhận diện =====================
+const SYS={SP:{n:"SP · Phân",c:"#92400E",st:"Sanitary - Nước phân"},WP:{n:"WP · Thải",c:"#16A34A",st:"Sanitary - Nước thải"},RWP:{n:"RWP · Mưa",c:"#2563EB",st:"Storm - Nước mưa"},VP:{n:"VP · Thông hơi",c:"#0EA5E9",st:"Vent - Thông hơi"}};
+const LAYSYS={"003-NB-PIPE":"SP","009-NS - pipe":"WP","010-NK - PIPE":"WP","012-NV - PIPE":"VP","008-NM - PIPE":"RWP"};
+const FIX=[{k:"san",n:"Thoát sàn",s:"S",x:1},{k:"xi",n:"Thoát xí",s:"X"},{k:"tieu",n:"Thoát tiểu",s:"T"},{k:"lav",n:"Thoát lavabo / chậu",s:"L"},{k:"bep",n:"Thoát chậu bếp",s:"B"},{k:"giat",n:"Thoát máy giặt",s:"G"}];
+const FIXDEV="dev"; // đầu có block thiết bị CAD, chưa gán loại
+const OD={40:48,50:60,65:75,80:90,100:114,125:140,150:168};
+let pieces=[],nodes=[],ends=[],clusters=[];
+function key(x,y){return Math.round(x)+","+Math.round(y)}
+function distSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((px-a[0])*dx+(py-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+function recognize(){
+ let segs=SEG.filter(s=>LAYSYS[s[0]]).map(s=>({lay:s[0],sys:LAYSYS[s[0]],a:[s[1],s[2]],b:[s[3],s[4]]}));
+ // tách đoạn tại chỗ đầu đoạn khác chạm giữa thân (rẽ nhánh)
+ let changed=true;
+ while(changed){changed=false;
+  for(const s of segs){for(const o of segs){if(o===s||o.sys==="VP"!==(s.sys==="VP"))continue;
+   for(const p of [o.a,o.b]){const d=distSeg(p[0],p[1],s.a,s.b);const da=Math.hypot(p[0]-s.a[0],p[1]-s.a[1]),db=Math.hypot(p[0]-s.b[0],p[1]-s.b[1]);
+    if(d<6&&da>6&&db>6){segs.push({lay:s.lay,sys:s.sys,a:[p[0],p[1]],b:s.b});s.b=[p[0],p[1]];changed=true;break}}if(changed)break}if(changed)break}}
+ const nm=new Map();nodes=[];
+ const N=p=>{const k=key(p[0],p[1]);if(!nm.has(k)){nm.set(k,nodes.length);nodes.push({x:p[0],y:p[1],pc:[]})}return nm.get(k)};
+ pieces=segs.map((s,i)=>{const p={id:i,sys:s.sys,lay:s.lay,n1:N(s.a),n2:N(s.b),size:"",src:"",slope:null,flip:false,on:true};p.len=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]);return p});
+ pieces.forEach(p=>{nodes[p.n1].pc.push(p.id);nodes[p.n2].pc.push(p.id)});
+ // size: ghi chú gần nhất (chữ trên thân), rồi lan dọc tuyến
+ for(const t of TXT){const m=/^(SP|WP|RWP|VP)?-?DN(\d+)/.exec(t[3]);if(!m)continue;let best=null,bd=260;
+  for(const p of pieces){const a=nodes[p.n1],b=nodes[p.n2];const d=distSeg(t[0],t[1],[a.x,a.y],[b.x,b.y]);if(d<bd){bd=d;best=p}}
+  if(best){best.size="DN"+m[2];best.src="Chữ trên thân";if(m[1]&&!(m[1]==="WP"&&best.sys==="SP"))best.sys=m[1]}}
+ for(let it=0;it<20;it++)for(const p of pieces){if(p.size)continue;for(const n of [p.n1,p.n2])for(const q of nodes[n].pc){const o=pieces[q];if(o!==p&&o.size&&o.sys===p.sys){p.size=o.size;p.src="Lan dọc tuyến"}}}
+ // cụm (không tính VP)
+ clusters=[];const cid=new Array(pieces.length).fill(-1);
+ pieces.forEach(p=>{if(p.sys==="VP"||cid[p.id]>=0)return;const c={id:clusters.length,pcs:[],high:null,highEl:null,end:null};const st=[p.id];cid[p.id]=c.id;
+  while(st.length){const q=pieces[st.pop()];c.pcs.push(q.id);for(const n of [q.n1,q.n2])for(const r of nodes[n].pc)if(cid[r]<0&&pieces[r].sys!=="VP"){cid[r]=c.id;st.push(r)}}clusters.push(c)});
+ pieces.forEach(p=>p.cl=cid[p.id]);
+ // đầu ống cụt
+ ends=[];nodes.forEach((n,i)=>{if(n.pc.length!==1)return;const p=pieces[n.pc[0]];if(p.sys==="VP")return;
+  const dev=BLK.some(b=>!/U-Support|ONG 114|CO 90|THO/.test(b[0])&&n.x>b[1]-120&&n.x<b[3]+120&&n.y>b[2]-120&&n.y<b[4]+120);
+  ends.push({n:i,p:p.id,cl:p.cl,fix:dev?FIXDEV:"",top:null,dev})});
+ // mẫu: chỉ sẵn cụm dưới để xem kết quả
+ const c0=clusters.find(c=>c.pcs.some(i=>nodes[pieces[i].n1].y<1000));
+ if(c0){const e=ends.filter(e=>e.cl===c0.id);const hi=e.reduce((a,b)=>nodes[b.n].y>nodes[a.n].y?b:a);const lo=e.reduce((a,b)=>nodes[b.n].y<nodes[a.n].y?b:a);c0.high=hi.n;c0.highEl=-300;c0.end=lo.n}
+}
+// ===================== Hướng chảy + cao độ đáy =====================
+function solve(){
+ pieces.forEach(p=>{p.dir=0;p.z1=p.z2=null});nodes.forEach(n=>{n.z=null;n.zc=null});
+ for(const c of clusters){if(c.end==null)continue;
+  // cây từ điểm cuối: đoạn chảy về phía điểm cuối
+  const seen=new Set([c.end]);const q=[c.end];
+  while(q.length){const n=q.shift();for(const pi of nodes[n].pc){const p=pieces[pi];if(p.cl!==c.id||p.dir)continue;const o=p.n1===n?p.n2:p.n1;if(seen.has(o))continue;seen.add(o);p.dir=(p.n2===n)?1:-1;if(p.flip)p.dir=-p.dir;q.push(o)}}
+  if(c.high==null)continue;
+  // tim ống = đáy + OD/2; tại nút các ống chung tim
+  const g=parseFloat(document.getElementById("slope").value)/100||0.02;
+  const odOf=p=>OD[parseInt((p.size||"DN50").slice(2))]||60;
+  const h0=pieces[nodes[c.high].pc[0]];nodes[c.high].zc=c.highEl+odOf(h0)/2;
+  const st=[c.high];
+  while(st.length){const n=st.pop();for(const pi of nodes[n].pc){const p=pieces[pi];if(p.cl!==c.id)continue;const o=p.n1===n?p.n2:p.n1;if(nodes[o].zc!=null)continue;
+   const s=(p.slope!=null?p.slope:g*100)/100;const down=(p.dir===1&&p.n1===n)||(p.dir===-1&&p.n2===n);nodes[o].zc=nodes[n].zc+(down?-1:1)*s*p.len;st.push(o)}}
+  for(const pi of c.pcs){const p=pieces[pi],r=odOf(p)/2;p.z1=nodes[p.n1].zc-r;p.z2=nodes[p.n2].zc-r}
+ }
+}
+function warnings(){const w=[];
+ for(const c of clusters){const nm="Cụm "+(c.id+1);
+  if(c.high==null)w.push(["Lỗi","e",nm+": chưa chỉ điểm cao nhất (bật Điểm cao nhất, bấm đầu ống, nhập cao độ đáy)."]);
+  if(c.end==null)w.push(["Lỗi","e",nm+": chưa chỉ điểm cuối (đầu xả)."]);
+  if(c.high==null||c.end==null)continue;
+  const zh=nodes[c.high].zc;
+  for(const pi of c.pcs){const p=pieces[pi];for(const n of [p.n1,p.n2])if(nodes[n].zc>zh+0.5&&n!==c.high){w.push(["Kiểm tra","w",nm+": đoạn "+(p.id+1)+" cao hơn điểm cao nhất ("+fmt(nodes[n].zc-zh)+" mm) - kiểm tra hướng chảy / điểm cao nhất."]);break}}
+  nodes.forEach((n,i)=>{if(n.pc.length<2||!n.pc.some(pi=>pieces[pi].cl===c.id)||i===c.end)return;
+   const out=n.pc.filter(pi=>{const p=pieces[pi];return (p.dir===1&&p.n1===i)||(p.dir===-1&&p.n2===i)}).length;
+   if(out===0)w.push(["Lỗi","e",nm+": nước dồn về nút gần đoạn "+(n.pc[0]+1)+" mà không có đường ra - đảo hướng đoạn sai."]);
+   if(out>1)w.push(["Kiểm tra","w",nm+": nút gần đoạn "+(n.pc[0]+1)+" chảy ra "+out+" phía."])});
+ }
+ pieces.filter(p=>!p.size).forEach(p=>w.push(["Lỗi","e","Đoạn "+(p.id+1)+" chưa có size - chọn ở bảng Đoạn ống."]));
+ ends.filter(e=>e.fix===FIXDEV).forEach(e=>w.push(["Thông tin","i","Đầu ống đoạn "+(e.p+1)+" có block thiết bị, chưa gán loại: dựng ống đứng nối 2 chếch 45°."]));
+ return w}
+const fmt=v=>v==null?"—":(Math.round(v)).toString();
+// ===================== Vẽ =====================
+let view={s:0.12,ox:40,oy:40},v3=false,mode="view",fixSel="san",tab=1,selPiece=-1,selRows=new Set();
+const svg=document.getElementById("svg"),cv=document.getElementById("cv");
+function P(x,y,z){if(!v3)return[x*view.s+view.ox,-y*view.s+view.oy];const c=Math.cos(-0.6),s=Math.sin(-0.6),X=x*c-y*s,Y=(x*s+y*c)*Math.cos(0.75)+(z||0)*Math.sin(0.75)*1.0;return[X*view.s+view.ox,-Y*view.s+view.oy]}
+function fit(){const xs=[],ys=[];nodes.forEach(n=>{const p=P(n.x,n.y,n.zc||0);xs.push((p[0]-view.ox)/view.s);ys.push((p[1]-view.oy)/view.s)});
+ const W=cv.clientWidth,H=cv.clientHeight-40;const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+ view.s=Math.min((W-60)/(maxx-minx),(H-60)/(maxy-miny));view.ox=30-minx*view.s+(W-60-(maxx-minx)*view.s)/2;view.oy=50-miny*view.s;draw()}
+function col(p){return p.on?SYS[p.sys].c:"#A0A4AE"}
+function draw(){
+ const dk=document.body.classList.contains("dark");let h="";const tx=dk?"#DEE2EC":"#3C3C43";
+ // block thiết bị
+ if(!v3)for(const b of BLK){if(/U-Support|ONG 114/.test(b[0]))continue;const a=P(b[1],b[4]),c=P(b[3],b[2]);h+=`<rect x="${a[0]}" y="${a[1]}" width="${Math.max(2,c[0]-a[0])}" height="${Math.max(2,c[1]-a[1])}" fill="none" stroke="${dk?"#5A647A":"#B4BCC8"}" stroke-dasharray="4 3"/>`}
+ for(const p of pieces){const a=nodes[p.n1],b=nodes[p.n2];const vp=p.sys==="VP";const za=vp?+vpEl():(a.zc??0),zb=vp?+vpEl():(b.zc??0);const A=P(a.x,a.y,za),B=P(b.x,b.y,zb);
+  if(p.id===selPiece||selRows.has(p.id)&&tab===1)h+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#FFB800" stroke-opacity=".75" stroke-width="13" stroke-linecap="round"/>`;
+  h+=`<line class="pc" data-i="${p.id}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${p.size?col(p):"#E6322B"}" stroke-width="${vp?2:3.2}" ${vp?'stroke-dasharray="6 3"':''} stroke-linecap="round"/>`;
+  h+=`<line class="pc" data-i="${p.id}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="transparent" stroke-width="12"/>`;
+  // mũi tên hướng chảy
+  if(p.dir&&!vp){const f=p.dir===1?[A,B]:[B,A];const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,L=Math.hypot(f[1][0]-f[0][0],f[1][1]-f[0][1])||1,ux=(f[1][0]-f[0][0])/L,uy=(f[1][1]-f[0][1])/L;
+   if(L>22)h+=`<path d="M${mx+ux*7},${my+uy*7} L${mx-ux*5-uy*5},${my-uy*5+ux*5} L${mx-ux*5+uy*5},${my-uy*5-ux*5}Z" fill="${p.flip?"#EA580C":col(p)}" stroke="${dk?"#11141C":"#fff"}" stroke-width="1"/>`}
+  if(!v3&&p.size&&Math.hypot(B[0]-A[0],B[1]-A[1])>60){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;h+=`<text x="${mx+4}" y="${my-6}" font-size="10" font-weight="700" fill="${tx}">${p.size}${p.z1!=null?" · "+(p.slope!=null?p.slope:+slopeV())+"%":""}</text>`}
+ }
+ // ống đứng 3D + chi tiết nối
+ if(v3)for(const e of ends){if(!e.fix)continue;const n=nodes[e.n];if(n.zc==null)continue;const top=e.top??+document.getElementById("riserTop").value;const p=pieces[e.p];const o=nodes[p.n1===e.n?p.n2:p.n1];
+  const L=Math.hypot(o.x-n.x,o.y-n.y),ux=(o.x-n.x)/L,uy=(o.y-n.y)/L,off=(2*45+50)*0.707;const z0=n.zc;
+  const pts=e.fix==="san"?[[n.x,n.y,top],[n.x,n.y,z0+120],[n.x+ux*90,n.y+uy*90,z0+120],[n.x+ux*90,n.y+uy*90,z0],[n.x+ux*160,n.y+uy*160,z0]]:[[n.x,n.y,top],[n.x,n.y,z0+off],[n.x+ux*off,n.y+uy*off,z0]];
+  h+=`<polyline points="${pts.map(q=>P(...q).join(",")).join(" ")}" fill="none" stroke="${col(p)}" stroke-width="3"/>`;pts.slice(1,-1).forEach(q=>{const s=P(...q);h+=`<rect x="${s[0]-3}" y="${s[1]-3}" width="6" height="6" fill="#F97316"/>`})}
+ // đầu ống + điểm cao nhất / cuối
+ for(const e of ends){const n=nodes[e.n];const p=pieces[e.p];const s=P(n.x,n.y,n.zc??0);const c=clusters[e.cl];
+  const isH=c&&c.high===e.n,isE=c&&c.end===e.n;
+  h+=`<circle class="en" data-n="${e.n}" cx="${s[0]}" cy="${s[1]}" r="7" fill="${e.fix?(dk?"#11141C":"#fff"):"transparent"}" stroke="${e.fix?"#7C3AED":(mode!=="view"?"#F97316":"#9696A0")}" stroke-width="${e.fix?2:1.5}"/>`;
+  if(e.fix){const f=FIX.find(f=>f.k===e.fix);h+=`<text x="${s[0]}" y="${s[1]+3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#7C3AED" pointer-events="none">${f?f.s:"?"}</text>`}
+  if(isH)h+=`<path d="M${s[0]},${s[1]-22} l8,12 h-16z" fill="#DC2626"/><text x="${s[0]+10}" y="${s[1]-12}" font-size="11" font-weight="700" fill="#DC2626">CAO NHẤT ${fmt(c.highEl)}</text>`;
+  if(isE)h+=`<path d="M${s[0]-8},${s[1]+12} h16 l-8,12z" fill="#2563EB"/><text x="${s[0]+10}" y="${s[1]+24}" font-size="11" font-weight="700" fill="#2563EB">ĐIỂM CUỐI ${n.zc!=null?fmt(n.zc-(OD[parseInt(p.size.slice(2))]||60)/2):""}</text>`;
+  if(!isH&&!isE&&n.zc!=null&&!v3)h+=`<text x="${s[0]+9}" y="${s[1]+13}" font-size="10" fill="#EA580C">${fmt(n.zc-(OD[parseInt((p.size||"DN50").slice(2))]||60)/2)}</text>`}
+ svg.innerHTML=h;
+ const hints={view:"Lăn: zoom · Kéo: pan · Bấm đúp: vừa khung · Bấm vào ống để xem dòng",high:"ĐIỂM CAO NHẤT · bấm 1 đầu ống của cụm rồi nhập cao độ đáy ống so với Level",end:"ĐIỂM CUỐI · bấm đầu ống xả của cụm (tool tự suy hướng chảy về điểm này)",flip:"ĐẢO HƯỚNG · bấm vào đoạn có mũi tên sai để đảo hướng riêng đoạn đó (mũi tên cam = đã đảo tay)",fix:"GÁN ĐẦU THOÁT · chọn loại ở thanh trên rồi bấm đầu ống (bấm lại để bỏ)"};
+ const hi=document.getElementById("hint");hi.textContent=hints[mode];hi.className="cvhint"+(mode==="view"?"":" mode");
+ document.getElementById("legend").innerHTML=Object.keys(SYS).map(k=>`<span><i style="background:${SYS[k].c}"></i>${SYS[k].n}</span>`).join("")+`<span><i style="background:#E6322B"></i>Chưa có size</span><span style="color:#DC2626">▲ Điểm cao nhất</span><span style="color:#2563EB">▼ Điểm cuối</span><span style="color:#7C3AED">● Đầu thoát (S sàn · X xí · T tiểu · L lavabo · B bếp · G giặt · ? thiết bị chưa gán)</span><span style="color:#EA580C">Số cam = cao độ đáy (mm)</span>`;
+}
+const vpEl=()=>document.getElementById("vpEl").value, slopeV=()=>document.getElementById("slope").value;
+// ===================== Bảng =====================
+const TABS=["Ghi chú","Đoạn ống","Đầu ống","Cảnh báo"];
+function renderAll(){solve();draw();renderTable();kpis()}
+function kpis(){const live=pieces.filter(p=>p.on&&p.sys!=="VP");const w=warnings();const er=w.filter(x=>x[1]==="e").length;
+ const k=[["Đoạn ống",live.length,"đoạn"],["Tổng chiều dài",(live.reduce((a,p)=>a+p.len,0)/1000).toFixed(1),"m"],["Cụm ống",clusters.filter(c=>c.high!=null&&c.end!=null).length+" / "+clusters.length,"đã chỉ điểm"],["Đầu thoát",ends.filter(e=>e.fix).length,"ống đứng"],["Cần xử lý",er,"lỗi"]];
+ document.getElementById("kpis").innerHTML=k.map((x,i)=>`<div class="kpi"><div class="k">${x[0]}</div><div class="v" style="${i===4?"color:"+(er?"var(--err)":"var(--ok)"):""}">${x[1]} <small>${x[2]}</small></div></div>`).join("");
+ document.getElementById("sub").textContent=`${live.length} đoạn thoát · ${pieces.filter(p=>p.sys==="VP").length} đoạn thông hơi · ${clusters.length} cụm · độ dốc chung ${slopeV()}% · cao độ = đáy ống so với Level`;
+ const st=document.getElementById("status");st.className="status "+(er?"er":"ok");st.textContent=er?("● "+w.find(x=>x[1]==="e")[2]):"Sẵn sàng dựng "+live.length+" đoạn ống, "+ends.filter(e=>e.fix).length+" ống đứng đầu thoát.";
+ document.getElementById("tabs").innerHTML=TABS.map((t,i)=>`<button class="${i===tab?"on":""}" data-t="${i}">${t} (${[noteRows().length,pieces.length,ends.length,w.length][i]})</button>`).join("")}
+function noteRows(){const m={};pieces.forEach(p=>{if(!p.size)return;const k=p.sys+"-"+p.size;m[k]=(m[k]||0)+1});return Object.keys(m).sort().map(k=>[k,m[k]])}
+function renderTable(){const T=document.getElementById("tbl"),pf=document.getElementById("pf");let h="";
+ if(tab===0){h=`<table><tr><th>Ghi chú → ống</th><th>Số đoạn</th><th>Pipe Type · size Revit</th></tr>`+noteRows().map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>PVC - Thoát nước · ${r[0].split("-").pop().replace("DN","")} mm</td></tr>`).join("")+"</table>";pf.textContent="Ghi chú SP / WP / RWP / VP-DN·· ghép ống theo size danh định DN; tiền tố quyết định hệ thống."}
+ else if(tab===1){h=`<table><tr><th>Dựng</th><th>#</th><th>Hệ</th><th>Size</th><th>Dài (m)</th><th>Dốc %</th><th>Đáy đầu</th><th>Đáy cuối</th><th>Hướng</th></tr>`;
+  for(const p of pieces){const vp=p.sys==="VP";const up=p.dir===1?[p.z1,p.z2]:[p.z2,p.z1];const cls=!p.size?"err":selRows.has(p.id)?"sel":"";
+   h+=`<tr class="${cls}" data-r="${p.id}"><td><input type="checkbox" class="ck" ${p.on?"checked":""}></td><td>${p.id+1}</td><td><span class="badge" style="background:${SYS[p.sys].c}22;color:${SYS[p.sys].c}">${p.sys}</span></td>
+   <td><select class="sz">${["","DN40","DN50","DN65","DN80","DN100","DN125","DN150"].map(s=>`<option ${s===p.size?"selected":""}>${s||"(chọn)"}</option>`).join("")}</select></td><td class="mono">${(p.len/1000).toFixed(2)}</td>
+   <td>${vp?'<span class="u">phẳng</span>':`<input class="t sl" value="${p.slope??""}" placeholder="${slopeV()}">`}</td><td class="mono">${vp?vpEl():fmt(up[0])}</td><td class="mono">${vp?vpEl():fmt(up[1])}</td><td>${vp?"—":p.dir?(p.flip?'<span class="badge b-w">đảo tay</span>':'<span class="badge b-ok">tự suy</span>'):'<span class="badge b-e">chưa</span>'}</td></tr>`}
+  h+="</table>";pf.innerHTML="Shift / Ctrl + bấm: chọn nhiều dòng · bấm ô tích hoặc gõ Dốc % trong vùng chọn = áp cả vùng · ô Dốc để trống = theo độ dốc chung · Đáy đầu / cuối theo hướng chảy (mm so với Level)."}
+ else if(tab===2){h=`<table><tr><th>#</th><th>Cụm</th><th>Size</th><th>Vai trò</th><th>Loại đầu thoát</th><th>Đáy ống ngang</th><th>Đỉnh ống đứng</th><th>Nối</th></tr>`;
+  ends.forEach((e,i)=>{const c=clusters[e.cl],p=pieces[e.p],n=nodes[e.n];const role=c.high===e.n?'<span class="badge b-e">▲ Cao nhất</span>':c.end===e.n?'<span class="badge b-p">▼ Điểm cuối</span>':"";
+   h+=`<tr class="${selRows.has(1000+i)?"sel":""}" data-e="${i}"><td>${i+1}</td><td>${e.cl+1}</td><td>${p.size||"?"}</td><td>${role}</td><td><select class="fx"><option value="">(không)</option><option value="dev" ${e.fix==="dev"?"selected":""}>Thiết bị CAD - chưa gán</option>${FIX.map(f=>`<option value="${f.k}" ${f.k===e.fix?"selected":""}>${f.n}</option>`).join("")}</select></td>
+   <td class="mono">${n.zc!=null?fmt(n.zc-(OD[parseInt((p.size||"DN50").slice(2))]||60)/2):"—"}</td><td>${e.fix?`<input class="t tp" value="${e.top??""}" placeholder="${document.getElementById("riserTop").value}">`:""}</td><td>${!e.fix?"":e.fix==="san"?'<span class="badge b-p">Xi phông</span>':'<span class="badge b-ok">2 chếch 45° + 50</span>'}</td></tr>`});
+  h+="</table>";pf.textContent="Đầu có block thiết bị CAD tự có ống đứng lên tới Level + "+document.getElementById("riserTop").value+" (ô Đỉnh để trống = mặc định). Đầu không có block: gán loại bằng nút Gán đầu thoát hoặc cột Loại đầu thoát."}
+ else{const w=warnings();h=`<table><tr><th>Mức</th><th>Nội dung</th></tr>`+w.map(x=>`<tr><td><span class="badge ${x[1]==="e"?"b-e":x[1]==="w"?"b-w":"b-p"}">${x[0]}</span></td><td style="white-space:normal">${x[2]}</td></tr>`).join("")+"</table>";pf.textContent="Lỗi phải xử lý trước khi dựng; Kiểm tra / Thông tin không chặn nút Dựng."}
+ T.innerHTML=h}
+// ===================== Tương tác =====================
+let lastRow=-1;
+document.getElementById("tbl").addEventListener("click",ev=>{const tr=ev.target.closest("tr");if(!tr)return;const id=tr.dataset.r!=null?+tr.dataset.r:tr.dataset.e!=null?1000+ +tr.dataset.e:null;if(id==null)return;
+ if(ev.target.classList.contains("ck")){const p=pieces[id];const v=ev.target.checked;(selRows.has(id)&&selRows.size>1?[...selRows]:[id]).forEach(i=>{if(pieces[i])pieces[i].on=v});renderAll();return}
+ if(ev.target.tagName==="SELECT"||ev.target.tagName==="INPUT")return;
+ if(ev.shiftKey&&lastRow>=0){const a=Math.min(lastRow,id),b=Math.max(lastRow,id);if(!ev.ctrlKey)selRows.clear();for(let i=a;i<=b;i++)selRows.add(i)}
+ else if(ev.ctrlKey){selRows.has(id)?selRows.delete(id):selRows.add(id);lastRow=id}else{selRows.clear();selRows.add(id);lastRow=id}
+ if(id<1000)selPiece=id;renderAll()});
+document.getElementById("tbl").addEventListener("change",ev=>{const tr=ev.target.closest("tr");const t=ev.target;
+ const ids=r=>(selRows.has(r)&&selRows.size>1?[...selRows]:[r]);
+ if(t.classList.contains("sz"))ids(+tr.dataset.r).forEach(i=>{if(pieces[i])pieces[i].size=t.value.startsWith("(")?"":t.value});
+ if(t.classList.contains("sl"))ids(+tr.dataset.r).forEach(i=>{if(pieces[i])pieces[i].slope=t.value===""?null:parseFloat(t.value.replace(",","."))});
+ if(t.classList.contains("fx"))ids(1000+ +tr.dataset.e).forEach(i=>{const e=ends[i-1000];if(e)e.fix=t.value});
+ if(t.classList.contains("tp"))ids(1000+ +tr.dataset.e).forEach(i=>{const e=ends[i-1000];if(e)e.top=t.value===""?null:+t.value});
+ renderAll()});
+document.getElementById("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;tab=+b.dataset.t;selRows.clear();renderAll()});
+document.getElementById("mode").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;mode=b.dataset.m;[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));
+ document.getElementById("fixbar").classList.toggle("on",mode==="fix");if(mode==="fix")tab=2;closePop();renderAll()});
+document.getElementById("fixbar").innerHTML="<b>Loại đầu:</b>"+FIX.map(f=>`<button class="btn2 ${f.k===fixSel?"on":""}" data-f="${f.k}">${f.n}</button>`).join("")+`<button class="btn2" data-f="">Bỏ đầu thoát</button><span>· Thoát sàn = xi phông, còn lại = 2 chếch 45° + 50mm</span>`;
+document.getElementById("fixbar").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;fixSel=b.dataset.f;[...b.parentNode.querySelectorAll("button")].forEach(x=>x.classList.toggle("on",x===b))});
+document.getElementById("v3").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;v3=b.dataset.v==="3";[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));fit()});
+["slope","riserTop","vpEl"].forEach(id=>document.getElementById(id).addEventListener("input",renderAll));
+document.getElementById("fit").onclick=fit;
+const pop=document.getElementById("pop");function closePop(){pop.style.display="none"}
+svg.addEventListener("click",ev=>{if(moved)return;const en=ev.target.closest(".en"),pc=ev.target.closest(".pc");
+ if(en){const n=+en.dataset.n,e=ends.find(x=>x.n===n),c=clusters[e.cl];
+  if(mode==="high"){const r=cv.getBoundingClientRect();pop.style.left=Math.min(ev.clientX-r.left+12,cv.clientWidth-260)+"px";pop.style.top=(ev.clientY-r.top+12)+"px";pop.style.display="block";
+   pop.innerHTML=`<b>Điểm cao nhất · Cụm ${c.id+1}</b><div class="lb">Cao độ đáy ống so với Level</div><div class="r2"><input class="t" id="pv" value="${c.highEl??-300}"><span class="u">mm</span><button class="btn" id="pok">Đặt</button></div><div class="hint">Đổi lại bằng cách bấm đầu khác của cụm.</div>`;
+   document.getElementById("pv").focus();document.getElementById("pv").select();document.getElementById("pok").onclick=()=>{c.high=n;c.highEl=parseFloat(document.getElementById("pv").value)||0;closePop();renderAll()};return}
+  if(mode==="end"){c.end=n;pieces.filter(p=>p.cl===c.id).forEach(p=>p.flip=false);renderAll();return}
+  if(mode==="fix"){e.fix=e.fix===fixSel?"":fixSel;renderAll();return}
+ }
+ if(pc){const i=+pc.dataset.i;if(mode==="flip"){if(pieces[i].dir){pieces[i].flip=!pieces[i].flip}renderAll();return}
+  if(mode==="view"){selPiece=i;tab=1;selRows.clear();selRows.add(i);renderAll();const tr=document.querySelector(`tr[data-r="${i}"]`);if(tr)tr.scrollIntoView({block:"center"})}}});
+let drag=null,moved=false;
+cv.addEventListener("mousedown",ev=>{if(ev.target.closest(".pop"))return;drag=[ev.clientX,ev.clientY];moved=false});
+window.addEventListener("mousemove",ev=>{if(!drag)return;const dx=ev.clientX-drag[0],dy=ev.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>3)moved=true;if(moved){view.ox+=dx;view.oy+=dy;drag=[ev.clientX,ev.clientY];draw()}});
+window.addEventListener("mouseup",()=>{drag=null;setTimeout(()=>moved=false,0)});
+cv.addEventListener("wheel",ev=>{ev.preventDefault();const r=cv.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,f=ev.deltaY<0?1.2:1/1.2;view.ox=mx-(mx-view.ox)*f;view.oy=my-(my-view.oy)*f;view.s*=f;draw()},{passive:false});
+cv.addEventListener("dblclick",fit);
+document.getElementById("theme").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;document.body.classList.toggle("dark",b.dataset.m==="dark");[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));renderAll()});
+// layer list
+document.getElementById("layers").innerHTML=Object.keys(LAYSYS).map(l=>{const s=LAYSYS[l],n=SEG.filter(x=>x[0]===l).length;return `<div class="lay"><div class="n"><input type="checkbox" checked><span class="sysdot" style="background:${SYS[s].c}"></span>${l}</div><div class="m">${n} nét · hệ ${SYS[s].n}${s==="VP"?" · dựng phẳng":""}</div><select><option>${SYS[s].st}</option></select></div>`}).join("");
+// chi tiết nối
+document.getElementById("d45").innerHTML=`<line x1="60" y1="8" x2="60" y2="58" stroke="#16A34A" stroke-width="7"/><line x1="60" y1="58" x2="90" y2="88" stroke="#16A34A" stroke-width="7"/><line x1="90" y1="88" x2="195" y2="92" stroke="#16A34A" stroke-width="7"/><rect x="54" y="52" width="12" height="12" fill="#F97316"/><rect x="84" y="82" width="12" height="12" fill="#F97316"/><text x="70" y="68" font-size="10" fill="#64748B" transform="rotate(45 70 68)">50mm</text><text x="66" y="20" font-size="10" fill="#64748B">Level + 500</text><text x="120" y="110" font-size="10" fill="#64748B">ống ngang dốc → </text><line x1="0" y1="40" x2="200" y2="40" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="2" y="36" font-size="9" fill="#94A3B8">sàn</text>`;
+document.getElementById("dxp").innerHTML=`<line x1="40" y1="8" x2="40" y2="70" stroke="#16A34A" stroke-width="7"/><path d="M40 70 v18 a14 14 0 0 0 28 0 v-10 h10" fill="none" stroke="#7C3AED" stroke-width="7"/><line x1="78" y1="78" x2="195" y2="82" stroke="#16A34A" stroke-width="7"/><line x1="0" y1="40" x2="200" y2="40" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="2" y="36" font-size="9" fill="#94A3B8">sàn</text><text x="74" y="110" font-size="10" fill="#7C3AED">xi phông</text>`;
+document.getElementById("chot").onclick=()=>{const c=document.getElementById("cfg");c.style.display="block";
+ c.textContent=JSON.stringify({nut:"Dựng Ống Thoát Nước Từ CAD (Panel Dựng Mô Hình Từ CAD, cạnh Cấp nước)",cao_do:"đáy ống so với Level",moi_cum:"1 điểm cao nhất (nhập cao độ) + 1 điểm cuối",huong_chay:"tự suy về điểm cuối, đảo tay từng đoạn",do_doc:{chung_pct:+slopeV(),sua_tung_doan:true},he:LAYSYS,thong_hoi_VP:{dung:"phẳng",cao_do_day:+vpEl()},re_nhanh:"Y 45° theo Routing Preferences",diem_cuoi:"dừng ống ngang",dau_thoat:{tu_dung:"đầu có block thiết bị CAD (loại gán tay)",dinh_ong_dung:"Level + "+document.getElementById("riserTop").value,loai:FIX.map(f=>f.n+(f.x?" (xi phông)":" (2 chếch 45° + 50mm)"))}},null,1);c.scrollIntoView()};
+recognize();renderAll();setTimeout(fit,30);window.addEventListener("resize",fit);
+</script></body></html>

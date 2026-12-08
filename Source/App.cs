@@ -106,6 +106,11 @@ namespace HDTool
                 cmdHDToolCadToWater_Data.LargeImage = HDToolIcons.Ribbon("cad2water", 32);
                 cmdHDToolCadToWater_Data.Image = HDToolIcons.Ribbon("cad2water", 16);
                 panel_2.AddItem(cmdHDToolCadToWater_Data);
+                PushButtonData cmdHDToolCadToDrain_Data = new PushButtonData("cmdHDToolCadToDrain", "Dựng Ống Thoát\nNước Từ CAD", assemblyPath, "HDTool.CadToDrainCommand");
+                cmdHDToolCadToDrain_Data.ToolTip = DrainTooltip;
+                cmdHDToolCadToDrain_Data.LargeImage = HDToolIcons.Ribbon("cad2drain", 32);
+                cmdHDToolCadToDrain_Data.Image = HDToolIcons.Ribbon("cad2drain", 16);
+                panel_2.AddItem(cmdHDToolCadToDrain_Data);
 
                 // ==================================================================
                 // PANEL 3 : QUẢN LÝ BẢN VẼ & SHEET
@@ -280,6 +285,7 @@ namespace HDTool
                 EnsureCadToDuctButtonDynamic(uiapp, panels);
                 EnsureCadToGasButtonDynamic(uiapp, panels);
                 EnsureCadToWaterButtonDynamic(uiapp, panels);
+                EnsureCadToDrainButtonDynamic(uiapp, panels);
                 EnsureExportCadButtonDynamic(uiapp, panels);
                 EnsureFamilyPaletteButtonDynamic(uiapp, panels);
             }
@@ -345,6 +351,40 @@ namespace HDTool
         public const string GasTooltip = "[HDTOOL] Nhận diện tuyến ống gas VRV 1 nét theo layer trong CAD Link, đọc ghi chú size (ưu tiên mũi tên, lan truyền qua cút, dừng ở refnet), dựng ống theo Type gas có sẵn (Ø41.3), cút chếch theo Routing Preferences và bộ chia DAIKIN Refnet.";
 
         public const string WaterTooltip = "[HDTOOL] Dựng hệ thống cấp nước sinh hoạt lạnh / nóng từ CAD Link theo layer (nét đơn = tim ống). Size theo ghi chú: mũi tên > chữ trên thân ống > chữ cạnh đầu ống, lan truyền thẳng / qua cút / sang nhánh tê, dừng ở côn. D·· = ống PPR (đường kính ngoài), DN·· = ống thép. Cút, tê, côn theo Routing Preferences; van tại block van; trục đứng chọn tay (khoanh vùng, cao độ, lên / xuống) + cút chân trục.";
+
+        public const string DrainTooltip = "[HDTOOL] Dựng hệ thống thoát nước (phân SP, thải WP, mưa RWP, thông hơi VP) từ CAD Link theo layer (nét đơn = tim ống), size theo ghi chú. Mỗi cụm: chỉ điểm cao nhất + nhập cao độ đáy ống, chỉ điểm cuối; hướng chảy tự suy, sai thì đảo cục bộ. Độ dốc chung, sửa từng đoạn. Đầu thoát: ống đứng tim đúng đầu ống CAD, nối 2 chếch 45° + bù 50mm; Thoát sàn nối xi phông. VP dựng phẳng.";
+
+        /// <summary>Bơm nút Dựng Ống Thoát Nước Từ CAD vào Panel Khối Lượng MEP khi Hot Reload</summary>
+        public static void EnsureCadToDrainButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)
+        {
+            try
+            {
+                if (uiapp == null) return;
+                if (panels == null) panels = uiapp.GetRibbonPanels("HDTOOL");
+                if (panels == null) return;
+                foreach (RibbonPanel p in panels)
+                {
+                    if (!p.Name.Equals("Khối Lượng MEP", StringComparison.OrdinalIgnoreCase)) continue;
+                    foreach (RibbonItem it in p.GetItems())
+                        if (it != null && it.Name.Equals("cmdHDToolCadToDrain", StringComparison.OrdinalIgnoreCase)) return;
+                    string assemblyPath = Assembly.GetExecutingAssembly().Location;
+                    foreach (RibbonItem ri in p.GetItems())
+                    {
+                        PushButton pb = ri as PushButton;
+                        if (pb != null && !string.IsNullOrEmpty(pb.AssemblyName) && System.IO.File.Exists(pb.AssemblyName)) { assemblyPath = pb.AssemblyName; break; }
+                    }
+                    string cls = HDToolHotSlots.ResolveClass("HDTool.CadToDrainCommand");
+                    if (cls == null) return;
+                    PushButtonData btnData = new PushButtonData("cmdHDToolCadToDrain", "Dựng Ống Thoát\nNước Từ CAD", assemblyPath, cls);
+                    btnData.ToolTip = DrainTooltip;
+                    btnData.LargeImage = HDToolIcons.Ribbon("cad2drain", 32);
+                    btnData.Image = HDToolIcons.Ribbon("cad2drain", 16);
+                    p.AddItem(btnData);
+                    break;
+                }
+            }
+            catch { }
+        }
 
         /// <summary>Bơm nút Dựng Ống Cấp Nước Từ CAD vào Panel Khối Lượng MEP khi Hot Reload</summary>
         public static void EnsureCadToWaterButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)

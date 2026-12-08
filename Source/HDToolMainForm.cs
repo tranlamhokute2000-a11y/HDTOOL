@@ -163,7 +163,8 @@ namespace HDTool
                 new string[] { "duct", "Khối Lượng Ống Gió", "m² tôn theo TCVN 5687:2010 · cút, côn, van, miệng gió", "ong gio duct khoi luong ton m2 hvac" },
                 new string[] { "cad2duct", "Dựng Ống Gió Từ CAD", "Nhận diện tuyến, size WxH · dựng mô hình 3D", "cad dwg dung ong gio link" },
                 new string[] { "cad2gas", "Dựng Ống Gas Từ CAD", "Ống gas VRV 1 nét · size theo ghi chú · Refnet DAIKIN", "cad dwg dung ong gas vrv refnet daikin lanh" },
-                new string[] { "cad2water", "Dựng Ống Cấp Nước Từ CAD", "Lạnh / nóng theo layer · size theo ghi chú · cút tê côn, van", "cad dwg dung ong cap nuoc ppr thep lanh nong" }
+                new string[] { "cad2water", "Dựng Ống Cấp Nước Từ CAD", "Lạnh / nóng theo layer · size theo ghi chú · cút tê côn, van", "cad dwg dung ong cap nuoc ppr thep lanh nong" },
+                new string[] { "cad2drain", "Dựng Ống Thoát Nước Từ CAD", "Phân / thải / mưa / thông hơi · điểm cao nhất + độ dốc · ống đứng 2 chếch 45°", "cad dwg dung ong thoat nuoc phan thai mua thong hoi do doc xi phong" }
             });
             AddGroup("Bản Vẽ & Sheet", "sheetlist", "Sheet", new string[][] {
                 new string[] { "sheetlist", "Xuất Danh Mục Bản Vẽ", "Excel / CSV · sửa số hiệu & tên trực tiếp", "danh muc ban ve sheet xuat excel" },
@@ -197,6 +198,7 @@ namespace HDTool
             _actions["cad2duct"] = BtnCadToDuct_Click;
             _actions["cad2gas"] = BtnCadToGas_Click;
             _actions["cad2water"] = BtnCadToWater_Click;
+            _actions["cad2drain"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToDrainForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["sheetlist"] = BtnSheetList_Click;
             _actions["sheetsync"] = BtnUpdateSheetList_Click;
             _actions["layers"] = BtnExportCad_Click;

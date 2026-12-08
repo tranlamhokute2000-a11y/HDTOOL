@@ -57,7 +57,7 @@ namespace HDTool
         public const double FT = 304.8;
 
         // ============================ SIZE ============================
-        private static readonly Regex SizeRx = new Regex(@"(?:^|[\s;:,(\[=])(DN|D|Ø|Φ|ø|∅|⌀)\s*(\d{2,3})(?!\d)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex SizeRx = new Regex(@"(?:^|[\s;:,(\[=\-_])(DN|D|Ø|Φ|ø|∅|⌀)\s*(\d{2,3})(?!\d)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         /// <summary>"d20-1.2m" -> d20 (PPR, đường kính ngoài); "DN25" -> DN25 (thép, size danh định). Không có -> null.</summary>
         public static string ParseSize(string text)

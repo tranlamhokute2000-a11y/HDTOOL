@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -14,6 +14,7 @@ namespace HDTool
     {
         private static readonly Color O = C(51, 65, 85);
         private static readonly Color[] WAT = { C(28, 93, 147), C(61, 151, 214), C(212, 238, 253) };
+        private static readonly Color[] DRN = { C(63, 98, 18), C(132, 177, 52), C(229, 245, 205) };
         private static readonly Color[] GAS = { C(124, 45, 18), C(217, 115, 58), C(253, 220, 194) };
         private static readonly Color[] BLU = { C(30, 64, 175), C(59, 130, 246), C(219, 234, 254) };
         private static readonly Color[] DUCT = { C(238, 245, 248), C(191, 213, 222), C(134, 167, 181) };
@@ -25,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -88,6 +89,12 @@ namespace HDTool
                         FillRect(k, C(71, 85, 105), 13.4f, 16, 5, 6, true);
                         Wheel(k, 15.9f, 11.5f);
                         Arrow(k, "M4 16.5 Q4 19 6.5 19.5", 7.5f, 19.6f, 8);
+                        break;
+                    case "cad2drain":
+                        Paper(k, 2, 2, 11, 13); CadLines(k, 1, 1);
+                        Tube(k, "M9 18 L23 23.5 Q27 25 27 29 V31", DRN, 4.6f);
+                        FillRect(k, C(71, 85, 105), 5.5f, 15.6f, 7, 2.6f, true);
+                        Arrow(k, "M14 13 L20 15.3", 21f, 15.7f, 21);
                         break;
                     case "sheetlist":
                         FillRect(k, C(226, 232, 240), 9, 1.5f, 18, 23, true);

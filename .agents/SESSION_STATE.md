@@ -1,11 +1,21 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-07
-- **Phiên bản hiện tại**: **Version 147** (`HDTOOL_Setup_Version_147.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_146.exe` và `HDTOOL_Setup_Version_147.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-08
+- **Phiên bản hiện tại**: **Version 149** (`HDTOOL_Setup_Version_149.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_147.exe` và `HDTOOL_Setup_Version_148.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
 
-## 000000000. VỪA LÀM — Bấm điểm cút trên mặt bằng + bảng chọn nhiều ô kiểu Excel cho mọi bảng (2026-12-07, Version 147, CHỜ THỬ TRONG REVIT 2025)
+## 00000000000. VỪA LÀM — Thông tắc cho Dựng Ống Thoát Nước (2026-12-08, Version 149, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp chốt: thông tắc tự đặt ở đầu tuyến chính thoát xí / thoát sàn (nhiều nhánh gom 1 tuyến = cuối tuyến đó) + block TT; ống kéo dài 200mm, Y 45° + 1 chếch 45° nối ống đứng, chếch 45° lên + ống 50mm + nắp; chế độ [Điểm thông tắc] + cột Thông tắc để chỉ định tay.
+- File: `CadDrainModel.cs` (CleanSet, AutoClean, HeadOf, CleanBlockNear), `CadDrainCanvas.cs` (mode 5, dấu TT), `CadToDrainForm.cs` (cmbClean, cột 8, chế độ 6), `CadDrainBuilder.cs` (CleanRiser, Cleanout, PlaceCap).
+- Thử ngoài Revit: cụm 9 đầu gán Xí -> 1 thông tắc đầu tuyến; cụm 5 đầu gán Sàn -> 1. **Chưa thử dựng trong Revit** (Y 45° / nắp phụ thuộc Routing Preferences và family).
+
+## 0000000000. ĐÃ LÀM — Nút mới "Dựng Ống Thoát Nước Từ CAD" (2026-12-08, Version 148, CHỜ SẾP THỬ TRONG REVIT 2025)
+- Bản vẽ mẫu: `mau ban ve thoat nuoc_01.dwg` (ghi chú `SP-DN100`, `WP-DN50/80`; layer 003-NB = SP, 009-NS / 010-NK = WP, 012-NV = VP, 008-NM = RWP; block P-TRAP-DN40/50, 200x200, 900x300 = thiết bị; CO 90, THÔNG HƠI, U-Support / ONG 114 bỏ qua).
+- Sếp đã chốt preview `PreviewStudio/HDTool_CadThoatNuoc.html` ("Chốt, code C#"): đáy ống so với Level; mỗi cụm chỉ ▲ điểm cao nhất (nhập đáy) + ▼ điểm cuối; hướng chảy tự suy, đảo cục bộ; dốc chung % + sửa từng đoạn; VP phẳng; Y 45° theo Routing; điểm cuối dừng ống ngang; loại đầu thoát gán tay (block -> "Thiết bị (block)"), Thoát sàn = xi phông, còn lại 2 chếch 45° + bù 50mm, ống đứng tim đúng đầu CAD, đỉnh chung Level + 500.
+- Đã code: `CadDrainModel.cs` (model + giải hướng / cao độ + cảnh báo + đoán hệ layer + block thiết bị), `CadDrainCanvas.cs`, `CadToDrainForm.cs`, `CadDrainBuilder.cs`, `CadToDrainCommand.cs`; nút Ribbon + hot reload (`App.cs`), icon 3D `cad2drain`, Menu HDTOOL; `CadWaterService.SizeRx` nhận `WP-DN50`.
+- Đã thử ngoài Revit (`KiemTraThoat.cs`, `ChupThoat.cs`): 48 đoạn, 6 cụm đủ điểm, đáy giảm đúng chiều chảy 46/46, gán Thoát sàn / đảo hướng / bảng không cắt chữ. **Chưa thử dựng trong Revit** (ống dốc, Y 45°, 2 chếch 45°, xi phông phụ thuộc Routing Preferences / family của dự án).## 000000000. ĐÃ LÀM — Bấm điểm cút trên mặt bằng + bảng chọn nhiều ô kiểu Excel cho mọi bảng (2026-12-07, Version 147, CHỜ THỬ TRONG REVIT 2025)
 - Sếp yêu cầu: (1) bấm vào điểm sinh cút trên mặt bằng Cấp nước để bỏ hoặc thêm cút; (2) mọi bảng giữ Shift / Ctrl chọn hàng loạt rồi tích / bỏ tích như Excel — áp cho TẤT CẢ bảng hiện có và MỌI bảng phát triển sau này.
 - Đã làm: `Source/HDToolGridMulti.cs` (mới; tự gắn cho mọi DataGridView trong `HDToolTheme.Skin`; Shift/Ctrl chọn, bấm ô tích trong vùng = cả vùng, phím cách, menu chuột phải Tích/Bỏ tích/Đặt giá trị ComboBox, `Defer` gộp làm mới bảng); `CadToWaterForm`/`CadToGasForm` đổi `BeginInvoke(FillTables)` -> `HDToolGridMulti.Defer`; `UpdateSheetListPreviewForm` thêm đồng bộ `CellValueChanged`; `CadWaterCanvas` (bấm đầu trục đứng = bật/tắt cút, chuột phải = menu hướng cút / thêm-bỏ trục đứng, quầng rê chuột + tooltip, `TakeLastEnd` để form chọn dòng). Không làm Preview Studio vì không đổi bố cục, chỉ thêm thao tác.
 - Kiểm tra ngoài Revit: `.agents/tools/ui-snap/ThuBang.cs` 12/12 đạt; `ChupNuoc.cs` (thêm bước V147): bấm đầu trục -> Elbow False, bấm lại -> True; bảng Đầu ống chọn 3 dòng bấm ô Cút -> bỏ 3/3, vẫn chọn 3 dòng (grid_multi.png). Shift/Ctrl + bấm chưa giả lập được (cần phím thật) — xem trên Revit. Build V147 0 lỗi. CHƯA commit.

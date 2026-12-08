@@ -4,7 +4,7 @@
 
 ## 1. GIỚI THIỆU TỔNG QUAN
 
-**HDTOOL (Version 147)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
+**HDTOOL (Version 149)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
 
 > [!NOTE]
 > **ĐẶC QUYỀN TRẢI NGHIỆM TỰ DO TRÊN BẢN VẼ & ẤN PHÍM `ESC` THOÁT LỆNH TỨC THÌ (VERSION 84)**:
@@ -243,6 +243,20 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
 - Icon trên Ribbon, Menu và trong cửa sổ vẽ kiểu **3D như Revit** (ống tròn, khối hộp có bóng đổ).
 - Bấm **Sáng | Tối** để đổi giao diện; các cửa sổ đang mở đổi màu ngay, lần mở sau tool nhớ lựa chọn.
 - **Menu HDTOOL (Portal, Version 146)**: ô **Tìm công cụ** nằm trên thanh trên (gõ chữ ở đâu cũng được, Enter mở kết quả đầu, Ctrl+F nhảy vào ô tìm). Cột trái chọn **Tất cả công cụ** hoặc từng nhóm Panel, mục **Gần đây** mở lại công cụ vừa dùng. Bên phải là 4 ô số liệu và các thẻ công cụ theo nhóm: bấm cả thẻ hoặc nút **Mở công cụ**; phím **1–9** mở nhanh 9 thẻ đầu.
+
+## Dựng ống thoát nước từ CAD (Version 148)
+Nút **Dựng Ống Thoát Nước Từ CAD** ở Panel 2 (cạnh nút cấp nước), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
+1. Chọn **CAD Link** (hoặc **Pick CAD**), bấm **Quét Toàn Bộ CAD**. Tool tự chọn layer thoát nước và đoán hệ: **Phân (SP)**, **Thải (WP)**, **Mưa (RWP)**, **Thông hơi (VP)** theo tên layer (NB, NS, NK, NM, NV...) và tiền tố ghi chú (`SP-DN100`, `WP-DN50`...). Sửa hệ ở ô dưới mỗi layer nếu sai.
+2. Thẻ **Hệ thống Revit**: chọn Piping System cho từng hệ SP / WP / RWP / VP (tool nhớ cho lần sau). Thẻ **Loại ống & phụ kiện**: chọn Pipe Type ống thoát (cút, tê / Y 45°, côn theo Routing Preferences) và family **xi phông** cho Thoát sàn (không chọn thì Thoát sàn cũng nối 2 chếch 45°).
+3. Thẻ **Cao độ & độ dốc**: Tầng, **độ dốc chung %**, **đỉnh ống đứng** (mặc định Level + 500), **đáy ống thông hơi VP** (VP dựng phẳng).
+4. Với **mỗi cụm ống** (nhóm ống nối liền):
+   - Chọn chế độ **Điểm cao nhất** trên mặt bằng, bấm vào điểm cao nhất của cụm, nhập **cao độ ĐÁY ống** so với tầng (ví dụ -300), Enter.
+   - Chọn chế độ **Điểm cuối**, bấm đầu xả của cụm (ống ngang dừng tại đây).
+   - Tool tự suy hướng chảy (mũi tên trên ống) và tính cao độ đáy từng đoạn. Đoạn nào mũi tên sai: chế độ **Đảo hướng**, bấm vào đoạn đó (bấm lại để trả về), hoặc tích cột **Đảo** ở bảng Đoạn ống.
+5. **Loại đầu thoát**: đầu ống có block thiết bị CAD được đặt sẵn "Thiết bị (block)". Đầu khác: chế độ **Gán đầu thoát**, chọn loại (Thoát sàn, Thoát xí, Thoát tiểu, Thoát lavabo / chậu, Thoát chậu bếp, Thoát máy giặt) rồi bấm đầu ống; **Bỏ loại** = không dựng ống đứng. Hoặc chọn ở cột **Loại đầu thoát** bảng Đầu ống (Shift / Ctrl chọn nhiều dòng, chuột phải đặt hàng loạt). Chuột phải vào đầu ống trên mặt bằng cũng có menu điểm cao nhất / điểm cuối / loại đầu thoát.
+6. Bảng **Đoạn ống**: cột **Dốc %** để trống = độ dốc chung, gõ số để sửa riêng; cột **Đáy đầu → cuối** là cao độ đáy theo chiều chảy. Bảng **Đầu ống**: cột **Đỉnh đứng** để trống = đỉnh chung.
+7. Hết lỗi ở tab **Cảnh báo** thì bấm **Dựng Mô Hình Revit 3D**. Ống ngang dựng dốc thật; mỗi đầu thoát dựng ống đứng tim đúng đầu ống CAD, nối ống ngang bằng **2 chếch 45° + đoạn bù 50mm** (ống ngang tự rút ngắn); Thoát sàn nối bằng **xi phông**. Nhật ký: `%LOCALAPPDATA%\HDTOOL\Logs\CadDrain_build.log`.
+8. **Thông tắc (Version 149)**: tool tự đặt thông tắc ở đầu tuyến chính thoát xí và thoát sàn của mỗi cụm (nhiều nhánh xí gom vào 1 tuyến thì ở cuối tuyến đó, không phải đầu nối vào trục) và ở các block tên thông tắc / TT / cleanout. Đầu có thông tắc: ống ngang kéo dài thêm 200mm ra phía sau, cuối đoạn là chếch 45° hướng lên + ống 50mm + nắp (chọn family ở ô **Nắp thông tắc**); ống đứng nối vào bằng **Y 45° + 1 chếch 45°**. Bật / tắt từng điểm: chế độ **Điểm thông tắc** trên mặt bằng, cột **Thông tắc** ở bảng Đầu ống, hoặc chuột phải vào đầu ống.
 
 ## Dựng ống cấp nước từ CAD (Version 139–143)
 Nút **Dựng Ống Cấp Nước Từ CAD** ở Panel 2 (cạnh nút gas), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
