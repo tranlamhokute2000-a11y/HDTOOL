@@ -1,0 +1,12 @@
+; Xref thu (don vi met): luoi 3 x 2 ten P1 P2 P3 / PA PB, duoc mau_luoi_2.dwg gan vao bang duong dan tuong doi
+(setvar "FILEDIA" 0) (setvar "CMDDIA" 0) (setvar "OSMODE" 0) (setvar "INSUNITS" 6)
+(command "_.ERASE" (ssget "X") "")
+(defun mkl (p1 p2) (entmake (list '(0 . "LINE") '(8 . "X-GRID") (cons 10 p1) (cons 11 p2))))
+(defun bub (c s) (entmake (list '(0 . "CIRCLE") '(8 . "X-GRID") (cons 10 c) '(40 . 0.4)))
+  (entmake (list '(0 . "TEXT") '(8 . "X-GRID") (cons 10 c) (cons 11 c) '(40 . 0.35) (cons 1 s) '(72 . 4) '(73 . 0))))
+(foreach v '((0.0 "P1") (5.0 "P2") (10.0 "P3"))
+  (mkl (list (car v) 0.0 0.0) (list (car v) 8.0 0.0)) (bub (list (car v) 8.4 0.0) (cadr v)) (bub (list (car v) -0.4 0.0) (cadr v)))
+(foreach v '((1.0 "PA") (7.0 "PB"))
+  (mkl (list -1.0 (car v) 0.0) (list 11.0 (car v) 0.0)) (bub (list -1.4 (car v) 0.0) (cadr v)))
+(command "_.SAVEAS" "2018" "__OUT__")
+(princ)

@@ -1,11 +1,76 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-08
-- **Phiên bản hiện tại**: **Version 173** (`HDTOOL_Setup_Version_173.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_172.exe` và `HDTOOL_Setup_Version_173.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-21
+- **Phiên bản hiện tại**: **Version 181** (`HDTOOL_Setup_Version_181.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_180.exe` và `HDTOOL_Setup_Version_181.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
 
-## 000000000000000000000000000000000. VỪA LÀM — Ống gió từ CAD: mọi Y gió = ống thẳng + côn + chân rẽ (2026-12-08, Version 172, CHỜ SẾP THỬ TRONG REVIT 2025)
+## 00000000000000000000000000000000000000. VỪA LÀM — Tab Ribbon riêng HTOOL ART (2026-12-21, Version 181)
+
+- Sếp: tạo ribbon mới tên "HTOOL ART", nút tên "Dựng Cửa Kính Mullion". Nút vách kính đã chuyển từ Panel Xây Dựng (tab HDTOOL) sang tab HTOOL ART, Panel "Cửa & Vách Kính". Menu HDTOOL có nhóm HTOOL ART; tiêu đề form đổi thành "Dựng Cửa Kính Mullion".
+- Build Version 181: 0 lỗi. Tab mới chỉ hiện sau khi mở lại Revit.
+
+## 0000000000000000000000000000000000000. VỪA LÀM — Vách kính: cửa 2 cánh (2026-12-21, Version 180, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp: thêm trường hợp cửa 2 cánh. Cửa có thể nằm trong 1 ô hoặc gộp 2 ô; thiếu family thì tự nạp. Preview Studio đã được Sếp chốt.
+- Đã làm:
+  - Ô chọn "Bấm trái vào ô để đặt" (1 cánh / 2 cánh trong 1 ô / 2 cánh gộp 2 ô), 2 ô chọn loại cửa mặc định (1 cánh, 2 cánh).
+  - Lưu thông tin gộp ô (`_span`), hàm `OwnerOf` / `TargetOf`. Bấm phải: gộp, tách, đổi loại.
+  - Khi dựng: `RemoveSegment` bỏ đố và đoạn lưới giữa 2 ô; khớp Panel với cửa theo tâm vùng cửa.
+  - `LoadDoorFamilies` tự tìm .rfa trong thư viện Revit, không thấy thì mở hộp chọn file.
+  - Build Version 180: 0 lỗi.
+- Chưa làm:
+  - Chưa thử trong Revit (`RemoveSegment`, nạp family).
+  - Thư viện RVT 2025 trên máy không có cửa Curtain Wall.
+  - Chưa commit.
+
+## 000000000000000000000000000000000000. VỪA LÀM — Công cụ mới: Dựng Vách Kính & Cửa Đi (2026-12-21, Version 178, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- **Sếp yêu cầu**: nút dựng cửa đi bằng kính; nhập dài, cao, khoảng chia đố; rê chuột trên bảng xem trước để chọn ô đặt cửa. Ảnh mẫu là mặt đứng CAD: đố đứng đều, 1 đố ngang, kính hatch chéo, 1 ô cửa.
+- **Sếp chốt**:
+  - Đặt bằng cả 2 cách (Pick 2 điểm / chọn tường, khoét vào tường).
+  - Dựng bằng Curtain Wall.
+  - Chia đố 3 kiểu (khoảng cách / số ô / danh sách).
+  - Loại cửa chọn riêng từng ô (bấm phải).
+  - Giữ đố chân.
+  - Preview Studio `PreviewStudio/HDTool_VachKinhCuaDi.html` đã được Sếp chốt.
+- **File mới**: `Source/GlassWallCommand.cs`, `Source/GlassWallForm.cs` (gồm `GlassWallLayout`, `GlassWallCanvas`).
+- **File sửa**:
+  - `App.cs`: nút `cmdHDToolGlassWall` ở Panel Xây Dựng, hằng `GlassWallTooltip`.
+  - `HDToolMainForm.cs`: thẻ và action `glasswall`.
+  - `HDToolExternalEvent.cs`: thanh đường dẫn nhận "VÁCH KÍNH" thuộc Xây Dựng.
+  - `HDToolIcons3D.cs`: icon `glasswall`.
+  - `HDToolTheme.cs`: màu cho `glasswall`.
+- Build Version 178: 0 lỗi.
+- **Chưa làm**:
+  - Chưa thử trong Revit: cờ U/V của gridline, `AddMullions`, đổi Panel sang cửa, khoét vào tường qua API.
+  - Chưa commit.
+## 00000000000000000000000000000000000. VỪA LÀM — Ribbon theo đầu mục (2026-12-18, Version 177, SẾP ĐÃ CHỐT, CHỜ MỞ LẠI REVIT THỬ)
+
+- Sếp: sắp xếp nút theo Xây Dựng / Cơ Điện / Trình Bày Bản Vẽ. Đã làm Preview Studio `PreviewStudio/HDTool_SapXepRibbon.html` (kéo thả, đổi tên Panel, CHỐT & XUẤT CẤU HÌNH -> `hdtool_ribbon_layout.json`).
+- Đề xuất: Xây Dựng (Lưới Trục Từ CAD, Tổng Hợp Family 3D) | Cơ Điện (Ống Gió, Gas, Cấp Nước, Thoát Nước từ CAD ¦ Thống Kê Ống Nước, KL Ống Gió) | Trình Bày Bản Vẽ (Căn Chỉnh Grids/Level, Crop View ¦ Xuất / Cập Nhật Danh Mục ¦ Xuất CAD) | Hệ Thống (Menu, Cập Nhật Tool).
+- Đã áp: `App.cs` dựng 4 Panel + `AddSeparator`, helper `AddBtn`, `IsNewLayout` chặn bơm nút kiểu cũ; Menu HDTOOL 4 nhóm cùng tên; đường dẫn thanh trên form theo đầu mục; `PostRibbonCommand` thử Panel mới rồi Panel cũ. Build Version 177 OK. Ribbon mới chỉ hiện sau khi mở lại Revit. Chưa commit.
+## 00000000000000000000000000000000000. VỪA LÀM — Lưới trục: chỉ nhận chữ TRONG VÒNG TRÒN + nét dài, tự bật Symbols (2026-12-18, Version 176, CHỜ SẾP THỬ)
+
+- Sếp: tool nhận nhầm ô chữ nhật "5M2" (tag diện tích) ở đầu nét đứt thành trục. Sếp chốt: trục = chữ nằm trong vòng tròn + nét line kéo dài.
+- `CadGridService`: bỏ bubble đa giác 4–7 đỉnh (vuông / chữ nhật / lục giác), chỉ giữ đa giác 8–64 đỉnh xấp xỉ tròn (≥ 0.9); bỏ hẳn "chữ trần" (`AttachBare`); trục phải dài ≥ 12R (trước 6R).
+- `CadToGridForm.EnableGridSymbols`: trước khi dựng, bật Symbol đầu trục (nếu None) + Plan View Symbols End 1 / End 2 của Grid Type dùng.
+- Thử ngoài Revit: mẫu 2 thêm bẫy ô "5M2" -> không nhận; B vuông + X/Y chữ trần -> bỏ (ghi "nét dài trên layer lưới không có tên"); mẫu 1 giữ nguyên 20 + 5 trục. Build Version 176 OK. Chưa thử trong Revit, chưa commit.
+## 00000000000000000000000000000000000. VỪA LÀM — Lưới trục từ CAD: chạy được MỌI bản vẽ (2026-12-18, Version 175, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp: "Ảnh chỉ là mẫu, phải làm được cho tất cả bản vẽ". Viết lại `CadGridService.cs`: LISP thêm ARC, POLYLINE nặng, bulge LWPOLYLINE; xref (chép DWG cùng thư mục + con 1 cấp vào thư mục chạy, `RunLispExtraction(..., extraFiles)`); layer "0" trong block lấy layer block; bubble cung ghép / polyline bulge / vuông / lục giác; mọi ngưỡng theo R (mm hay mét đều chạy); nét hở / xuyên bubble; trục Revit chỉ vẽ 2 đầu (+ đầu không bubble: `ExtendStub`); bubble gấp khúc (`AttachElbow`); trục cong (`Grid.Create` Arc) + hướng tâm; chữ trần; dấu mặt cắt bỏ; hệ đơn lẻ bỏ + ghi chú; không có DWG gốc -> đọc hình CAD trong Revit, tên tự đặt.
+- Form: dựng Grid cong, vẽ cung trên khung xem trước, cột "Cách trục trước (mm / độ)", trùng tên kiểm tra cả cung.
+- Thử ngoài Revit: mẫu 1 (mm) giữ nguyên kết quả cũ (A1 khung tên nay bị bỏ); mẫu 2 (`TaoMau2.ps1`, mét) 4 hệ đúng hết: Revit 2 đầu / 1 đầu bubble, bulge / vuông / 2 cung, nét hở, gấp khúc, cong R10/16/22 + 5 hướng tâm 30°, xref P1–PB, chữ trần X1–Y2; `-KhongChu` tự đặt tên đúng. 10 DWG thật trong repo (kể cả THÔNG GIÓ 1, 33k nét, 98 ms): 0 hệ lưới (tag 1B / IAQ / S5 chạm ống bị bỏ). Chụp form từng hệ: chữ không cắt.
+- Chưa: thử trong Revit (Grid cong, bubble End0/End1, đọc hình khi mất DWG); bản vẽ thật có lưới trục của Sếp; Preview Studio chưa thêm nút. CHƯA COMMIT.
+
+## 0000000000000000000000000000000000. VỪA LÀM — Công cụ mới: Dựng Lưới Trục Từ CAD (2026-12-18, Version 174, CHỜ SẾP THỬ TRONG REVIT 2025)
+
+- Sếp (ảnh mặt bằng CAD có bubble trục 4 phía, DIM, trục xiên bên phải): quét CAD tự nhận hệ lưới trục, dựng Grid Revit 1 lần bấm.
+- File mới: `CadGridService.cs` (LISP đọc DWG gồm block / attribute / DIM, trải phẳng block, nhận bubble + nét trục, nối nét cắt đoạn, hệ lưới, phương, DIM, cần xác nhận), `CadToGridForm.cs` (+ `CadGridCanvas`), `CadToGridCommand.cs`. `CadGasService.RunLispExtraction` tách từ `RunGasExtraction` để dùng chung. Nút Ribbon Panel 1 + hot-reload `EnsureCadToGridButtonDynamic`, Menu `cad2grid`, icon 3D `cad2grid`.
+- Thử ngoài Revit (`.agents/tools/cad-grid-replay`): DWG tổng hợp `TaoMauLuoi.lsp` -> Hệ 1: 20 trục (Đứng 13, Ngang 5, Xiên 101.3° 2), trục 3 cắt 2 đoạn nối đúng, bubble block attribute nhận đúng, DIM ghi sai 4-5 báo cần xác nhận, trục 8 / 8' báo 2 đầu khác tên, tag cửa D1 / 2 bỏ, Hệ 2 (mặt bằng thứ 2) 5 trục, Hệ 3 khung tên A1 = trục đơn lẻ cần xác nhận. 9 DWG mẫu trong repo không có lưới trục (vòng S2–S6 ở gas 02 là ký hiệu thiết bị, bị bỏ đúng). Chụp form 1280 / 1100 px: chữ không bị cắt.
+- Chưa: thử trong Revit (Grid.Create, bubble End0/End1 ở các mặt bằng, zoom dòng); bản vẽ thật của Sếp; Preview Studio chưa thêm nút mới. CHƯA COMMIT.
+
+## 000000000000000000000000000000000. Ống gió từ CAD: mọi Y gió = ống thẳng + côn + chân rẽ (2026-12-08, Version 172, CHỜ SẾP THỬ TRONG REVIT 2025)
 
 - Sếp (ảnh Y cong 650 -> 400 + nhánh 400 trái bị bỏ trống trong Revit): mọi Y chuyển về ống thẳng - côn - chân rẽ, ghi nhớ áp mọi trường hợp.
 - Nguyên nhân (nhật ký dựng Revit 16:44): thân Y bị đọc thành 2 ống giả 800x250 dài 400 + 450x250 dài 203, chân rẽ lỗi "opposite direction". Sửa `CadToDuctService.cs`: `RemoveJunctionGapFakes` / `IsJunctionGapFake` (trước `BuildGeometricTopology`), `ExtendMainDuctsForTaps` cho kéo ống chính qua chân rẽ khi nhánh nằm ngoài đầu ống phía côn. `MoPhong.cs`: gọi `RemoveJunctionGapFakes`, biến `HDT_DWG=1` (đọc thẳng DWG), `HDT_NOY=1` (tắt luật thân Y), `HDT_DAU=x,y,r` (in đầu ống sau căn đầu ống dựng Revit). Dữ liệu ongio01: thay nhật ký quét bằng bản Revit 16:43.

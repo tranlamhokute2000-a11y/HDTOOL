@@ -37,7 +37,13 @@ description: >-
 
 ---
 
-## 2. Hệ Thống Chức Năng (5 Panel Thực Tế)
+## 2. Hệ Thống Chức Năng
+
+### Ribbon theo đầu mục (V177, Sếp chốt qua `PreviewStudio/HDTool_SapXepRibbon.html`)
+- Thứ tự theo trình tự làm việc: **Xây Dựng** (Dựng Lưới Trục Từ CAD, Tổng Hợp Family 3D) | **Cơ Điện** (Dựng Ống Gió / Gas / Cấp Nước / Thoát Nước Từ CAD ¦ Thống Kê Ống Nước, Khối Lượng Ống Gió) | **Trình Bày Bản Vẽ** (SplitButton Căn Chỉnh Grids / Level, Tự Động Crop View ¦ Xuất Danh Mục Bản Vẽ, Cập Nhật Danh Mục ¦ Xuất CAD Quy Đổi Layer) | **Hệ Thống** (Menu HDTOOL, Cập Nhật Tool). `¦` = `AddSeparator()`.
+- `App.cs`: hằng `PanelXayDung / PanelCoDien / PanelTrinhBay / PanelHeThong`, helper `BtnData` / `AddBtn`. Nút mới: thêm vào đúng Panel đầu mục + nhóm Menu cùng tên (`HDToolMainForm.AddGroup`) + đường dẫn thanh trên (`HDToolBaseForm`, map trong `HDToolExternalEvent.cs`). Thêm đầu mục mới thì làm Preview Studio trước.
+- Bơm nút Hot Reload kiểu cũ (`Ensure*ButtonDynamic`) chỉ chạy khi Ribbon còn Panel cũ (`IsNewLayout` = false). Đổi bố cục Ribbon chỉ hiện sau khi mở lại Revit.
+- Các mục dưới đây giữ theo mã cũ (Panel 1–5 cũ), xem bản đồ trên để biết nút nằm ở đầu mục nào.
 
 ### Panel 1 — Căn Chỉnh Đối Tượng
 1. **Auto Crop View (`AutoCrop`)**:
@@ -45,6 +51,58 @@ description: >-
    - Cơ chế hiểu ý người dùng (`filterByCurrentCrop`): chỉ giữ đối tượng nằm trong hoặc chạm phạm vi Crop hiện tại, không giãn to ra trục ngoài; mặc định bỏ qua Link Kiến trúc/Kết cấu; hỗ trợ Plan, Section, Elevation, 3D và nhiều Viewport trên `ViewSheet`.
 2. **Căn Chỉnh Grids (`GridCrop`), Level (`LevelCrop`), `CropAlign` & `SmartCrop`**:
    - `GridCropService` (4 hướng Top/Bottom/Left/Right trên Plan/Elevation/Section/Sheet) và `LevelCropService` (2 đầu Left/Right trên Section/Elevation/Sheet) căn mép trục/cao độ theo khoảng cách mm từ `CropBox` bằng `DatumExtentType.ViewSpecific` + `SetBubbleVisibility`.
+3. **Dựng Lưới Trục Từ CAD (`CadToGrid`, Version 176)** — nút Ribbon `cmdHDToolCadToGrid` (Panel Xây Dựng), Menu HDTOOL khoá `cad2grid`, icon 3D `cad2grid`. Áp cho MỌI bản vẽ. **Định nghĩa trục (Sếp chốt V176): tên trục nằm TRONG VÒNG TRÒN + nét dài chạy vào vòng tròn** — chữ trong ô vuông / chữ nhật / lục giác (tag diện tích "5M2", tag phòng) hoặc chữ đứng trần ở đầu nét KHÔNG phải trục. Mọi ngưỡng tính theo bán kính bubble R (không phụ thuộc đơn vị mm / m, tỷ lệ).
+   - Đọc DWG: LISP `GridLisp` qua `CadGasService.RunLispExtraction` (accoreconsole, cache `grid_<md5>.txt` khoá `grid2`, "Đọc lại DWG" = làm mới). Xuất LINE / LWPOLYLINE (có bulge `x,y,b;`) / POLYLINE 2D-3D (bỏ mesh, bỏ đỉnh điều khiển) / CIRCLE / ARC / TEXT / MTEXT / ATTRIB / INSERT / DIMENSION của model space + nội dung mọi block (kể cả **xref**: các DWG cùng thư mục + thư mục con 1 cấp, ≤ 80 file / 400 MB, được chép kèm giữ đường dẫn tương đối) -> `Flatten` (block lồng 8 cấp, affine, lật Z âm, layer "0" trong block lấy layer của block; bulge -> cung qua 3 điểm).
+   - **Bubble** = vòng tròn / cung ghép phủ ≥ 300° / polyline bulge kín / đa giác kín 8–64 đỉnh xấp xỉ tròn (nội tiếp / ngoại tiếp ≥ 0.9, R = bán kính nội tiếp) có đúng 1 tên trục ở giữa (`^[A-Za-z0-9]{1,4}([-./][A-Za-z0-9]{1,4})?'{0,2}$`, ≤ 8 ký tự, không 4 số / 4 chữ liền), tâm chữ ≤ 0.6R, cao chữ 0.15–1.6R. Vòng có ≥ 2 chữ khác nhau = dấu mặt cắt / chi tiết -> bỏ.
+   - **Nét trục** (thứ tự thử): (1) nét thẳng ≥ 6R có đường kéo dài qua tâm bubble (lệch ≤ 0.25R), đầu nét chạm / hở tới 5R / xuyên qua tâm tới 3R; (2) cung ≥ 6R, tiếp tuyến ở đầu cung qua tâm bubble -> **trục cong**; (3) **bubble gấp khúc**: nét dẫn ≤ 3 đoạn ngắn từ mép bubble tới đầu 1 nét dài mà đầu kia tự do (bubble dựng thẳng ở đầu trục, ghi chú); (4) đoạn ngắn ≥ 0.8R = **trục Revit chỉ vẽ 2 đầu**. Nét cắt nhiều đoạn: nối nét thẳng hàng / cùng cung cùng layer (khe ≤ 6R), không vượt bubble.
+   - Gộp: đoạn chồng nhau cùng layer = 1 trục; 2 đoạn đầu trục cùng tên, mỗi đoạn 1 bubble ở đầu ngoài = 1 trục (Revit 2 đầu); đoạn đầu 1 bubble còn ngắn < 6R nối tới đoạn thẳng hàng gần nhất phía kia chưa thuộc trục nào. Trục dài (gồm phần ghép) < 12R (tag có nét dẫn) bỏ. Chữ trần không vòng tròn: bỏ. **Không đọc được DWG gốc** -> đọc hình CAD trong Revit (`LoadFromRevitGeometry`, không có chữ): mọi vòng tròn có nét chạy vào = bubble, tên tự đặt (phương nhiều trục nhất 1, 2, 3...; phương kia A, B, C... bỏ I, O), cần xác nhận.
+   - **Hệ lưới** = các trục cắt nhau (union-find, lấy mẫu cung, nới 4R); hệ chỉ 1 trục hoặc 1 phương < 3 trục (tag thiết bị chạm ống, khung tên) bị bỏ, ghi chú tên. **Phương**: thẳng nhóm góc < 0.5° (Đứng / Ngang / Xiên x°), cung nhóm theo tâm ("Cung tròn", cách = hiệu bán kính), trục thẳng đơn lẻ qua tâm cung = "Hướng tâm" (cách = độ). **DIM**: 2 điểm đo trên 2 trục cùng phương -> "Khớp DIM"; DIM ghi đè lệch > 0.2% (đã tính tỷ lệ đo) -> cần xác nhận.
+   - **Cần xác nhận** (dòng cam, mặc định bỏ tích): trùng tên trong hệ, 2 đầu ghi khác tên, DIM sai, tên tự đặt, hệ 2 trục. Sửa tên ở cột Tên trục.
+   - Dựng: `Grid.Create` thẳng (`Line`) hoặc cong (`Arc.Create`, kéo dài theo góc), Z = Level của view, Grid Type chọn (**tự bật Symbols**: `EnableGridSymbols` đặt `GRID_HEAD_TAG` = family đầu trục đầu tiên nếu đang None, `GRID_BUBBLE_END_1` / `GRID_BUBBLE_END_2` = bật), kéo dài thêm mm mỗi đầu, tên đã có trong Revit: cùng vị trí (thẳng / cùng tâm-bán kính) -> bỏ qua; khác -> "Bỏ qua" hoặc "-CAD". Bubble `ShowBubbleInView` / `HideBubbleInView` End0/End1 đúng đầu CAD ở mọi ViewPlan. Bấm dòng / bấm trục = zoom Revit. Nhớ lựa chọn `%APPDATA%\HDTOOL\CadToGrid.txt`. Nhật ký `CadGrid_scan.log`, `CadGrid_build.log`.
+   - Chạy thử ngoài Revit: `.agents\tools\cad-grid-replay\ChayLaiGrid.ps1 -Dwg <dwg> [-LamMoi] [-ChupForm] [-KhongChu]` (-KhongChu = giả lập không có chữ; -ChupForm chụp thêm `form_he<N>.png` từng hệ). Mẫu: `TaoMauLuoi.lsp` (mm: trục xiên, block bubble, cắt đoạn, DIM sai, tag cửa, khung tên), `TaoMau2.ps1` -> `TaoXrefLuoi.lsp` + `TaoMauLuoi2.lsp` (mét: Revit 2 đầu / 1 đầu bubble, bubble polyline bulge / 2 cung, nét hở, gấp khúc, trục cong + hướng tâm, xref tương đối; bẫy phải bỏ: bubble vuông, dấu mặt cắt, chữ trần, ô "5M2" ở đầu nét dài).
+4. **Dựng Cửa Kính Mullion (`GlassWall`, Version 178–181)**. Từ V181 Sếp tách nút ra **tab Ribbon riêng "HTOOL ART"** (hằng `App.TabArt`), Panel "Cửa & Vách Kính" (`App.PanelArtCuaKinh`), nút `cmdHDToolGlassWall` nhãn "Dựng Cửa Kính / Mullion"; không còn ở Panel Xây Dựng của tab HDTOOL. Menu HDTOOL có nhóm riêng "HTOOL ART", khoá `glasswall`, icon 3D `glasswall`. Tiêu đề form "Dựng Cửa Kính Mullion"; `MacCrumb` thấy chữ "CỬA KÍNH" thì đường dẫn là HTOOL ART. Preview Studio đã chốt: `PreviewStudio/HDTool_VachKinhCuaDi.html`.
+   - **Dựng bằng Curtain Wall.**
+     - Nhân bản Curtain Wall Type đã chọn thành `HDTOOL Vách Kính - <type> - <mullion>`.
+     - Type đặt layout dọc / ngang = None (`SPACING_LAYOUT_VERT/HORIZ` = 0) và `ALLOW_AUTO_EMBED` = 1.
+     - Mọi `AUTO_MULLION_*` (interior + border, GRID1/2) = Mullion Type đã chọn.
+     - Tham số lấy qua `Enum.TryParse` tên BIP, nên tên BIP sai thì không lỗi build.
+   - **Chia đố** (`GlassWallLayout.Lines`, đơn vị mm, kết quả gồm cả 0 và tổng): mỗi chiều chọn 1 trong 3 kiểu.
+     - 0 = khoảng cách cố định, phần lẻ dồn vào ô cuối.
+     - 1 = số ô chia đều.
+     - 2 = danh sách vị trí, phân cách bằng `;`. Ví dụ đố ngang `2400` = đỉnh cửa.
+     - Hai vị trí cách nhau ≤ 1 mm thì gộp.
+   - **Đường lưới**: dùng `CurtainGrid.AddGridLine(flag, pt, false)`.
+     - Cờ U/V tự dò: tạo đường đầu tiên, xem `FullCurve` đứng hay ngang; sai thì xóa và tạo lại với cờ ngược, rồi nhớ cờ cho các đường sau.
+     - Điểm đố đứng = đầu vách + hướng × x, ở giữa chiều cao. Điểm đố ngang = giữa vách, ở cao độ `bb.Min.Z + z`.
+   - **Đố**: đường lưới nào chưa có Mullion (kiểm tra trung điểm `Mullion.LocationCurve` cách `FullCurve` < 0.01 ft) thì gọi `AddMullions(seg0, mul, false)`.
+   - **Cửa đi**:
+     - Ánh xạ Panel về ô: lấy tâm bounding box của Panel, chiếu lên hướng vách (ra cột i) và lấy cao độ trừ chân vách (ra hàng j).
+     - Ô cửa: `Pinned = false`, `Activate` symbol nếu chưa active, rồi `ChangeTypeId(door)`.
+     - Danh sách cửa = `FamilySymbol` thuộc `OST_Doors` có `Family.IsCurtainPanelFamily`, hoặc tên family chứa CURTAIN / STOREFRONT.
+     - Mỗi ô có loại cửa riêng: bấm trái = đặt / bỏ cửa theo loại mặc định, bấm phải = menu chọn loại cho ô đó. Bảng ô cửa có cột Loại cửa dạng ComboBox, dùng được với `HDToolGridMulti` để đổi loại cả vùng.
+     - Đố chân ô cửa giữ nguyên.
+   - **Cửa 2 cánh (V180)**: chọn kiểu đặt khi bấm trái (`cmbPlace`): cửa 1 cánh / cửa 2 cánh trong 1 ô / cửa 2 cánh gộp 2 ô. Có 2 ô chọn loại mặc định riêng cho cửa 1 cánh và cửa 2 cánh (khoá nhớ DOOR, DOOR2, PLACE).
+     - Dữ liệu: `_doors[key]` là loại cửa, key = ô đầu (bên trái). `_span[key] = 2` khi cửa gộp 2 ô (khoá nhớ SPANS).
+     - `OwnerOf(i,j)` trả về cửa đang phủ ô (i,j). `TargetOf(i,j)` cho biết vùng sẽ đặt khi bấm trái: ở ô cuối thì gộp với ô bên trái; ô bên cạnh đã có cửa thì Blocked (vùng tô đỏ).
+     - Bấm phải vào ô: gộp với ô bên trái / bên phải, tách cửa gộp về 1 ô, đổi loại cửa, hoặc bỏ cửa.
+     - Bảng ô cửa thêm cột Kiểu. Cảnh báo khi cửa gộp 2 ô nhưng chọn loại 1 cánh, hoặc cửa 2 cánh hẹp hơn 1200 mm.
+     - Dựng cửa gộp 2 ô (`RemoveSegment`): tìm đường lưới đứng tại `xs[i+1]` (sai số 5 mm), lấy đoạn của hàng j trong `ExistingSegmentCurves`, xóa đố nằm trên đoạn đó rồi gọi `gl.RemoveSegment(seg)` để 2 Panel nhập làm 1.
+     - Ánh xạ cửa sang Panel: so tâm Panel với tâm vùng cửa (theo `(xs[i]+xs[i+span])/2` và cao độ giữa hàng), sai lệch phải nhỏ hơn 1/3 ô.
+   - **Tự nạp family cửa** (`LoadDoorFamilies`): tìm file .rfa có tên chứa `CURTAIN-WALL` và `DOOR` ở các nơi:
+     - `C:\ProgramData\Autodesk\RVT *\Libraries`;
+     - `%APPDATA%\HDTOOL\Families`;
+     - thư mục RFA_DIR đã nhớ.
+     - Dự án metric thì ưu tiên file `M_`. Không thấy thì mở hộp chọn file .rfa (chọn được nhiều file).
+     - Nạp bằng `LoadFamily` + `IFamilyLoadOptions`, rồi kiểm tra đúng là cửa Curtain Wall.
+     - Tự chạy khi chọn kiểu đặt cửa 2 cánh mà dự án chưa có loại 2 cánh.
+     - Máy công ty: thư viện RVT 2025 không có cửa Curtain Wall, chỉ có mẫu `Metric Door - Curtain Wall.rft`.
+   - **Vị trí đặt** (Level lấy theo view `GenLevel`):
+     - Pick 2 điểm: nếu view chưa có SketchPlane thì tạo theo Level. Chiều dài theo ô nhập; bật switch thì chiều dài = khoảng cách 2 điểm.
+     - Chọn tường: `ISelectionFilter` chỉ nhận tường không phải Curtain, tường phải thẳng. Lấy chiều dài, chiều cao `WALL_USER_HEIGHT_PARAM` (≤ 0 thì lấy bounding box) và cao độ chân `WALL_BASE_OFFSET`.
+     - Vách ngắn hơn tường thì đặt giữa tường. Kiểm tra đã khoét bằng `host.FindInserts(true,false,true,true)`.
+   - Transaction nuốt cảnh báo bằng `IFailuresPreprocessor`.
+   - Nhớ lựa chọn ở `%APPDATA%\HDTOOL\GlassWall.txt`: L, H, B, UM / UV, VM / VV, CWT, MUL, DOOR, LEN2, DOORS (`i,j>Family : Type;;...`).
+   - Canvas `GlassWallCanvas`: rê chuột làm sáng ô và hiện hộp thông tin (cột / hàng / kích thước / cửa); kính tô nét chéo, cửa vẽ tam giác nét đứt (1 cánh / 2 cánh theo tên chứa DOUBLE / 2 CÁNH); có kích thước từng ô và kích thước tổng.
 
 ---
 
@@ -183,7 +241,7 @@ description: >-
 ### Panel 5 — Hệ Thống & Menu
 - `HDToolMainForm` (Menu HDTOOL = trang **Web Portal**, V146, mẫu `PreviewStudio/HDTool_WebPortal.html` tab 2; `Text` = "HDTOOL - Portal" -> đường dẫn "HDTOOL / Portal"; 1240x780, tối thiểu 760x500, đổi kích thước được): **ô tìm công cụ nằm trên thanh trên xanh đen** — Form đặt `TitleSlotWidth = 300` (base `HDToolBaseForm` chừa ô bên trái công tắc Sáng | Tối, `TitleSlotRect()`; chip ESC dời sang trái ô), `PlaceSearch()` (gọi ở `OnLoad` sau `base.OnLoad`, `Shown`, `Resize`) đưa `HDToolSearchBox` (`OnTopBar = true`: nền `TopHover`, viền (51,65,85), chữ `TopText`, gợi ý `TopSub`, phím "Ctrl F") lên đúng ô; khung Portal lỗi thì ô tìm nằm đầu cột trái. Tìm bỏ dấu tiếng Việt, gõ chữ ở đâu cũng nhảy vào ô tìm, Enter mở kết quả đầu, đang tìm thì tự về "Tất cả". **Cột trái** 232px nền `Surface`: `HDToolSidebar` (ĐIỀU HƯỚNG: "Tất cả công cụ" + tổng số; NHÓM PANEL: 4 nhóm kèm số lượng; GẦN ĐÂY 3 công cụ từ `HDToolRecent` — bấm là mở) + khung chân `NavFoot_Paint` (bo góc `Surface2`: "HDTOOL Version N", "Revit 2024 / 2025 · Modeless", "Phím 1–9 mở nhanh · Ctrl+F tìm", "ESC để đóng mọi cửa sổ"). **Khung phải** (chỉ cuộn dọc, thanh cuộn ngang tắt hẳn): tiêu đề lớn 16pt (Tất cả công cụ / tên nhóm / Kết quả tìm kiếm), dòng mô tả tự xuống dòng ("Chọn công cụ để mở · ... · Đang mở: View · loại · tỷ lệ"), 4 ô `HDToolKpiCard` (Công cụ, Công cụ MEP, Bản vẽ & Sheet, Phiên bản "V N"; 4 ô 1 hàng, hẹp < 760px thì 2 x 2; chỉ hiện ở Tất cả khi không tìm), mỗi nhóm = `HDToolSectionLabel` "TÊN NHÓM · số đang hiện" + `HDToolCardGrid` 3 cột (bề rộng >= 900px), 2 cột (>= 520px), 1 cột; thẻ `HDToolToolCard.OpenButton` cao 152 (icon 3D 40 + tên đậm cạnh icon, mô tả 2 dòng dưới, chân thẻ: nhãn nhóm `Badge` nền `AccentSoft` + nút "Mở công cụ" màu chính, phím tắt 1–9 góc phải; rê chuột viền `Accent` + bóng ánh tím). 4 nhóm — Căn Chỉnh Đối Tượng (Grids, Level, Crop View, Tự nhận theo View; nhãn "Căn chỉnh"), Khối Lượng MEP (Ống nước, Ống gió qua `PostCommand` lệnh Ribbon `CustomCtrl_%CustomCtrl_%HDTOOL%Khối Lượng MEP%cmdHDToolDuctQuantity`, CAD→Ống gió, CAD→Gas, CAD→Cấp nước; nhãn "MEP"), Bản Vẽ & Sheet (Danh mục, Cập nhật danh mục, Xuất CAD; "Sheet"), Thư Viện & Hệ Thống (Family, Cập nhật tool; "Hệ thống"); phím 1–9 mở 9 thẻ đầu (khi ô tìm trống), Ctrl+F tìm. Không còn chân trang / nút Đóng (ESC hoặc nút X thanh trên). Chụp kiểm tra ngoài Revit: `.agents/tools/ui-snap/ChupMenu.cs` (dựng form không gọi constructor UIDocument, chụp menu_all / search / group / narrow / dark).
 - `UpdateToolForm` / `ToolHotReloadManager` (cập nhật DLL nóng trực tiếp trong Revit).
-- Ribbon Panel 1: SplitButton "Căn Chỉnh Grids / Level" gồm 3 mục (Bảng tích hợp, Grids, Level) + nút lớn riêng "Tự Động Crop View" (không lặp Crop trong SplitButton).
+- Ribbon Panel Trình Bày Bản Vẽ: SplitButton "Căn Chỉnh Grids / Level" gồm 3 mục (Bảng tích hợp, Grids, Level) + nút lớn riêng "Tự Động Crop View" (không lặp Crop trong SplitButton).
 
 ---
 
@@ -194,5 +252,7 @@ description: >-
 - **Core Files Palette Family**: `Source/FamilyPaletteCommand.cs`, `Source/FamilyPaletteForm.cs`, `Source/FamilyPaletteService.cs`, `Source/FamilyPaletteModels.cs`, `Source/FamilyMeshViewer.cs`.
 - **Core Files Xuất CAD & Layer**: `Source/ExportCadCommand.cs`, `Source/ExportCadOptionsForm.cs`, `Source/CadExportMepService.cs`, `Source/CadLayerMappingModels.cs`.
 - **Core Files CAD -> Ống gió**: `Source/CadToDuctForm.cs`, `Source/CadToDuctService.cs`, `Source/CadRiserDetector.cs`, `Source/CadLeaderFilter.cs`, `Source/CadDwgExtractor.cs`, `Source/CadDuctModels.cs`, `Source/CadDuctPreviewForm.cs`, `Source/CadDuctPreviewCanvas.cs`. Skill riêng: `.agents/skills/hdtool-cad-duct/SKILL.md`.
+- **Core Files CAD -> Lưới trục**: `Source/CadToGridCommand.cs`, `Source/CadToGridForm.cs` (kèm `CadGridCanvas`), `Source/CadGridService.cs`.
+- **Core Files Vách kính & cửa đi**: `Source/GlassWallCommand.cs`, `Source/GlassWallForm.cs` (kèm `GlassWallLayout`, `GlassWallCanvas`).
 - **Core Files CAD -> Ống gas**: `Source/CadToGasCommand.cs`, `Source/CadToGasForm.cs`, `Source/CadGasCanvas.cs`, `Source/CadGasService.cs`, `Source/CadGasRecognize.cs`, `Source/CadGasBuilder.cs` (dùng chung hàm đổi toạ độ `internal` của `CadDwgExtractor`).
 - **Core Files CAD -> Ống cấp nước**: `Source/CadToWaterCommand.cs`, `Source/CadToWaterForm.cs`, `Source/CadWaterCanvas.cs`, `Source/CadWaterService.cs`, `Source/CadWaterRecognize.cs`, `Source/CadWaterBuilder.cs`.

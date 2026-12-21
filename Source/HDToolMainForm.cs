@@ -152,28 +152,33 @@ namespace HDTool
             sideNav.AddHeader("NHÓM PANEL");
 
             // Các nhóm công cụ (theo Panel Ribbon)
-            AddGroup("Căn Chỉnh Đối Tượng", "grid", "Căn chỉnh", new string[][] {
-                new string[] { "grid", "Căn Chỉnh Grids", "Căn đầu trục theo mm tới mép Crop View hoặc Sheet", "truc luoi grids can chinh" },
-                new string[] { "level", "Căn Chỉnh Level", "Căn 2 đầu cao độ trên Mặt cắt / Mặt đứng / Sheet", "cao do level can chinh mat cat" },
-                new string[] { "crop", "Tự Động Crop View", "Khung Crop ôm khít đối tượng · Plan / Section / 3D", "crop view khung cat tu dong" },
-                new string[] { "align", "Tự Nhận Theo View", "Plan / Sheet → Grids · Mặt cắt / Mặt đứng → Level", "tu nhan view grids level smart" }
+            // Theo đầu mục như Ribbon (V177): Xây Dựng -> Cơ Điện -> Trình Bày Bản Vẽ -> Hệ Thống
+            AddGroup("Xây Dựng", "cad2grid", "Xây dựng", new string[][] {
+                new string[] { "cad2grid", "Dựng Lưới Trục Từ CAD", "Tên trong vòng tròn + nét dài · cùng tên, vị trí, đầu bubble · 1 lần bấm", "cad dwg dung luoi truc grid bubble xay dung" },
+                new string[] { "family", "Tổng Hợp Family 3D", "Xem trước 3D · tìm nhanh · đặt vào bản vẽ", "family thu vien 3d dat xay dung" }
             });
-            AddGroup("Khối Lượng MEP", "duct", "MEP", new string[][] {
-                new string[] { "pipe", "Thống Kê Ống Nước", "Ống & phụ kiện · soi sáng mô hình · đưa vào Sheet", "ong nuoc pipe thong ke phu kien" },
-                new string[] { "duct", "Khối Lượng Ống Gió", "m² tôn theo TCVN 5687:2010 · cút, côn, van, miệng gió", "ong gio duct khoi luong ton m2 hvac" },
-                new string[] { "cad2duct", "Dựng Ống Gió Từ CAD", "Nhận diện tuyến, size WxH · dựng mô hình 3D", "cad dwg dung ong gio link" },
-                new string[] { "cad2gas", "Dựng Ống Gas Từ CAD", "Ống gas VRV 1 nét · size theo ghi chú · Refnet DAIKIN", "cad dwg dung ong gas vrv refnet daikin lanh" },
-                new string[] { "cad2water", "Dựng Ống Cấp Nước Từ CAD", "Lạnh / nóng theo layer · size theo ghi chú · cút tê côn, van", "cad dwg dung ong cap nuoc ppr thep lanh nong" },
-                new string[] { "cad2drain", "Dựng Ống Thoát Nước Từ CAD", "Phân / thải / mưa / thông hơi · điểm cao nhất + độ dốc · ống đứng 2 chếch 45°", "cad dwg dung ong thoat nuoc phan thai mua thong hoi do doc xi phong" }
+            AddGroup("HTOOL ART", "glasswall", "Kiến trúc", new string[][] {
+                new string[] { "glasswall", "Dựng Cửa Kính Mullion", "Curtain Wall · chia đố đứng / ngang · cửa 1 cánh / 2 cánh", "vach kinh cua di curtain wall mullion do cua kinh 2 canh htool art kien truc" }
             });
-            AddGroup("Bản Vẽ & Sheet", "sheetlist", "Sheet", new string[][] {
-                new string[] { "sheetlist", "Xuất Danh Mục Bản Vẽ", "Excel / CSV · sửa số hiệu & tên trực tiếp", "danh muc ban ve sheet xuat excel" },
-                new string[] { "sheetsync", "Cập Nhật Danh Mục", "Đối chiếu file Excel → cập nhật Sheet trong Revit", "cap nhat danh muc sheet excel" },
-                new string[] { "layers", "Xuất CAD Quy Đổi Layer", "DWG · Layer & màu ACI theo hệ thống MEP", "xuat cad dwg layer aci" }
+            AddGroup("Cơ Điện", "duct", "Cơ điện", new string[][] {
+                new string[] { "cad2duct", "Dựng Ống Gió Từ CAD", "Nhận diện tuyến, size WxH · dựng mô hình 3D", "cad dwg dung ong gio link co dien mep" },
+                new string[] { "cad2gas", "Dựng Ống Gas Từ CAD", "Ống gas VRV 1 nét · size theo ghi chú · Refnet DAIKIN", "cad dwg dung ong gas vrv refnet daikin lanh co dien mep" },
+                new string[] { "cad2water", "Dựng Ống Cấp Nước Từ CAD", "Lạnh / nóng theo layer · size theo ghi chú · cút tê côn, van", "cad dwg dung ong cap nuoc ppr thep lanh nong co dien mep" },
+                new string[] { "cad2drain", "Dựng Ống Thoát Nước Từ CAD", "Phân / thải / mưa / thông hơi · điểm cao nhất + độ dốc · ống đứng 2 chếch 45°", "cad dwg dung ong thoat nuoc phan thai mua thong hoi do doc xi phong co dien mep" },
+                new string[] { "pipe", "Thống Kê Ống Nước", "Ống & phụ kiện · soi sáng mô hình · đưa vào Sheet", "ong nuoc pipe thong ke phu kien khoi luong co dien mep" },
+                new string[] { "duct", "Khối Lượng Ống Gió", "m² tôn theo TCVN 5687:2010 · cút, côn, van, miệng gió", "ong gio duct khoi luong ton m2 hvac co dien mep" }
             });
-            AddGroup("Thư Viện & Hệ Thống", "family", "Hệ thống", new string[][] {
-                new string[] { "family", "Tổng Hợp Family 3D", "Xem trước 3D · tìm nhanh · đặt vào bản vẽ", "family thu vien 3d dat" },
-                new string[] { "update", "Cập Nhật Tool", "Nạp phiên bản mới không cần tắt Revit", "cap nhat tool hot reload phien ban" }
+            AddGroup("Trình Bày Bản Vẽ", "sheetlist", "Trình bày", new string[][] {
+                new string[] { "align", "Tự Nhận Theo View", "Plan / Sheet → Grids · Mặt cắt / Mặt đứng → Level", "tu nhan view grids level smart trinh bay" },
+                new string[] { "grid", "Căn Chỉnh Grids", "Căn đầu trục theo mm tới mép Crop View hoặc Sheet", "truc luoi grids can chinh trinh bay" },
+                new string[] { "level", "Căn Chỉnh Level", "Căn 2 đầu cao độ trên Mặt cắt / Mặt đứng / Sheet", "cao do level can chinh mat cat trinh bay" },
+                new string[] { "crop", "Tự Động Crop View", "Khung Crop ôm khít đối tượng · Plan / Section / 3D", "crop view khung cat tu dong trinh bay" },
+                new string[] { "sheetlist", "Xuất Danh Mục Bản Vẽ", "Excel / CSV · sửa số hiệu & tên trực tiếp", "danh muc ban ve sheet xuat excel trinh bay" },
+                new string[] { "sheetsync", "Cập Nhật Danh Mục", "Đối chiếu file Excel → cập nhật Sheet trong Revit", "cap nhat danh muc sheet excel trinh bay" },
+                new string[] { "layers", "Xuất CAD Quy Đổi Layer", "DWG · Layer & màu ACI theo hệ thống MEP", "xuat cad dwg layer aci trinh bay" }
+            });
+            AddGroup("Hệ Thống", "update", "Hệ thống", new string[][] {
+                new string[] { "update", "Cập Nhật Tool", "Nạp phiên bản mới không cần tắt Revit", "cap nhat tool hot reload phien ban he thong" }
             });
 
             lblEmpty = new Label();
@@ -199,6 +204,8 @@ namespace HDTool
             _actions["cad2gas"] = BtnCadToGas_Click;
             _actions["cad2water"] = BtnCadToWater_Click;
             _actions["cad2drain"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToDrainForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
+            _actions["cad2grid"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToGridForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
+            _actions["glasswall"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new GlassWallForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["sheetlist"] = BtnSheetList_Click;
             _actions["sheetsync"] = BtnUpdateSheetList_Click;
             _actions["layers"] = BtnExportCad_Click;
@@ -483,7 +490,7 @@ namespace HDTool
         /// <summary>Mở Khối Lượng Ống Gió bằng đúng lệnh trên Ribbon (PostCommand) để dùng chung ExternalEvent của lệnh gốc.</summary>
         private void BtnDuctQuantity_Click(object sender, EventArgs e)
         {
-            PostRibbonCommand("Khối Lượng MEP", "cmdHDToolDuctQuantity", "Khối Lượng Ống Gió");
+            PostRibbonCommand(App.PanelCoDien, "cmdHDToolDuctQuantity", "Khối Lượng Ống Gió");
         }
 
         private void PostRibbonCommand(string panelName, string buttonName, string friendlyName)
@@ -494,6 +501,8 @@ namespace HDTool
                 RevitCommandId id = null;
                 try { id = RevitCommandId.LookupCommandId("CustomCtrl_%CustomCtrl_%HDTOOL%" + panelName + "%" + buttonName); }
                 catch { }
+                // Revit chưa mở lại sau khi đổi Ribbon theo đầu mục (V177): nút còn ở Panel cũ
+                if (id == null) { try { id = RevitCommandId.LookupCommandId("CustomCtrl_%CustomCtrl_%HDTOOL%Khối Lượng MEP%" + buttonName); } catch { } }
                 if (id != null && app.CanPostCommand(id))
                 {
                     app.PostCommand(id);

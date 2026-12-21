@@ -26,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -89,6 +89,21 @@ namespace HDTool
                         FillRect(k, C(71, 85, 105), 13.4f, 16, 5, 6, true);
                         Wheel(k, 15.9f, 11.5f);
                         Arrow(k, "M4 16.5 Q4 19 6.5 19.5", 7.5f, 19.6f, 8);
+                        break;
+                    case "cad2grid":
+                        Paper(k, 2, 2, 11, 13); CadLines(k, 1, 1);
+                        using (Pen p = Pn(k, C(29, 78, 216), 1.2f)) { p.DashPattern = new float[] { 2.5f, 1.3f }; Ln(k, p, 17, 21, 31, 21); Ln(k, p, 24, 14, 24, 31); }
+                        Bubble(k, 24, 9, "1"); Bubble(k, 11.5f, 21, "A");
+                        Arrow(k, "M4 16.5 Q4 19 6.5 20", 6.3f, 20.2f, 8);
+                        break;
+                    case "glasswall":
+                        // Vách kính 3D: mặt kính + cạnh dày + đáy, đố xám đậm, 1 ô cửa tam giác nét đứt
+                        FillPoly(k, C(191, 227, 245), O, 4, 27, 4, 8, 20, 3, 20, 22);
+                        FillPoly(k, C(127, 182, 211), O, 20, 3, 27, 7, 27, 26, 20, 22);
+                        FillPoly(k, C(100, 116, 139), O, 4, 27, 20, 22, 27, 26, 11, 31);
+                        using (Pen p = Pn(k, C(71, 85, 105), 1.5f)) { Ln(k, p, 9.3f, 25.4f, 9.3f, 6.4f); Ln(k, p, 14.6f, 23.7f, 14.6f, 4.7f); Ln(k, p, 4, 17.5f, 20, 12.5f); }
+                        using (Pen p = Pn(k, C(217, 119, 6), 1f)) { p.DashPattern = new float[] { 2f, 1.4f }; k.G.DrawLines(p, new PointF[] { k.P(14.6f, 13.5f), k.P(9.8f, 19), k.P(14.6f, 23.2f) }); }
+                        using (Pen p = Pn(k, Color.White, .9f)) { Ln(k, p, 5.5f, 12.5f, 8, 9.5f); Ln(k, p, 10.8f, 10.8f, 13.2f, 8); }
                         break;
                     case "cad2drain":
                         Paper(k, 2, 2, 11, 13); CadLines(k, 1, 1);

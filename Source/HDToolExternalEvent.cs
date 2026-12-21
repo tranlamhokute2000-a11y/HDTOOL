@@ -437,11 +437,13 @@ namespace HDTool
             }
             if (title.Length == 0) title = "Menu";
             group = "";
-            if (up.Contains("CAD") || up.Contains("DỰNG")) group = "Dựng Mô Hình Từ CAD";
-            else if (up.Contains("GRID") || up.Contains("LEVEL") || up.Contains("CROP") || up.Contains("CĂN CHỈNH")) group = "Căn Chỉnh Đối Tượng";
-            else if (up.Contains("THỐNG KÊ") || up.Contains("KHỐI LƯỢNG")) group = "Khối Lượng MEP";
-            else if (up.Contains("SHEET") || up.Contains("DANH MỤC") || up.Contains("BẢN VẼ")) group = "Bản Vẽ & Sheet";
-            else if (up.Contains("CẬP NHẬT") || up.Contains("MENU") || up.Contains("CÀI ĐẶT")) group = "Hệ Thống";
+            // Đường dẫn trên thanh trên = đầu mục Ribbon (V177)
+            if (up.Contains("CỬA KÍNH")) group = App.TabArt;
+            else if (up.Contains("LƯỚI TRỤC") || up.Contains("FAMILY")) group = App.PanelXayDung;
+            else if (up.Contains("XUẤT CAD") || up.Contains("GRID") || up.Contains("LEVEL") || up.Contains("CROP") || up.Contains("CĂN CHỈNH")
+                || up.Contains("SHEET") || up.Contains("DANH MỤC") || up.Contains("BẢN VẼ")) group = App.PanelTrinhBay;
+            else if (up.Contains("CAD") || up.Contains("DỰNG") || up.Contains("ỐNG") || up.Contains("THỐNG KÊ") || up.Contains("KHỐI LƯỢNG")) group = App.PanelCoDien;
+            else if (up.Contains("CẬP NHẬT") || up.Contains("MENU") || up.Contains("CÀI ĐẶT")) group = App.PanelHeThong;
         }
 
         private bool MacLightEnabled(int i)

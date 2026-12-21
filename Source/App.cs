@@ -27,152 +27,61 @@ namespace HDTool
                 string assemblyPath = Assembly.GetExecutingAssembly().Location;
 
                 // ==================================================================
-                // PANEL 1 : CĂN CHỈNH ĐỐI TƯỢNG
+                // RIBBON THEO ĐẦU MỤC (V177, Sếp chốt qua PreviewStudio/HDTool_SapXepRibbon.html)
+                // Xây Dựng | Cơ Điện | Trình Bày Bản Vẽ | Hệ Thống — thứ tự theo trình tự làm việc
                 // ==================================================================
-                RibbonPanel panel_1 = GetOrCreateRibbonPanel(application, tabName, "Căn Chỉnh Đối Tượng");
 
-                // SplitButton: Căn Chỉnh Grids / Level
-                SplitButtonData cmdHDToolCropAlignSplit_Data = new SplitButtonData("cmdHDToolCropAlignSplit", "Căn Chỉnh\nGrids / Level");
-                SplitButton cmdHDToolCropAlignSplit_Btn = panel_1.AddItem(cmdHDToolCropAlignSplit_Data) as SplitButton;
+                // ---------- PANEL 1 : XÂY DỰNG (mô hình nền) ----------
+                RibbonPanel pXd = GetOrCreateRibbonPanel(application, tabName, PanelXayDung);
+                AddBtn(pXd, "cmdHDToolCadToGrid", "Dựng Lưới Trục\nTừ CAD", assemblyPath, "HDTool.CadToGridCommand", GridTooltip, "cad2grid");
+                AddBtn(pXd, "cmdHDToolFamilyPalette", "Tổng Hợp\nFamily 3D", assemblyPath, "HDTool.FamilyPaletteCommand",
+                    "[HDTOOL] Palette trực quan tổng hợp toàn bộ Family trong dự án: Xem trước ảnh 3D Isometric, tìm kiếm nhanh và kéo/đặt trực tiếp vào bản vẽ Revit đang vẽ.", "family");
+
+                // ---------- PANEL 2 : CƠ ĐIỆN (dựng ống từ CAD | khối lượng) ----------
+                RibbonPanel pCe = GetOrCreateRibbonPanel(application, tabName, PanelCoDien);
+                AddBtn(pCe, "cmdHDToolCadToDuct", "Dựng Ống Gió\nTừ CAD", assemblyPath, "HDTool.CadToDuctCommand",
+                    "[HDTOOL] Tự động nhận diện tuyến ống, size WxH, cút, côn đồng tâm, chân rẽ Tap và dựng lại mô hình 3D ống gió hoàn chỉnh từ bản vẽ CAD Link.", "cad2duct");
+                AddBtn(pCe, "cmdHDToolCadToGas", "Dựng Ống Gas\nTừ CAD", assemblyPath, "HDTool.CadToGasCommand", GasTooltip, "cad2gas");
+                AddBtn(pCe, "cmdHDToolCadToWater", "Dựng Ống Cấp\nNước Từ CAD", assemblyPath, "HDTool.CadToWaterCommand", WaterTooltip, "cad2water");
+                AddBtn(pCe, "cmdHDToolCadToDrain", "Dựng Ống Thoát\nNước Từ CAD", assemblyPath, "HDTool.CadToDrainCommand", DrainTooltip, "cad2drain");
+                pCe.AddSeparator();
+                AddBtn(pCe, "cmdHDToolMepQuantity", "Thống Kê\nỐng Nước", assemblyPath, "HDTool.MepQuantityCommand",
+                    "[HDTOOL] Thống kê khối lượng ống nước & phụ kiện: Gộp parameter, soi sáng mô hình và đưa vào Sheet.", "pipe");
+                AddBtn(pCe, "cmdHDToolDuctQuantity", "Khối Lượng\nỐng Gió", assemblyPath, "HDTool.DuctQuantityCommand",
+                    "[HDTOOL] Thống kê khối lượng ống gió HVAC: Tính diện tích tôn m², phân loại cút, côn, lượn, van gió VCD và miệng gió.", "duct");
+
+                // ---------- PANEL 3 : TRÌNH BÀY BẢN VẼ (view | sheet & danh mục | xuất bản vẽ) ----------
+                RibbonPanel pTb = GetOrCreateRibbonPanel(application, tabName, PanelTrinhBay);
+                SplitButton cmdHDToolCropAlignSplit_Btn = pTb.AddItem(new SplitButtonData("cmdHDToolCropAlignSplit", "Căn Chỉnh\nGrids / Level")) as SplitButton;
                 if (cmdHDToolCropAlignSplit_Btn != null)
                 {
                     cmdHDToolCropAlignSplit_Btn.IsSynchronizedWithCurrentItem = true;
-
-                    // Mục 1: Bảng điều khiển tích hợp Grids & Level
-                    PushButtonData cmdCropAlignUnified_Data = new PushButtonData("cmdCropAlignUnified", "Căn Chỉnh Grids / Level", assemblyPath, "HDTool.CropAlignCommand");
-                    cmdCropAlignUnified_Data.LargeImage = HDToolIcons.Ribbon("align", 32);
-                    cmdCropAlignUnified_Data.Image = HDToolIcons.Ribbon("align", 16);
-                    cmdHDToolCropAlignSplit_Btn.AddPushButton(cmdCropAlignUnified_Data);
-
-                    // Mục 2: Căn Grids
-                    PushButtonData cmdGridCrop_Item_Data = new PushButtonData("cmdGridCrop_Item", "Căn Chỉnh Grids", assemblyPath, "HDTool.GridCropCommand");
-                    cmdGridCrop_Item_Data.LargeImage = HDToolIcons.Ribbon("grid", 32);
-                    cmdGridCrop_Item_Data.Image = HDToolIcons.Ribbon("grid", 16);
-                    cmdHDToolCropAlignSplit_Btn.AddPushButton(cmdGridCrop_Item_Data);
-
-                    // Mục 3: Căn Level
-                    PushButtonData cmdLevelCrop_Item_Data = new PushButtonData("cmdLevelCrop_Item", "Căn Chỉnh Level", assemblyPath, "HDTool.LevelCropCommand");
-                    cmdLevelCrop_Item_Data.LargeImage = HDToolIcons.Ribbon("level", 32);
-                    cmdLevelCrop_Item_Data.Image = HDToolIcons.Ribbon("level", 16);
-                    cmdHDToolCropAlignSplit_Btn.AddPushButton(cmdLevelCrop_Item_Data);
+                    cmdHDToolCropAlignSplit_Btn.AddPushButton(BtnData("cmdCropAlignUnified", "Căn Chỉnh Grids / Level", assemblyPath, "HDTool.CropAlignCommand", null, "align"));
+                    cmdHDToolCropAlignSplit_Btn.AddPushButton(BtnData("cmdGridCrop_Item", "Căn Chỉnh Grids", assemblyPath, "HDTool.GridCropCommand", null, "grid"));
+                    cmdHDToolCropAlignSplit_Btn.AddPushButton(BtnData("cmdLevelCrop_Item", "Căn Chỉnh Level", assemblyPath, "HDTool.LevelCropCommand", null, "level"));
                 }
+                AddBtn(pTb, "cmdHDToolAutoCrop", "Tự Động\nCrop View", assemblyPath, "HDTool.AutoCropCommand",
+                    "[HDTOOL] Tự động tạo và căn chỉnh Crop View bao quanh toàn bộ các đối tượng có trong View vừa tạo (Sơ đồ không gian 3D, Mặt bằng, Mặt cắt, Viewport trên Sheet).", "crop");
+                pTb.AddSeparator();
+                AddBtn(pTb, "cmdHDToolSheetList", "Xuất Danh Mục\nBản Vẽ", assemblyPath, "HDTool.ExportSheetListCommand",
+                    "[HDTOOL] Xuất danh mục bản vẽ (Sheet List) ra Excel (.xls, .csv) hoặc Clipboard.", "sheetlist");
+                AddBtn(pTb, "cmdHDToolUpdateSheetList", "Cập Nhật\nDanh Mục", assemblyPath, "HDTool.UpdateSheetListCommand",
+                    "[HDTOOL] Cập nhật lại tên và thông tin Sheet trong Revit từ file Excel.", "sheetsync");
+                pTb.AddSeparator();
+                AddBtn(pTb, "cmdHDToolExportCad", "Xuất CAD\nQuy Đổi Layer", assemblyPath, "HDTool.ExportCadCommand",
+                    "[HDTOOL] Xuất bản vẽ hoặc View đang vẽ sang AutoCAD (.dwg) & tự động quy đổi Layer/Màu/Nét chuẩn hệ thống MEP (Ducts, Pipes, Equipment).", "layers");
 
-                // PushButton Riêng Biệt (Lớn 32x32): TỰ ĐỘNG CROP VIEW (THEO LỆNH SẾP HỒ)
-                PushButtonData cmdHDToolAutoCrop_Data = new PushButtonData(
-                    "cmdHDToolAutoCrop", 
-                    "Tự Động\nCrop View", 
-                    assemblyPath, 
-                    "HDTool.AutoCropCommand"
-                );
-                cmdHDToolAutoCrop_Data.ToolTip = "[HDTOOL] Tự động tạo và căn chỉnh Crop View bao quanh toàn bộ các đối tượng có trong View vừa tạo (Sơ đồ không gian 3D, Mặt bằng, Mặt cắt, Viewport trên Sheet).";
-                cmdHDToolAutoCrop_Data.LargeImage = HDToolIcons.Ribbon("crop", 32);
-                cmdHDToolAutoCrop_Data.Image = HDToolIcons.Ribbon("crop", 16);
-                panel_1.AddItem(cmdHDToolAutoCrop_Data);
+                // ---------- PANEL 4 : HỆ THỐNG ----------
+                RibbonPanel pHt = GetOrCreateRibbonPanel(application, tabName, PanelHeThong);
+                AddBtn(pHt, "cmdHDToolMenu", "Menu\nHDTOOL", assemblyPath, "HDTool.HDToolMainCommand",
+                    "[HDTOOL] Bảng điều khiển trung tâm: Tự do lựa chọn công cụ mong muốn.", "menu");
+                AddBtn(pHt, "cmdHDToolUpdateTool", "Cập Nhật\nTool", assemblyPath, "HDTool.UpdateToolCommand",
+                    "[HDTOOL] Nạp lại tính năng mới / Hot Reload trực tiếp không cần tắt Revit.", "update");
 
-                // ==================================================================
-                // PANEL 2 : KHỐI LƯỢNG MEP
-                // ==================================================================
-                RibbonPanel panel_2 = GetOrCreateRibbonPanel(application, tabName, "Khối Lượng MEP");
-
-                // PushButton: Thống Kê Ống Nước
-                PushButtonData cmdHDToolMepQuantity_Data = new PushButtonData("cmdHDToolMepQuantity", "Thống Kê\nỐng Nước", assemblyPath, "HDTool.MepQuantityCommand");
-                cmdHDToolMepQuantity_Data.ToolTip = "[HDTOOL] Thống kê khối lượng ống nước & phụ kiện: Gộp parameter, soi sáng mô hình và đưa vào Sheet.";
-                cmdHDToolMepQuantity_Data.LargeImage = HDToolIcons.Ribbon("pipe", 32);
-                cmdHDToolMepQuantity_Data.Image = HDToolIcons.Ribbon("pipe", 16);
-                panel_2.AddItem(cmdHDToolMepQuantity_Data);
-
-                // PushButton: Khối Lượng Ống Gió
-                PushButtonData cmdHDToolDuctQuantity_Data = new PushButtonData("cmdHDToolDuctQuantity", "Khối Lượng\nỐng Gió", assemblyPath, "HDTool.DuctQuantityCommand");
-                cmdHDToolDuctQuantity_Data.ToolTip = "[HDTOOL] Thống kê khối lượng ống gió HVAC: Tính diện tích tôn m², phân loại cút, côn, lượn, van gió VCD và miệng gió.";
-                cmdHDToolDuctQuantity_Data.LargeImage = HDToolIcons.Ribbon("duct", 32);
-                cmdHDToolDuctQuantity_Data.Image = HDToolIcons.Ribbon("duct", 16);
-                panel_2.AddItem(cmdHDToolDuctQuantity_Data);
-
-                // PushButton: Dựng Ống Gió Từ CAD Link (MỚI VERSION 70 - THEO LỆNH SẾP HỒ)
-                PushButtonData cmdHDToolCadToDuct_Data = new PushButtonData("cmdHDToolCadToDuct", "Dựng Ống Gió\nTừ CAD", assemblyPath, "HDTool.CadToDuctCommand");
-                cmdHDToolCadToDuct_Data.ToolTip = "[HDTOOL] Tự động nhận diện tuyến ống, size WxH, cút, côn đồng tâm, chân rẽ Tap và dựng lại mô hình 3D ống gió hoàn chỉnh từ bản vẽ CAD Link.";
-                cmdHDToolCadToDuct_Data.LargeImage = HDToolIcons.Ribbon("cad2duct", 32);
-                cmdHDToolCadToDuct_Data.Image = HDToolIcons.Ribbon("cad2duct", 16);
-                panel_2.AddItem(cmdHDToolCadToDuct_Data);
-
-                // PushButton: Dựng Ống Gas Từ CAD Link (VERSION 131 - ống gas VRV 1 nét + DAIKIN Refnet)
-                PushButtonData cmdHDToolCadToGas_Data = new PushButtonData("cmdHDToolCadToGas", "Dựng Ống Gas\nTừ CAD", assemblyPath, "HDTool.CadToGasCommand");
-                cmdHDToolCadToGas_Data.ToolTip = GasTooltip;
-                cmdHDToolCadToGas_Data.LargeImage = HDToolIcons.Ribbon("cad2gas", 32);
-                cmdHDToolCadToGas_Data.Image = HDToolIcons.Ribbon("cad2gas", 16);
-                panel_2.AddItem(cmdHDToolCadToGas_Data);
-                PushButtonData cmdHDToolCadToWater_Data = new PushButtonData("cmdHDToolCadToWater", "Dựng Ống Cấp\nNước Từ CAD", assemblyPath, "HDTool.CadToWaterCommand");
-                cmdHDToolCadToWater_Data.ToolTip = WaterTooltip;
-                cmdHDToolCadToWater_Data.LargeImage = HDToolIcons.Ribbon("cad2water", 32);
-                cmdHDToolCadToWater_Data.Image = HDToolIcons.Ribbon("cad2water", 16);
-                panel_2.AddItem(cmdHDToolCadToWater_Data);
-                PushButtonData cmdHDToolCadToDrain_Data = new PushButtonData("cmdHDToolCadToDrain", "Dựng Ống Thoát\nNước Từ CAD", assemblyPath, "HDTool.CadToDrainCommand");
-                cmdHDToolCadToDrain_Data.ToolTip = DrainTooltip;
-                cmdHDToolCadToDrain_Data.LargeImage = HDToolIcons.Ribbon("cad2drain", 32);
-                cmdHDToolCadToDrain_Data.Image = HDToolIcons.Ribbon("cad2drain", 16);
-                panel_2.AddItem(cmdHDToolCadToDrain_Data);
-
-                // ==================================================================
-                // PANEL 3 : QUẢN LÝ BẢN VẼ & SHEET
-                // ==================================================================
-                RibbonPanel panel_3 = GetOrCreateRibbonPanel(application, tabName, "Quản Lý Bản Vẽ & Sheet");
-
-                // PushButton: Xuất Danh Mục Bản Vẽ
-                PushButtonData cmdHDToolSheetList_Data = new PushButtonData("cmdHDToolSheetList", "Xuất Danh Mục\nBản Vẽ", assemblyPath, "HDTool.ExportSheetListCommand");
-                cmdHDToolSheetList_Data.ToolTip = "[HDTOOL] Xuất danh mục bản vẽ (Sheet List) ra Excel (.xls, .csv) hoặc Clipboard.";
-                cmdHDToolSheetList_Data.LargeImage = HDToolIcons.Ribbon("sheetlist", 32);
-                cmdHDToolSheetList_Data.Image = HDToolIcons.Ribbon("sheetlist", 16);
-                panel_3.AddItem(cmdHDToolSheetList_Data);
-
-                // PushButton: Cập Nhật Danh Mục
-                PushButtonData cmdHDToolUpdateSheetList_Data = new PushButtonData("cmdHDToolUpdateSheetList", "Cập Nhật\nDanh Mục", assemblyPath, "HDTool.UpdateSheetListCommand");
-                cmdHDToolUpdateSheetList_Data.ToolTip = "[HDTOOL] Cập nhật lại tên và thông tin Sheet trong Revit từ file Excel.";
-                cmdHDToolUpdateSheetList_Data.LargeImage = HDToolIcons.Ribbon("sheetsync", 32);
-                cmdHDToolUpdateSheetList_Data.Image = HDToolIcons.Ribbon("sheetsync", 16);
-                panel_3.AddItem(cmdHDToolUpdateSheetList_Data);
-
-                // PushButton: Xuất CAD Quy Đổi Layer (MỚI THEO LỆNH SẾP HỒ)
-                PushButtonData cmdHDToolExportCad_Data = new PushButtonData("cmdHDToolExportCad", "Xuất CAD\nQuy Đổi Layer", assemblyPath, "HDTool.ExportCadCommand");
-                cmdHDToolExportCad_Data.ToolTip = "[HDTOOL] Xuất bản vẽ hoặc View đang vẽ sang AutoCAD (.dwg) & tự động quy đổi Layer/Màu/Nét chuẩn hệ thống MEP (Ducts, Pipes, Equipment).";
-                cmdHDToolExportCad_Data.LargeImage = HDToolIcons.Ribbon("layers", 32);
-                cmdHDToolExportCad_Data.Image = HDToolIcons.Ribbon("layers", 16);
-                panel_3.AddItem(cmdHDToolExportCad_Data);
-
-                // ==================================================================
-                // PANEL: THƯ VIỆN & FAMILY (MỚI THEO LỆNH SẾP HỒ)
-                // ==================================================================
-                RibbonPanel panel_family = GetOrCreateRibbonPanel(application, tabName, "Thư Viện & Family");
-
-                // PushButton: Tổng Hợp Family 3D
-                PushButtonData cmdHDToolFamilyPalette_Data = new PushButtonData(
-                    "cmdHDToolFamilyPalette",
-                    "Tổng Hợp\nFamily 3D",
-                    assemblyPath,
-                    "HDTool.FamilyPaletteCommand"
-                );
-                cmdHDToolFamilyPalette_Data.ToolTip = "[HDTOOL] Palette trực quan tổng hợp toàn bộ Family trong dự án: Xem trước ảnh 3D Isometric, tìm kiếm nhanh và kéo/đặt trực tiếp vào bản vẽ Revit đang vẽ.";
-                cmdHDToolFamilyPalette_Data.LargeImage = HDToolIcons.Ribbon("family", 32);
-                cmdHDToolFamilyPalette_Data.Image = HDToolIcons.Ribbon("family", 16);
-                panel_family.AddItem(cmdHDToolFamilyPalette_Data);
-
-                // ==================================================================
-                // PANEL 4 : HỆ THỐNG & MENU
-                // ==================================================================
-                RibbonPanel panel_4 = GetOrCreateRibbonPanel(application, tabName, "Hệ Thống & Menu");
-
-                // PushButton: Cập Nhật Tool
-                PushButtonData cmdHDToolUpdateTool_Data = new PushButtonData("cmdHDToolUpdateTool", "Cập Nhật\nTool", assemblyPath, "HDTool.UpdateToolCommand");
-                cmdHDToolUpdateTool_Data.ToolTip = "[HDTOOL] Nạp lại tính năng mới / Hot Reload trực tiếp không cần tắt Revit.";
-                cmdHDToolUpdateTool_Data.LargeImage = HDToolIcons.Ribbon("update", 32);
-                cmdHDToolUpdateTool_Data.Image = HDToolIcons.Ribbon("update", 16);
-                panel_4.AddItem(cmdHDToolUpdateTool_Data);
-
-                // PushButton: Menu HDTOOL
-                PushButtonData cmdHDToolMenu_Data = new PushButtonData("cmdHDToolMenu", "Menu\nHDTOOL", assemblyPath, "HDTool.HDToolMainCommand");
-                cmdHDToolMenu_Data.ToolTip = "[HDTOOL] Bảng điều khiển trung tâm: Tự do lựa chọn công cụ mong muốn.";
-                cmdHDToolMenu_Data.LargeImage = HDToolIcons.Ribbon("menu", 32);
-                cmdHDToolMenu_Data.Image = HDToolIcons.Ribbon("menu", 16);
-                panel_4.AddItem(cmdHDToolMenu_Data);
+                // ---------- TAB RIÊNG : HTOOL ART (kiến trúc) ----------
+                try { application.CreateRibbonTab(TabArt); } catch { }
+                RibbonPanel pArt = GetOrCreateRibbonPanel(application, TabArt, PanelArtCuaKinh);
+                AddBtn(pArt, "cmdHDToolGlassWall", "Dựng Cửa Kính\nMullion", assemblyPath, "HDTool.GlassWallCommand", GlassWallTooltip, "glasswall");
 
                 // Dam bao CLR nhan dien Assembly dong cho Hot Reload
                 ToolHotReloadManager.EnsureAssemblyResolve();
@@ -207,7 +116,7 @@ namespace HDTool
                 if (uiapp == null) return;
                 string tabName = "HDTOOL";
                 List<RibbonPanel> panels = uiapp.GetRibbonPanels(tabName);
-                if (panels == null) return;
+                if (panels == null || IsNewLayout(panels)) return;
 
                 foreach (RibbonPanel p in panels)
                 {
@@ -286,6 +195,7 @@ namespace HDTool
                 EnsureCadToGasButtonDynamic(uiapp, panels);
                 EnsureCadToWaterButtonDynamic(uiapp, panels);
                 EnsureCadToDrainButtonDynamic(uiapp, panels);
+                EnsureCadToGridButtonDynamic(uiapp, panels);
                 EnsureExportCadButtonDynamic(uiapp, panels);
                 EnsureFamilyPaletteButtonDynamic(uiapp, panels);
             }
@@ -353,6 +263,40 @@ namespace HDTool
         public const string WaterTooltip = "[HDTOOL] Dựng hệ thống cấp nước sinh hoạt lạnh / nóng từ CAD Link theo layer (nét đơn = tim ống). Size theo ghi chú: mũi tên > chữ trên thân ống > chữ cạnh đầu ống, lan truyền thẳng / qua cút / sang nhánh tê, dừng ở côn. D·· = ống PPR (đường kính ngoài), DN·· = ống thép. Cút, tê, côn theo Routing Preferences; van tại block van; trục đứng chọn tay (khoanh vùng, cao độ, lên / xuống) + cút chân trục.";
 
         public const string DrainTooltip = "[HDTOOL] Dựng hệ thống thoát nước (phân SP, thải WP, mưa RWP, thông hơi VP) từ CAD Link theo layer (nét đơn = tim ống), size theo ghi chú. Mỗi cụm: chỉ điểm cao nhất + nhập cao độ đáy ống, chỉ điểm cuối; hướng chảy tự suy, sai thì đảo cục bộ. Độ dốc chung, sửa từng đoạn. Đầu thoát: ống đứng tim đúng đầu ống CAD, nối 2 chếch 45° + bù 50mm; Thoát sàn nối xi phông. VP dựng phẳng.";
+        public const string GlassWallTooltip = "[HTOOL ART] Dựng cửa kính Mullion bằng Curtain Wall: nhập chiều dài, chiều cao, khoảng chia đố đứng / đố ngang (khoảng cách, số ô đều hoặc danh sách vị trí). Rê chuột trên mặt đứng xem trước, bấm vào ô để đặt cửa đi (bấm phải chọn loại cửa từng ô). Đặt bằng Pick 2 điểm trên mặt bằng hoặc chọn tường có sẵn (khoét vào tường).";
+        public const string GridTooltip = "[HDTOOL] Dựng lưới trục Revit từ CAD Link 1 lần bấm: tự nhận bubble (vòng tròn có tên trục) + nét trục chạy vào bubble, gom hệ lưới, phương đứng / ngang / xiên, đối chiếu DIM. Grid cùng tên, vị trí, chiều dài, bubble đúng đầu như CAD. Trùng tên: bỏ qua hoặc thêm hậu tố -CAD. Dòng cam = cần xác nhận trước khi dựng.";
+
+        /// <summary>Bơm nút Dựng Lưới Trục Từ CAD vào Panel Căn Chỉnh Đối Tượng khi Hot Reload</summary>
+        public static void EnsureCadToGridButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)
+        {
+            try
+            {
+                if (uiapp == null) return;
+                if (panels == null) panels = uiapp.GetRibbonPanels("HDTOOL");
+                if (panels == null) return;
+                foreach (RibbonPanel p in panels)
+                {
+                    if (!p.Name.Equals("Căn Chỉnh Đối Tượng", StringComparison.OrdinalIgnoreCase)) continue;
+                    foreach (RibbonItem it in p.GetItems())
+                        if (it != null && it.Name.Equals("cmdHDToolCadToGrid", StringComparison.OrdinalIgnoreCase)) return;
+                    string assemblyPath = Assembly.GetExecutingAssembly().Location;
+                    foreach (RibbonItem ri in p.GetItems())
+                    {
+                        PushButton pb = ri as PushButton;
+                        if (pb != null && !string.IsNullOrEmpty(pb.AssemblyName) && System.IO.File.Exists(pb.AssemblyName)) { assemblyPath = pb.AssemblyName; break; }
+                    }
+                    string cls = HDToolHotSlots.ResolveClass("HDTool.CadToGridCommand");
+                    if (cls == null) return;
+                    PushButtonData btnData = new PushButtonData("cmdHDToolCadToGrid", "Dựng Lưới Trục\nTừ CAD", assemblyPath, cls);
+                    btnData.ToolTip = GridTooltip;
+                    btnData.LargeImage = HDToolIcons.Ribbon("cad2grid", 32);
+                    btnData.Image = HDToolIcons.Ribbon("cad2grid", 16);
+                    p.AddItem(btnData);
+                    break;
+                }
+            }
+            catch { }
+        }
 
         /// <summary>Bơm nút Dựng Ống Thoát Nước Từ CAD vào Panel Khối Lượng MEP khi Hot Reload</summary>
         public static void EnsureCadToDrainButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)
@@ -517,7 +461,7 @@ namespace HDTool
                 if (uiapp == null) return;
                 string tabName = "HDTOOL";
                 if (panels == null) panels = uiapp.GetRibbonPanels(tabName);
-                if (panels == null) return;
+                if (panels == null || IsNewLayout(panels)) return;
 
                 RibbonPanel targetPanel = null;
                 // 1. Thử tìm hoặc tạo Panel "Thư Viện & Family"
@@ -615,6 +559,33 @@ namespace HDTool
                 }
             }
             catch { }
+        }
+
+        // Tên Panel Ribbon theo đầu mục (V177)
+        public const string PanelXayDung = "Xây Dựng", PanelCoDien = "Cơ Điện", PanelTrinhBay = "Trình Bày Bản Vẽ", PanelHeThong = "Hệ Thống";
+        // Tab riêng cho công cụ kiến trúc
+        public const string TabArt = "HTOOL ART", PanelArtCuaKinh = "Cửa & Vách Kính";
+
+        /// <summary>Ribbon đã dựng theo đầu mục (mọi nút có sẵn từ lúc khởi động) -> không cần bơm nút Hot Reload kiểu cũ.</summary>
+        private static bool IsNewLayout(List<RibbonPanel> panels)
+        {
+            foreach (RibbonPanel p in panels)
+                if (p != null && (p.Name == PanelXayDung || p.Name == PanelCoDien || p.Name == PanelTrinhBay)) return true;
+            return false;
+        }
+
+        private static PushButtonData BtnData(string name, string text, string asm, string cls, string tip, string icon)
+        {
+            PushButtonData d = new PushButtonData(name, text, asm, cls);
+            if (!string.IsNullOrEmpty(tip)) d.ToolTip = tip;
+            d.LargeImage = HDToolIcons.Ribbon(icon, 32);
+            d.Image = HDToolIcons.Ribbon(icon, 16);
+            return d;
+        }
+
+        private static void AddBtn(RibbonPanel p, string name, string text, string asm, string cls, string tip, string icon)
+        {
+            p.AddItem(BtnData(name, text, asm, cls, tip, icon));
         }
 
         private RibbonPanel GetOrCreateRibbonPanel(UIControlledApplication application, string tabName, string panelName)

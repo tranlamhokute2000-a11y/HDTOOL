@@ -275,6 +275,8 @@ namespace HDTool
                 case "cad2gas": return C(220, 38, 38);
                 case "cad2water": return C(2, 132, 199);
                 case "cad2drain": return C(101, 163, 13);
+                case "cad2grid": return C(29, 78, 216);
+                case "glasswall": return C(14, 116, 144);
                 case "sheetlist": return C(22, 163, 74);
                 case "sheetsync": return C(5, 150, 105);
                 case "layers": return C(217, 119, 6);

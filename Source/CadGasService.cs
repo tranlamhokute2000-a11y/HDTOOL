@@ -287,15 +287,31 @@ _Y
         /// <summary>Chạy accoreconsole đọc nét / chữ / block của DWG ra file cache (đơn vị bản vẽ).</summary>
         public static string RunGasExtraction(string accoreExe, string dwgPath, string cacheFile)
         {
+            return RunLispExtraction(accoreExe, dwgPath, cacheFile, GasLisp, "hdgas");
+        }
+
+        /// <summary>Chạy 1 đoạn LISP (chỗ "__OUT__" = file kết quả) trên bản sao DWG bằng accoreconsole. Dùng chung: Gas, Lưới trục.</summary>
+        public static string RunLispExtraction(string accoreExe, string dwgPath, string cacheFile, string lisp, string tag, IList<KeyValuePair<string, string>> extraFiles = null)
+        {
             string work = CadDwgExtractor.GetAsciiSafeWorkFolder();
             string uid = Guid.NewGuid().ToString("N");
-            string tempDwg = Path.Combine(work, "hdgas_src_" + uid + ".dwg");
-            string scr = Path.Combine(work, "hdgas_" + uid + ".scr");
-            string tmpOut = Path.Combine(work, "hdgas_out_" + uid + ".tmp");
+            bool withX = extraFiles != null && extraFiles.Count > 0;
+            string xdir = withX ? Path.Combine(work, tag + "_x_" + uid) : null; // có xref: bản sao + file xref (giữ đường dẫn tương đối) trong 1 thư mục riêng
+            string tempDwg = withX ? Path.Combine(xdir, "hdsrc_" + uid + ".dwg") : Path.Combine(work, tag + "_src_" + uid + ".dwg");
+            string scr = Path.Combine(work, tag + "_" + uid + ".scr");
+            string tmpOut = Path.Combine(work, tag + "_out_" + uid + ".tmp");
             try
             {
+                if (withX)
+                {
+                    Directory.CreateDirectory(xdir);
+                    foreach (KeyValuePair<string, string> x in extraFiles)
+                    {
+                        try { string to = Path.Combine(xdir, x.Value); Directory.CreateDirectory(Path.GetDirectoryName(to)); File.Copy(x.Key, to, true); } catch { }
+                    }
+                }
                 File.Copy(dwgPath, tempDwg, true);
-                File.WriteAllText(scr, GasLisp.Replace("__OUT__", tmpOut.Replace('\\', '/')), Encoding.ASCII);
+                File.WriteAllText(scr, lisp.Replace("__OUT__", tmpOut.Replace('\\', '/')), Encoding.ASCII);
                 ProcessStartInfo psi = new ProcessStartInfo();
                 psi.FileName = accoreExe;
                 psi.Arguments = string.Format("/i \"{0}\" /s \"{1}\" /l en-US", tempDwg, scr);
@@ -330,6 +346,7 @@ _Y
                 try { if (File.Exists(scr)) File.Delete(scr); } catch { }
                 try { if (File.Exists(tempDwg)) File.Delete(tempDwg); } catch { }
                 try { if (File.Exists(tmpOut)) File.Delete(tmpOut); } catch { }
+                try { if (withX && Directory.Exists(xdir)) Directory.Delete(xdir, true); } catch { }
             }
         }
 

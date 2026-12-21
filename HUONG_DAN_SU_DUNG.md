@@ -4,6 +4,14 @@
 
 ## 1. GIỚI THIỆU TỔNG QUAN
 
+> **Ribbon HDTOOL (Version 177) xếp theo đầu mục**, theo trình tự làm việc:
+> - **Xây Dựng**: Dựng Lưới Trục Từ CAD, Tổng Hợp Family 3D.
+> - **Cơ Điện**: Dựng Ống Gió / Ống Gas / Ống Cấp Nước / Ống Thoát Nước Từ CAD; Thống Kê Ống Nước, Khối Lượng Ống Gió.
+> - **Trình Bày Bản Vẽ**: Căn Chỉnh Grids / Level, Tự Động Crop View; Xuất Danh Mục Bản Vẽ, Cập Nhật Danh Mục; Xuất CAD Quy Đổi Layer.
+> - **Hệ Thống**: Menu HDTOOL, Cập Nhật Tool.
+>
+> Menu HDTOOL chia nhóm giống Ribbon. Sau khi cài bản mới phải tắt và mở lại Revit thì Ribbon mới xếp lại.
+
 **HDTOOL (Version 151)** là bộ công cụ chuyên nghiệp toàn diện dành riêng cho Autodesk Revit (hỗ trợ đa phiên bản: Revit 2024, 2025, 2026, 2027...), phục vụ đắc lực cho Kỹ sư MEP và Kiến trúc sư:
 
 > [!NOTE]
@@ -62,7 +70,7 @@ Tính năng **Tự Động Crop View** giải quyết triệt để vấn đề 
 ```
 
 ### Các bước sử dụng cực kỳ đơn giản:
-1. **Vị trí nút bấm trên Ribbon**: Tab `HDTOOL` ➔ Panel `Căn Chỉnh Đối Tượng` ➔ Nút **`Tự Động Crop View`**.
+1. **Vị trí nút bấm trên Ribbon**: Tab `HDTOOL` ➔ Panel `Trình Bày Bản Vẽ` ➔ Nút **`Tự Động Crop View`**.
 2. **Khởi chạy công cụ**:
    - Nếu đang mở một View 3D, Mặt bằng hoặc Mặt cắt: Bấm nút `Tự Động Crop View`.
    - Nếu đang ở trên Sheet: Click chuột chọn một Viewport trên Sheet rồi bấm nút `Tự Động Crop View`. Tool sẽ tự động Crop View con của Viewport đó ngay trên Sheet!
@@ -131,7 +139,7 @@ Khi trình bày mặt cắt hoặc trang in (Sheet) chứa nhiều khung nhìn:
 ## PHẦN IV: THỐNG KÊ KHỐI LƯỢNG ỐNG GIÓ & PHỤ KIỆN HVAC (TCVN 5687:2010 / SMACNA)
 
 Công cụ bóc tách khối lượng chuyên sâu dành riêng cho hệ thống Thông gió & Điều hòa không khí (HVAC):
-- **Vị trí nút bấm trên Ribbon Revit**: Tab `HDTOOL` ➔ Panel `Khối Lượng MEP` ➔ Nút **`Khối Lượng Ống Gió`**.
+- **Vị trí nút bấm trên Ribbon Revit**: Tab `HDTOOL` ➔ Panel `Cơ Điện` ➔ Nút **`Khối Lượng Ống Gió`**.
 - **Các tính năng đột phá hàng đầu**:
 
 ### 1. Kiến Trúc Modeless Dialog 60 FPS (Không Cần Tắt Tool Vẫn Thao Tác Bản Vẽ)
@@ -198,7 +206,7 @@ Công cụ bóc tách khối lượng chuyên sâu dành riêng cho hệ thống
 - **Cách 1 (Dùng Ngay Trong Phiên Revit Hiện Tại)**:
   Bấm nút **`Menu HDTOOL`** trên thanh công cụ Ribbon $\rightarrow$ Bấm nút số **`📁 9. XUẤT CAD & QUY ĐỔI LAYER MEP (MẶT BẰNG / SHEET SANG DWG)`**. Cửa sổ Modeless mở ra ngay lập tức mà không cần tắt hay khởi động lại Revit.
 - **Cách 2 (Mở Trực Tiếp Trên Ribbon)**:
-  Bấm nút **`Xuất CAD Quy Đổi Layer`** trên Panel 3 ("Quản Lý Bản Vẽ & Sheet"). *(Áp dụng sau khi chạy bộ cài `HDTOOL_Setup_Version_85.exe` và khởi động lại Revit)*.
+  Bấm nút **`Xuất CAD Quy Đổi Layer`** trên Panel "Trình Bày Bản Vẽ". *(Áp dụng sau khi chạy bộ cài `HDTOOL_Setup_Version_85.exe` và khởi động lại Revit)*.
 
 ### 2. Ba Chế Độ Nguồn Xuất Linh Hoạt
 1. **👁 View Đang Vẽ (Active View - Lựa Chọn Mặc Định)**:
@@ -250,8 +258,46 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
 - Bấm **Sáng | Tối** để đổi giao diện; các cửa sổ đang mở đổi màu ngay, lần mở sau tool nhớ lựa chọn.
 - **Menu HDTOOL (Portal, Version 146)**: ô **Tìm công cụ** nằm trên thanh trên (gõ chữ ở đâu cũng được, Enter mở kết quả đầu, Ctrl+F nhảy vào ô tìm). Cột trái chọn **Tất cả công cụ** hoặc từng nhóm Panel, mục **Gần đây** mở lại công cụ vừa dùng. Bên phải là 4 ô số liệu và các thẻ công cụ theo nhóm: bấm cả thẻ hoặc nút **Mở công cụ**; phím **1–9** mở nhanh 9 thẻ đầu.
 
+## Dựng cửa kính Mullion (Version 178–181)
+
+- **Mở công cụ**: tab Ribbon riêng **HTOOL ART > Cửa & Vách Kính > Dựng Cửa Kính Mullion**, hoặc từ Menu HDTOOL (nhóm HTOOL ART). Cửa sổ không khoá Revit, bấm **ESC** để đóng. Nút này chỉ hiện sau khi mở lại Revit.
+- **1 · Kích thước**: nhập chiều dài, chiều cao và cao độ chân so với Level (đơn vị mm).
+- **2 · Đố đứng** và **3 · Đố ngang**: mỗi chiều chọn một kiểu chia.
+  - **Khoảng cách cố định**: phần lẻ dồn vào ô cuối.
+  - **Số ô chia đều**.
+  - **Danh sách vị trí**: các vị trí cách nhau bằng dấu `;`. Ví dụ đố ngang `2400` là đỉnh cửa.
+- **4 · Loại**: chọn Curtain Wall Type và Mullion Type (đố).
+  - **Bấm trái vào ô để đặt**: chọn 1 trong 3 kiểu: Cửa 1 cánh, Cửa 2 cánh trong 1 ô, Cửa 2 cánh gộp 2 ô (bỏ đố đứng giữa 2 ô).
+  - Có 2 ô chọn loại mặc định riêng cho cửa 1 cánh và cửa 2 cánh.
+  - Nút **Nạp Cửa Kính Từ Thư Viện / File .rfa**: tool tự tìm cửa Curtain Wall trong thư viện Revit; không thấy thì cho Sếp chọn file `.rfa`. Khi chọn kiểu đặt cửa 2 cánh mà dự án chưa có cửa 2 cánh, tool tự làm bước này.
+- **Mặt đứng xem trước**:
+  - Rê chuột vào ô nào thì ô đó sáng lên, kèm kích thước ô.
+  - **Bấm trái** để đặt hoặc bỏ cửa đi theo loại mặc định.
+  - **Bấm phải** để chọn loại cửa riêng cho ô đó, gộp với ô bên trái / bên phải thành cửa 2 cánh, hoặc tách cửa gộp về 1 ô.
+  - Ở kiểu gộp 2 ô, rê chuột sẽ sáng cả 2 ô. Ô hiện màu đỏ nghĩa là ô bên cạnh đã có cửa, không gộp được.
+  - Bảng "Ô cửa đã chọn" đổi được loại cửa; chọn nhiều dòng rồi bấm phải để đổi cả vùng.
+- **5 · Vị trí đặt**: Level lấy theo view đang mở.
+  - **Pick 2 Điểm** trên mặt bằng: điểm 1 là đầu vách, điểm 2 cho hướng vách. Chiều dài theo ô nhập; bật công tắc thì lấy đúng khoảng cách 2 điểm.
+  - **Chọn Tường Có Sẵn**: tool lấy chiều dài và chiều cao theo tường. Vách kính khoét vào tường; nếu vách ngắn hơn tường thì đặt giữa tường.
+- Bấm **DỰNG VÁCH KÍNH VÀO REVIT**.
+  - Kết quả: Curtain Wall có đố theo khoảng chia, ô đã chọn thay bằng cửa đi kính. Đố chân dưới ô cửa giữ nguyên.
+  - Bấm **Chọn Vách Vừa Dựng** để chọn và zoom tới vách.
+  - Mọi lựa chọn (kể cả các ô cửa) được nhớ cho lần mở sau.
+
+## Dựng lưới trục từ CAD (Version 176)
+
+- Mở: Ribbon **HDTOOL > Xây Dựng > Dựng Lưới Trục Từ CAD** (hoặc Menu HDTOOL). Cửa sổ không khoá Revit, **ESC** để đóng.
+- **1 · Nguồn CAD**: chọn CAD Link (hoặc **Pick CAD** trên bản vẽ) rồi bấm **Quét Lưới Trục**. Lần đầu đọc DWG mất vài giây; file CAD vừa sửa thì bấm **Đọc lại DWG**.
+- Tool tự nhận mọi kiểu vẽ lưới trục, bản vẽ đơn vị mm hay mét: bubble tròn (circle, polyline hoặc 2 cung); nét trục chạm, hở hoặc xuyên qua bubble; trục Revit xuất ra chỉ vẽ 2 đầu; bubble nối bằng nét gấp khúc; trục đứng, ngang, xiên, **trục cong** và trục hướng tâm; nét trục cắt nhiều đoạn; lưới trục nằm trong block hoặc **xref** (file xref để cùng thư mục với file CAD chính).
+- Trục = **tên nằm trong vòng tròn + nét dài chạy vào**. Chữ trong ô vuông / chữ nhật (tag diện tích, tag phòng) hoặc chữ trần ở đầu nét: không nhận. Không tìm thấy file DWG gốc: tool đọc hình CAD trong Revit, tự đặt tên 1, 2, 3... / A, B, C..., dòng cam để Sếp sửa tên.
+- Tự bỏ: tag cửa, ký hiệu thiết bị, cột tròn, dấu mặt cắt / chi tiết (vòng có 2 chữ), tag chạm ống, khung tên (nét đơn lẻ không cắt hệ lưới nào - ghi trong ô kết quả quét).
+- **2 · Hệ lưới**: bản vẽ có nhiều mặt bằng thì mỗi mặt bằng là 1 hệ; chọn hệ cần dựng.
+- **3 · Thiết lập Revit**: Grid Type (tool tự bật Symbol đầu trục và Plan View Symbols End 1 / End 2 của loại này), cách xử lý tên đã có trong Revit (bỏ qua / thêm hậu tố -CAD), kéo dài thêm mỗi đầu (0 = đúng như CAD), bubble đúng đầu như CAD ở mọi mặt bằng.
+- Bảng trục: tích = dựng. **Dòng cam = cần Sếp xác nhận** (trùng tên, 2 đầu ghi khác tên, DIM ghi khác khoảng cách thật, trục đơn lẻ): xem lý do ở cột Trạng thái, sửa tên ở cột Tên trục hoặc tích để vẫn dựng. Bấm 1 dòng hoặc 1 trục trên khung xem trước: Revit zoom tới trục đó.
+- Bấm **DỰNG LƯỚI TRỤC REVIT**: Grid cùng tên, cùng vị trí, cùng chiều dài, bubble đúng đầu như CAD. Mọi lựa chọn được nhớ cho lần mở sau.
+
 ## Dựng ống thoát nước từ CAD (Version 148)
-Nút **Dựng Ống Thoát Nước Từ CAD** ở Panel 2 (cạnh nút cấp nước), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
+Nút **Dựng Ống Thoát Nước Từ CAD** ở Panel Cơ Điện (cạnh nút cấp nước), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
 1. Chọn **CAD Link** (hoặc **Pick CAD**), bấm **Quét Toàn Bộ CAD**. Tool tự chọn layer thoát nước và đoán hệ: **Phân (SP)**, **Thải (WP)**, **Mưa (RWP)**, **Thông hơi (VP)** theo tên layer (NB, NS, NK, NM, NV...) và tiền tố ghi chú (`SP-DN100`, `WP-DN50`...). Sửa hệ ở ô dưới mỗi layer nếu sai.
 2. Thẻ **Hệ thống Revit**: chọn Piping System cho từng hệ SP / WP / RWP / VP (tool nhớ cho lần sau). Thẻ **Loại ống & phụ kiện**: chọn Pipe Type ống thoát (cút, tê / Y 45°, côn theo Routing Preferences) và family **xi phông** cho Thoát sàn (không chọn thì Thoát sàn cũng nối 2 chếch 45°).
 3. Thẻ **Cao độ & độ dốc**: **Tầng đặt thiết bị (đầu chờ)**, **Cao độ ống ngang tính theo Level** (tự lấy Level dưới: vẽ tầng 2 thì cao độ ống tính theo Level 1, ống dựng với Reference Level 1; đổi được), **độ dốc chung %**, **đỉnh ống đứng / đầu chờ** (mặc định + 500 so với tầng thiết bị), **đáy ống thông hơi VP** (**bắt buộc nhập**, so với Level ống ngang như ống thoát, VP dựng phẳng; để trống thì báo lỗi, không cho Dựng).
@@ -276,7 +322,7 @@ Nút **Dựng Ống Thoát Nước Từ CAD** ở Panel 2 (cạnh nút cấp nư
 12. **Bấm vào lỗi ở tab Cảnh báo** để mặt bằng tự phóng tới vị trí lỗi (vòng cam nhấp nháy).
 
 ## Dựng ống cấp nước từ CAD (Version 139–143)
-Nút **Dựng Ống Cấp Nước Từ CAD** ở Panel 2 (cạnh nút gas), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
+Nút **Dựng Ống Cấp Nước Từ CAD** ở Panel Cơ Điện (cạnh nút gas), cũng có trong Menu HDTOOL. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
 1. Chọn **CAD Link** (hoặc **Pick CAD**), bấm **Quét Toàn Bộ CAD**. Lần đầu tool đọc DWG mất vài chục giây, các lần sau dùng lại.
 2. Thẻ **Layer ống → Hệ thống Revit**: tool tự tick layer có ghi chú size ống và đoán hệ lạnh / nóng. Bỏ tick layer không phải ống, đổi hệ nếu sai, thêm layer ở ô **Thêm layer khác**. Hệ Sếp đã chọn cho layer được tool nhớ: lần sau layer đó (hoặc layer cùng loại lạnh / nóng) tự chọn lại hệ lần trước, không về mặc định. Muốn dựng 1 phần: **Quét vùng (Box)** hoặc **Pick chọn tuyến**.
 3. Thẻ **Loại ống & van**: ghi chú `d20`, `D25`, `Ø32` = ống **PPR** (ghép theo đường kính ngoài); `DN25` = ống **thép** (ghép theo size danh định). Chọn family van nếu bản vẽ có block van (chưa có thì **Load...**).
@@ -297,7 +343,7 @@ Nút **Dựng Ống Cấp Nước Từ CAD** ở Panel 2 (cạnh nút gas), cũn
 - Bấm Dựng lần 2 sẽ hỏi trước để không dựng chồng. Có lỗi thì gửi nhật ký `%LOCALAPPDATA%\HDTOOL\Logs\CadWater_scan.log` và `CadWater_build.log`.
 
 ## Dựng ống gas (VRV) từ CAD (Version 131–136)
-Nút **Dựng Ống Gas Từ CAD** nằm ở Panel 2, cạnh nút ống gió. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
+Nút **Dựng Ống Gas Từ CAD** nằm ở Panel Cơ Điện, cạnh nút ống gió. Cửa sổ không khoá Revit, ấn **ESC** để đóng.
 Giao diện (Version 136): thanh 4 bước trên cùng cho biết đang ở bước nào; cột trái là thẻ **1 Nguồn CAD & nhận diện** và thẻ **3 Thiết lập Revit**; 5 ô số liệu (Đoạn ống, Tổng dài, Refnet, Cút chếch, Chưa có Type); giữa là mặt bằng xem trước (2D/3D); phải là bảng 2 tab **Ghi chú → Type** / **Danh sách đoạn**. Dòng trạng thái dưới cùng nói rõ còn thiếu gì, nút **DỰNG MÔ HÌNH REVIT 3D** chỉ sáng khi đủ điều kiện.
 1. Chọn **CAD Link** và **Layer** ống gas (tool tự chọn layer có chữ GAS).
 2. Bấm **Quét Toàn Bộ CAD**, **Quét Vùng** (quét 1 khung trên bản vẽ) hoặc **Chọn Tuyến Ống** (click 1 nét, lấy cả mạng nối với nét đó).
