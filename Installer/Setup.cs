@@ -1,10 +1,25 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
+
+namespace AddinInstaller
+{
+    /// <summary>Thông tin sản phẩm: HDTOOL (mặc định) hoặc HTOOL ART (biên dịch với /define:HTOOLART).</summary>
+    internal static class Prod
+    {
+#if HTOOLART
+        public const string Name = "HTOOL ART", Dll = "HTOOLART.dll", Addin = "HTOOLART.addin", Folder = "HTOOLART";
+        public const string Tools = "Khi mở Autodesk Revit, bạn sẽ thấy Ribbon Tab 'HTOOL ART' với công cụ:\n  • Dựng Cửa Kính Mullion (Curtain Wall, đố, cửa 1 cánh / 2 cánh)\n\n";
+#else
+        public const string Name = "HDTOOL", Dll = "HDTOOL.dll", Addin = "HDTOOL.addin", Folder = "HDTOOL";
+        public const string Tools = "Khi mở Autodesk Revit, bạn sẽ thấy Ribbon Tab 'HDTOOL' với các nhóm: Xây Dựng, Cơ Điện, Trình Bày Bản Vẽ, Hệ Thống.\n\n";
+#endif
+    }
+}
 
 namespace AddinInstaller
 {
@@ -70,7 +85,7 @@ namespace AddinInstaller
         {
             this.SuspendLayout();
 
-            this.Text = string.Format("HadoMEE - Bộ Cài Đặt Add-in HDTOOL Cho Autodesk Revit ({0})", AppVersion);
+            this.Text = string.Format("HadoMEE - Bộ Cài Đặt Add-in " + Prod.Name + " Cho Autodesk Revit ({0})", AppVersion);
             this.Size = new Size(570, 530);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -117,7 +132,7 @@ namespace AddinInstaller
             }
 
             lblHeaderTitle = new Label();
-            lblHeaderTitle.Text = string.Format("HDTOOL - BỘ CÔNG CỤ REVIT ({0})", AppVersion.ToUpper());
+            lblHeaderTitle.Text = string.Format(Prod.Name + " - BỘ CÔNG CỤ REVIT ({0})", AppVersion.ToUpper());
             lblHeaderTitle.ForeColor = Color.FromArgb(24, 43, 73);
             lblHeaderTitle.Font = new Font("Segoe UI", 12.0f, FontStyle.Bold);
             lblHeaderTitle.Location = new Point(288, 20);
@@ -174,7 +189,7 @@ namespace AddinInstaller
 
             // 4. Action Buttons
             btnInstall = new Button();
-            btnInstall.Text = "🚀  CÀI ĐẶT ADD-IN HDTOOL";
+            btnInstall.Text = "CÀI ĐẶT ADD-IN " + Prod.Name;
             btnInstall.Location = new Point(18, 338);
             btnInstall.Size = new Size(250, 48);
             btnInstall.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
@@ -366,10 +381,10 @@ namespace AddinInstaller
         private void BtnInstall_Click(object sender, EventArgs e)
         {
             // 1. Lấy dữ liệu DLL từ tài nguyên nhúng (Embedded) hoặc ổ đĩa
-            byte[] dllBytes = GetResourceBytes("HDTOOL.dll");
+            byte[] dllBytes = GetResourceBytes(Prod.Dll);
             if (dllBytes == null)
             {
-                string localDll = FindFileOnDisk("HDTOOL.dll") ?? FindFileOnDisk("LevelCropOffset.dll");
+                string localDll = FindFileOnDisk(Prod.Dll) ?? FindFileOnDisk("LevelCropOffset.dll");
                 if (localDll != null && File.Exists(localDll))
                 {
                     dllBytes = File.ReadAllBytes(localDll);
@@ -379,7 +394,7 @@ namespace AddinInstaller
             if (dllBytes == null || dllBytes.Length == 0)
             {
                 MessageBox.Show(
-                    "Không tìm thấy dữ liệu HDTOOL.dll!\nVui lòng đảm bảo file cài đặt không bị lỗi.",
+                    "Không tìm thấy dữ liệu " + Prod.Dll + "!\nVui lòng đảm bảo file cài đặt không bị lỗi.",
                     "Lỗi Dữ Liệu",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -387,7 +402,7 @@ namespace AddinInstaller
             }
 
             // 2. Lấy dữ liệu file .addin từ tài nguyên nhúng hoặc ổ đĩa
-            byte[] addinBytes = GetResourceBytes("HDTOOL.addin");
+            byte[] addinBytes = GetResourceBytes(Prod.Addin);
             string addinContent = null;
             if (addinBytes != null && addinBytes.Length > 0)
             {
@@ -395,7 +410,7 @@ namespace AddinInstaller
             }
             else
             {
-                string localAddin = FindFileOnDisk("HDTOOL.addin");
+                string localAddin = FindFileOnDisk(Prod.Addin);
                 if (localAddin != null && File.Exists(localAddin))
                 {
                     addinContent = File.ReadAllText(localAddin, System.Text.Encoding.UTF8);
@@ -483,13 +498,13 @@ namespace AddinInstaller
                         Directory.CreateDirectory(targetYearDir);
                     }
 
-                    string targetPluginDir = Path.Combine(targetYearDir, "HDTOOL");
+                    string targetPluginDir = Path.Combine(targetYearDir, Prod.Folder);
                     if (!Directory.Exists(targetPluginDir))
                     {
                         Directory.CreateDirectory(targetPluginDir);
                     }
 
-                    string targetDll = Path.Combine(targetPluginDir, "HDTOOL.dll");
+                    string targetDll = Path.Combine(targetPluginDir, Prod.Dll);
 
                     // Ghi đè file DLL (có xử lý nếu file đang bị Revit khóa)
                     try
@@ -508,7 +523,7 @@ namespace AddinInstaller
                     }
 
                     // Ghi file HDTOOL.addin
-                    string targetAddin = Path.Combine(targetYearDir, "HDTOOL.addin");
+                    string targetAddin = Path.Combine(targetYearDir, Prod.Addin);
                     File.WriteAllText(targetAddin, addinContent, System.Text.Encoding.UTF8);
 
                     // Xóa file cũ LevelCropOffset nếu có để không bị xung đột
@@ -527,19 +542,13 @@ namespace AddinInstaller
 
             if (installedYears.Count > 0)
             {
-                lblStatus.Text = "✅ Đã cài đặt HDTOOL thành công cho: Revit " + string.Join(", ", installedYears.ToArray());
+                lblStatus.Text = "Đã cài đặt " + Prod.Name + " thành công cho: Revit " + string.Join(", ", installedYears.ToArray());
                 lblStatus.ForeColor = Color.FromArgb(39, 174, 96);
 
                 MessageBox.Show(
                     "CÀI ĐẶT THÀNH CÔNG!\n\n" +
-                    "Add-in HDTOOL (HadoMEE) đã được cài đặt cho: Revit " + string.Join(", ", installedYears.ToArray()) + ".\n\n" +
-                    "Khi mở Autodesk Revit, bạn sẽ thấy Ribbon Tab 'HDTOOL' với các công cụ:\n" +
-                    "  • Căn Chỉnh Grids (Mặt bằng & Sheet)\n" +
-                    "  • Căn Chỉnh Level (Mặt cắt, Mặt đứng & Sheet)\n" +
-                    "  • Xuất Danh Mục Bản Vẽ (Sheet List sang Excel / CSV / Clipboard)\n" +
-                    "  • Cập Nhật Danh Mục (Đổi tên trong Excel ➔ Đồng bộ vào Revit)\n" +
-                    "  • Menu HDTOOL (Tự do lựa chọn công cụ)\n" +
-                    "  • Tự Động Căn (Smart Align)\n\n" +
+                    "Add-in " + Prod.Name + " (HadoMEE) đã được cài đặt cho: Revit " + string.Join(", ", installedYears.ToArray()) + ".\n\n" +
+                    Prod.Tools +
                     "Chúc bạn làm việc hiệu quả cùng HadoMEE!",
                     "HadoMEE - Cài Đặt Thành Công",
                     MessageBoxButtons.OK,
@@ -554,7 +563,7 @@ namespace AddinInstaller
         private void BtnUninstall_Click(object sender, EventArgs e)
         {
             DialogResult dr = MessageBox.Show(
-                "Bạn có chắc chắn muốn gỡ cài đặt Add-in HDTOOL khỏi các phiên bản Revit đã chọn?",
+                "Bạn có chắc chắn muốn gỡ cài đặt Add-in " + Prod.Name + " khỏi các phiên bản Revit đã chọn?",
                 "Xác Nhận Gỡ Bỏ",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
@@ -574,8 +583,8 @@ namespace AddinInstaller
                     string year = itemText.Split(' ')[2];
 
                     string targetYearDir = Path.Combine(baseAddinsDir, year);
-                    string targetPluginDir = Path.Combine(targetYearDir, "HDTOOL");
-                    string targetAddin = Path.Combine(targetYearDir, "HDTOOL.addin");
+                    string targetPluginDir = Path.Combine(targetYearDir, Prod.Folder);
+                    string targetAddin = Path.Combine(targetYearDir, Prod.Addin);
 
                     try
                     {
@@ -595,11 +604,11 @@ namespace AddinInstaller
 
             if (uninstalledYears.Count > 0)
             {
-                lblStatus.Text = "Đã gỡ bỏ HDTOOL khỏi Revit " + string.Join(", ", uninstalledYears.ToArray());
+                lblStatus.Text = "Đã gỡ bỏ " + Prod.Name + " khỏi Revit " + string.Join(", ", uninstalledYears.ToArray());
                 lblStatus.ForeColor = Color.FromArgb(231, 76, 60);
 
                 MessageBox.Show(
-                    "Đã gỡ bỏ Add-in HDTOOL thành công khỏi: Revit " + string.Join(", ", uninstalledYears.ToArray()),
+                    "Đã gỡ bỏ Add-in " + Prod.Name + " thành công khỏi: Revit " + string.Join(", ", uninstalledYears.ToArray()),
                     "Gỡ Cài Đặt Hoàn Tất",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);

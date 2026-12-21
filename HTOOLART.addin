@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <!-- Add-in riêng HTOOL ART (Ribbon Tab HTOOL ART: Dựng Cửa Kính Mullion) -->
+  <AddIn Type="Application">
+    <Name>HTOOL ART</Name>
+    <Assembly>HTOOLART\HTOOLART.dll</Assembly>
+    <FullClassName>HDTool.ArtApp</FullClassName>
+    <ClientId>6F08D2BE-C5C6-4F39-92E6-F42BC1E28EA9</ClientId>
+    <VendorId>HDTOOL</VendorId>
+    <VendorDescription>HDTOOL BIM Development</VendorDescription>
+  </AddIn>
+</RevitAddIns>

@@ -1,9 +1,18 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-21
-- **Phiên bản hiện tại**: **Version 181** (`HDTOOL_Setup_Version_181.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_180.exe` và `HDTOOL_Setup_Version_181.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 182** (`HDTOOL_Setup_Version_182.exe`, `HTOOLART_Setup_Version_182.exe`)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_181.exe` và `HDTOOL_Setup_Version_182.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 000000000000000000000000000000000000000. VỪA LÀM — HTOOL ART thành add-in riêng (2026-12-21, Version 182, CHƯA COMMIT)
+
+- Sếp chốt: "Add-in riêng HTOOL ART" (DLL + bộ cài riêng).
+- `SourceArt/` chứa `ArtApp.cs`, `GlassWallCommand.cs`, `GlassWallForm.cs` (chuyển bằng `git mv`). `HTOOLART.dll` gồm `SourceArt` cộng 6 file giao diện dùng chung của `Source`.
+- Có thêm `HTOOLART.addin`. `Installer/Setup.cs` có lớp `Prod`, biên dịch với `/define:HTOOLART` thì ra bộ cài HTOOL ART.
+- `Build.ps1` có bước 4b: build DLL và bộ cài `HTOOLART_Setup_Version_{N}.exe`, cài vào Addins 2024 / 2025 / 2027. Chế độ chỉ giữ 2 bản gần nhất áp dụng cho cả bộ cài HTOOL ART.
+- HDTOOL đã bỏ nút, thẻ Menu và `_actions["glasswall"]`.
+- Build Version 182: 0 lỗi. Chưa thử trong Revit, chưa commit.
 
 ## 00000000000000000000000000000000000000. VỪA LÀM — Tab Ribbon riêng HTOOL ART (2026-12-21, Version 181)
 

@@ -258,9 +258,10 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
 - Bấm **Sáng | Tối** để đổi giao diện; các cửa sổ đang mở đổi màu ngay, lần mở sau tool nhớ lựa chọn.
 - **Menu HDTOOL (Portal, Version 146)**: ô **Tìm công cụ** nằm trên thanh trên (gõ chữ ở đâu cũng được, Enter mở kết quả đầu, Ctrl+F nhảy vào ô tìm). Cột trái chọn **Tất cả công cụ** hoặc từng nhóm Panel, mục **Gần đây** mở lại công cụ vừa dùng. Bên phải là 4 ô số liệu và các thẻ công cụ theo nhóm: bấm cả thẻ hoặc nút **Mở công cụ**; phím **1–9** mở nhanh 9 thẻ đầu.
 
-## Dựng cửa kính Mullion (Version 178–181)
+## Dựng cửa kính Mullion — add-in riêng HTOOL ART (Version 178–182)
 
-- **Mở công cụ**: tab Ribbon riêng **HTOOL ART > Cửa & Vách Kính > Dựng Cửa Kính Mullion**, hoặc từ Menu HDTOOL (nhóm HTOOL ART). Cửa sổ không khoá Revit, bấm **ESC** để đóng. Nút này chỉ hiện sau khi mở lại Revit.
+- **Cài đặt**: HTOOL ART là add-in riêng, có bộ cài riêng `HTOOLART_Setup_Version_{N}.exe` (cài độc lập với HDTOOL). Máy đang build thì tool đã tự cài sẵn.
+- **Mở công cụ**: tab Ribbon **HTOOL ART > Cửa & Vách Kính > Dựng Cửa Kính Mullion**. Cửa sổ không khoá Revit, bấm **ESC** để đóng. Tab này chỉ hiện sau khi mở lại Revit.
 - **1 · Kích thước**: nhập chiều dài, chiều cao và cao độ chân so với Level (đơn vị mm).
 - **2 · Đố đứng** và **3 · Đố ngang**: mỗi chiều chọn một kiểu chia.
   - **Khoảng cách cố định**: phần lẻ dồn vào ô cuối.
