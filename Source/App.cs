@@ -78,6 +78,11 @@ namespace HDTool
                 AddBtn(pHt, "cmdHDToolUpdateTool", "Cập Nhật\nTool", assemblyPath, "HDTool.UpdateToolCommand",
                     "[HDTOOL] Nạp lại tính năng mới / Hot Reload trực tiếp không cần tắt Revit.", "update");
 
+                // ========== TAB THỨ 2 : HTOOL ART (kiến trúc, cùng HDTOOL.dll, mã ở SourceArt/) ==========
+                try { application.CreateRibbonTab(TabArt); } catch { }
+                RibbonPanel pArt = GetOrCreateRibbonPanel(application, TabArt, PanelArtCuaKinh);
+                AddBtn(pArt, "cmdHDToolGlassWall", "Dựng Cửa Kính\nMullion", assemblyPath, "HDTool.GlassWallCommand", GlassWallTooltip, "glasswall");
+
                 // Dam bao CLR nhan dien Assembly dong cho Hot Reload
                 ToolHotReloadManager.EnsureAssemblyResolve();
 
@@ -258,7 +263,8 @@ namespace HDTool
         public const string WaterTooltip = "[HDTOOL] Dựng hệ thống cấp nước sinh hoạt lạnh / nóng từ CAD Link theo layer (nét đơn = tim ống). Size theo ghi chú: mũi tên > chữ trên thân ống > chữ cạnh đầu ống, lan truyền thẳng / qua cút / sang nhánh tê, dừng ở côn. D·· = ống PPR (đường kính ngoài), DN·· = ống thép. Cút, tê, côn theo Routing Preferences; van tại block van; trục đứng chọn tay (khoanh vùng, cao độ, lên / xuống) + cút chân trục.";
 
         public const string DrainTooltip = "[HDTOOL] Dựng hệ thống thoát nước (phân SP, thải WP, mưa RWP, thông hơi VP) từ CAD Link theo layer (nét đơn = tim ống), size theo ghi chú. Mỗi cụm: chỉ điểm cao nhất + nhập cao độ đáy ống, chỉ điểm cuối; hướng chảy tự suy, sai thì đảo cục bộ. Độ dốc chung, sửa từng đoạn. Đầu thoát: ống đứng tim đúng đầu ống CAD, nối 2 chếch 45° + bù 50mm; Thoát sàn nối xi phông. VP dựng phẳng.";
-        public const string GridTooltip = "[HDTOOL] Dựng lưới trục Revit từ CAD Link 1 lần bấm: tự nhận bubble (vòng tròn có tên trục) + nét trục chạy vào bubble, gom hệ lưới, phương đứng / ngang / xiên, đối chiếu DIM. Grid cùng tên, vị trí, chiều dài, bubble đúng đầu như CAD. Trùng tên: bỏ qua hoặc thêm hậu tố -CAD. Dòng cam = cần xác nhận trước khi dựng.";
+        public const string GlassWallTooltip = "[HTOOL ART] Dựng cửa kính Mullion bằng Curtain Wall: nhập chiều dài, chiều cao, khoảng chia đố đứng / đố ngang (khoảng cách, số ô đều hoặc danh sách vị trí; bấm vào số kích thước trên mặt đứng để nhập). Bấm vào ô để đặt cửa 1 cánh / 2 cánh có sẵn trong dự án (bấm phải: đổi loại, gộp 2 ô). Đặt bằng Pick 2 điểm trên mặt bằng hoặc chọn tường có sẵn (khoét vào tường).";
+        public const string GridTooltip ="[HDTOOL] Dựng lưới trục Revit từ CAD Link 1 lần bấm: tự nhận bubble (vòng tròn có tên trục) + nét trục chạy vào bubble, gom hệ lưới, phương đứng / ngang / xiên, đối chiếu DIM. Grid cùng tên, vị trí, chiều dài, bubble đúng đầu như CAD. Trùng tên: bỏ qua hoặc thêm hậu tố -CAD. Dòng cam = cần xác nhận trước khi dựng.";
 
         /// <summary>Bơm nút Dựng Lưới Trục Từ CAD vào Panel Căn Chỉnh Đối Tượng khi Hot Reload</summary>
         public static void EnsureCadToGridButtonDynamic(UIApplication uiapp, List<RibbonPanel> panels = null)
@@ -557,7 +563,7 @@ namespace HDTool
 
         // Tên Panel Ribbon theo đầu mục (V177)
         public const string PanelXayDung = "Xây Dựng", PanelCoDien = "Cơ Điện", PanelTrinhBay = "Trình Bày Bản Vẽ", PanelHeThong = "Hệ Thống";
-        // Tab riêng HTOOL ART (add-in riêng HTOOLART.dll, mã ở SourceArt/) — giữ hằng cho MacCrumb
+        // Tab thứ 2 "HTOOL ART" (kiến trúc) — cùng HDTOOL.dll, mã nguồn ở SourceArt/
         public const string TabArt = "HTOOL ART", PanelArtCuaKinh = "Cửa & Vách Kính";
 
         /// <summary>Ribbon đã dựng theo đầu mục (mọi nút có sẵn từ lúc khởi động) -> không cần bơm nút Hot Reload kiểu cũ.</summary>

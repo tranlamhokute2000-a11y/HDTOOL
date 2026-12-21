@@ -157,6 +157,9 @@ namespace HDTool
                 new string[] { "cad2grid", "Dựng Lưới Trục Từ CAD", "Tên trong vòng tròn + nét dài · cùng tên, vị trí, đầu bubble · 1 lần bấm", "cad dwg dung luoi truc grid bubble xay dung" },
                 new string[] { "family", "Tổng Hợp Family 3D", "Xem trước 3D · tìm nhanh · đặt vào bản vẽ", "family thu vien 3d dat xay dung" }
             });
+            AddGroup("HTOOL ART", "glasswall", "Kiến trúc", new string[][] {
+                new string[] { "glasswall", "Dựng Cửa Kính Mullion", "Curtain Wall · chia đố đứng / ngang · cửa 1 cánh / 2 cánh có sẵn", "vach kinh cua di curtain wall mullion do cua kinh 2 canh htool art kien truc" }
+            });
             AddGroup("Cơ Điện", "duct", "Cơ điện", new string[][] {
                 new string[] { "cad2duct", "Dựng Ống Gió Từ CAD", "Nhận diện tuyến, size WxH · dựng mô hình 3D", "cad dwg dung ong gio link co dien mep" },
                 new string[] { "cad2gas", "Dựng Ống Gas Từ CAD", "Ống gas VRV 1 nét · size theo ghi chú · Refnet DAIKIN", "cad dwg dung ong gas vrv refnet daikin lanh co dien mep" },
@@ -206,6 +209,7 @@ namespace HDTool
             _actions["sheetsync"] = BtnUpdateSheetList_Click;
             _actions["layers"] = BtnExportCad_Click;
             _actions["family"] = BtnFamilyPalette_Click;
+            _actions["glasswall"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new GlassWallForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["update"] = BtnReloadTool_Click;
 
             // Đếm "Tất cả công cụ" + 4 ô số liệu

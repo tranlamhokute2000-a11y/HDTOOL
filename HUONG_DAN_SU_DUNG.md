@@ -258,9 +258,9 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
 - Bấm **Sáng | Tối** để đổi giao diện; các cửa sổ đang mở đổi màu ngay, lần mở sau tool nhớ lựa chọn.
 - **Menu HDTOOL (Portal, Version 146)**: ô **Tìm công cụ** nằm trên thanh trên (gõ chữ ở đâu cũng được, Enter mở kết quả đầu, Ctrl+F nhảy vào ô tìm). Cột trái chọn **Tất cả công cụ** hoặc từng nhóm Panel, mục **Gần đây** mở lại công cụ vừa dùng. Bên phải là 4 ô số liệu và các thẻ công cụ theo nhóm: bấm cả thẻ hoặc nút **Mở công cụ**; phím **1–9** mở nhanh 9 thẻ đầu.
 
-## Dựng cửa kính Mullion — add-in riêng HTOOL ART (Version 178–182)
+## Dựng cửa kính Mullion — tab HTOOL ART (Version 178–184)
 
-- **Cài đặt**: HTOOL ART là add-in riêng, có bộ cài riêng `HTOOLART_Setup_Version_{N}.exe` (cài độc lập với HDTOOL). Máy đang build thì tool đã tự cài sẵn.
+- **Cài đặt**: HTOOL ART nằm chung bộ cài HDTOOL (`HDTOOL_Setup_Version_{N}.exe`), hiện thành tab thứ 2 trên Ribbon. Nút **Cập Nhật Tool** (tab HDTOOL) nạp bản mới cho cả 2 tab; cửa sổ đang mở phải đóng rồi mở lại.
 - **Mở công cụ**: tab Ribbon **HTOOL ART > Cửa & Vách Kính > Dựng Cửa Kính Mullion**. Cửa sổ không khoá Revit, bấm **ESC** để đóng. Tab này chỉ hiện sau khi mở lại Revit.
 - **1 · Kích thước**: nhập chiều dài, chiều cao và cao độ chân so với Level (đơn vị mm).
 - **2 · Đố đứng** và **3 · Đố ngang**: mỗi chiều chọn một kiểu chia.
@@ -272,6 +272,7 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
   - Có 2 ô chọn loại mặc định riêng cho cửa 1 cánh và cửa 2 cánh.
   - Nút **Nạp Cửa Kính Từ Thư Viện / File .rfa**: tool tự tìm cửa Curtain Wall trong thư viện Revit; không thấy thì cho Sếp chọn file `.rfa`. Khi chọn kiểu đặt cửa 2 cánh mà dự án chưa có cửa 2 cánh, tool tự làm bước này.
 - **Mặt đứng xem trước**:
+  - **Bấm vào số kích thước (dim)** để nhập trực tiếp: dim tổng đổi chiều dài / chiều cao vách. Dim một ô / một hàng đổi riêng ô đó, ô kế bên tự bù để giữ tổng, kiểu chia tự chuyển sang Danh sách vị trí.
   - Rê chuột vào ô nào thì ô đó sáng lên, kèm kích thước ô.
   - **Bấm trái** để đặt hoặc bỏ cửa đi theo loại mặc định.
   - **Bấm phải** để chọn loại cửa riêng cho ô đó, gộp với ô bên trái / bên phải thành cửa 2 cánh, hoặc tách cửa gộp về 1 ô.

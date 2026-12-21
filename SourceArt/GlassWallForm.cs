@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -391,6 +391,7 @@ namespace HDTool
             swLen2.CheckedChanged += (s_, e_) => { if (!_filling) Remember("LEN2", swLen2.Checked ? "1" : "0"); };
             canvas.CellClicked += CellClicked;
             canvas.CellRightClicked += CellRightClicked;
+            canvas.DimClicked += DimClicked;
             grid.CurrentCellDirtyStateChanged += (s_, e_) => { if (grid.IsCurrentCellDirty) grid.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             grid.CellValueChanged += Grid_CellValueChanged;
             grid.SelectionChanged += (s_, e_) => { if (_filling) return; string k = grid.CurrentRow != null ? grid.CurrentRow.Tag as string : null; canvas.Marked = k; canvas.Invalidate(); };
@@ -545,6 +546,96 @@ namespace HDTool
             SaveInputs(); SetHints(); Recalc();
         }
 
+        // =============================== NHẬP SỐ TRÊN DIM ===============================
+        private TextBox _dimEdit;
+        private int _dimKind, _dimIdx;
+        private bool _dimBusy;
+
+        private static string Mm(double v) { return Math.Round(v).ToString(CultureInfo.InvariantCulture); }
+
+        /// <summary>Bấm vào dim trên mặt đứng: hiện ô nhập ngay tại chỗ, Enter / bấm ra ngoài để áp dụng.</summary>
+        private void DimClicked(int kind, int idx, Rectangle r, double val)
+        {
+            if (_dimEdit == null)
+            {
+                _dimEdit = new TextBox();
+                _dimEdit.Font = HDToolTheme.BodyBold;
+                _dimEdit.TextAlign = HorizontalAlignment.Center;
+                _dimEdit.BorderStyle = BorderStyle.FixedSingle;
+                _dimEdit.KeyDown += (s_, e_) => { if (e_.KeyCode == Keys.Enter) { e_.SuppressKeyPress = true; CommitDim(); } };
+                _dimEdit.Leave += (s_, e_) => CommitDim();
+                canvas.Controls.Add(_dimEdit);
+            }
+            _dimKind = kind; _dimIdx = idx;
+            int w = Math.Max(84, TextRenderer.MeasureText("000000", HDToolTheme.BodyBold).Width + 20);
+            int h = _dimEdit.PreferredHeight;
+            int cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2;
+            _dimEdit.Bounds = new Rectangle(Math.Max(2, Math.Min(canvas.Width - w - 2, cx - w / 2)), Math.Max(2, Math.Min(canvas.Height - h - 2, cy - h / 2)), w, h);
+            _dimEdit.Text = Mm(val);
+            _dimEdit.Visible = true;
+            _dimEdit.BringToFront();
+            _dimEdit.Focus();
+            _dimEdit.SelectAll();
+            SetStatus((kind == 0 ? "Rộng ô " + (idx + 1) : kind == 1 ? "Chiều dài vách" : kind == 2 ? "Cao hàng " + (idx + 1) : "Chiều cao vách")
+                + ": nhập số mm rồi Enter.", false);
+        }
+
+        private void CommitDim()
+        {
+            if (_dimEdit == null || !_dimEdit.Visible || _dimBusy) return;
+            _dimBusy = true;
+            try
+            {
+                string s = _dimEdit.Text;
+                _dimEdit.Visible = false;
+                canvas.Focus();
+                double v;
+                if (!GlassWallLayout.TryNum(s, out v) || v < 50) { SetStatus("Kích thước không hợp lệ (tối thiểu 50 mm).", true); return; }
+                ApplyDim(_dimKind, _dimIdx, v);
+            }
+            finally { _dimBusy = false; }
+        }
+
+        /// <summary>
+        /// Tổng dài / cao: đổi ô Chiều dài / Chiều cao, giữ kiểu chia.
+        /// Một ô / một hàng: dời đố bên phải (bên trên) của ô đó, ô kế tiếp bù phần chênh để giữ tổng
+        /// (ô cuối thì ô trước bù); kiểu chia chuyển sang "Danh sách vị trí".
+        /// </summary>
+        private void ApplyDim(int kind, int idx, double v)
+        {
+            bool u = kind <= 1;
+            if (kind == 1 || kind == 3)
+            {
+                if (v < 300) { SetStatus("Chiều dài / chiều cao tối thiểu 300 mm.", true); return; }
+                (u ? txtL : txtH).Text = Mm(v);
+                SetStatus((u ? "Đã đổi chiều dài vách: " : "Đã đổi chiều cao vách: ") + Mm(v) + " mm.", false);
+                return;
+            }
+            List<double> p = new List<double>(u ? _xs : _zs);
+            int n = p.Count - 1;
+            if (n < 1 || idx < 0 || idx >= n) return;
+            if (n == 1) { ApplyDim(u ? 1 : 3, 0, v); return; }
+            double d = v - (p[idx + 1] - p[idx]);
+            if (idx < n - 1)
+            {
+                if (p[idx + 2] - (p[idx + 1] + d) < 50) { SetStatus("Ô kế bên còn dưới 50 mm, không đổi được. Sửa tổng chiều dài / cao trước.", true); return; }
+                p[idx + 1] += d;
+            }
+            else
+            {
+                if ((p[idx] - d) - p[idx - 1] < 50) { SetStatus("Ô kế bên còn dưới 50 mm, không đổi được. Sửa tổng chiều dài / cao trước.", true); return; }
+                p[idx] -= d;
+            }
+            string list = string.Join("; ", p.Skip(1).Take(n - 1).Select(Mm).ToArray());
+            _filling = true;
+            (u ? cmbUMode : cmbVMode).SelectedIndex = 2;
+            (u ? txtU : txtV).Text = list;
+            _filling = false;
+            Remember(u ? "UM" : "VM", "2");
+            SaveInputs(); SetHints(); Recalc();
+            SetStatus((u ? "Rộng ô " : "Cao hàng ") + (idx + 1) + " = " + Mm(v) + " mm (" + (idx < n - 1 ? "ô kế tiếp" : "ô trước") + " tự bù, giữ tổng). Kiểu chia chuyển sang danh sách vị trí.", false);
+        }
+
         private void SetHints()
         {
             lblUHint.Text = HintText(cmbUMode.SelectedIndex, true);
@@ -562,9 +653,18 @@ namespace HDTool
         private static string SymName(FamilySymbol s) { return s.FamilyName + " : " + s.Name; }
         private static string MulName(MullionType m) { return m.FamilyName + " : " + m.Name; }
 
+        private static bool CatIs(FamilySymbol s, BuiltInCategory c)
+        {
+            return s.Category != null && s.Category.Id.Equals(new ElementId(c));
+        }
+
+        /// <summary>Loại đặt được vào ô Curtain Wall: cửa / cửa sổ / panel family có sẵn trong dự án (Door-Curtain-Wall, Dbl Glass, Spider Panel...).</summary>
         private static bool IsCurtainDoor(FamilySymbol s)
         {
+            bool door = CatIs(s, BuiltInCategory.OST_Doors), panel = CatIs(s, BuiltInCategory.OST_CurtainWallPanels), win = CatIs(s, BuiltInCategory.OST_Windows);
+            if (!door && !panel && !win) return false;
             try { if (s.Family != null && s.Family.IsCurtainPanelFamily) return true; } catch { }
+            if (panel) return true;
             string n = (s.FamilyName ?? "").ToUpperInvariant();
             return n.Contains("CURTAIN") || n.Contains("STOREFRONT");
         }
@@ -585,7 +685,7 @@ namespace HDTool
                 if (_cwTypes.Count == 0)
                     _cwTypes = new FilteredElementCollector(_doc).OfClass(typeof(WallType)).Cast<WallType>().Where(t => t.Kind == WallKind.Curtain).OrderBy(t => t.Name).ToList();
                 _mulTypes = new FilteredElementCollector(_doc).OfClass(typeof(MullionType)).Cast<MullionType>().OrderBy(m => MulName(m)).ToList();
-                _doorSyms = new FilteredElementCollector(_doc).OfClass(typeof(FamilySymbol)).OfCategory(BuiltInCategory.OST_Doors).Cast<FamilySymbol>()
+                _doorSyms = new FilteredElementCollector(_doc).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>()
                     .Where(IsCurtainDoor).OrderBy(s => SymName(s)).ToList();
 
                 cmbCwt.Items.Clear(); foreach (WallType t in _cwTypes) cmbCwt.Items.Add(t.Name);
@@ -856,7 +956,7 @@ namespace HDTool
                                 foreach (ElementId sid in fam.GetFamilySymbolIds())
                                 {
                                     FamilySymbol s = _doc.GetElement(sid) as FamilySymbol;
-                                    if (s != null && s.Category != null && s.Category.Id.Equals(new ElementId(BuiltInCategory.OST_Doors)) && IsCurtainDoor(s)) cw = true;
+                                    if (s != null && IsCurtainDoor(s)) cw = true;
                                 }
                             (cw ? ok : bad).Add(Path.GetFileName(f));
                         }
@@ -1326,6 +1426,12 @@ namespace HDTool
         private int SpanAt(string k) { int s; return Span != null && Span.TryGetValue(k, out s) ? s : 1; }
         public event Action<int, int> CellClicked;
         public event Action<int, int, Point> CellRightClicked;
+        /// <summary>Bấm vào dim: kind 0 = ô ngang, 1 = tổng dài, 2 = hàng, 3 = tổng cao; idx; vùng chữ; giá trị mm.</summary>
+        public event Action<int, int, Rectangle, double> DimClicked;
+
+        private class DimHit { public int Kind, Idx; public RectangleF R; public double V; }
+        private List<DimHit> _dims = new List<DimHit>();
+        private DimHit _dh;
 
         private int _hi = -1, _hj = -1;
         private Point _mouse;
@@ -1353,20 +1459,34 @@ namespace HDTool
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            int i, j; Hit(e.Location, out i, out j);
             _mouse = e.Location;
+            DimHit d = null;
+            foreach (DimHit x in _dims) if (x.R.Contains(e.Location)) { d = x; break; }
+            if (d != null || _dh != null)
+            {
+                bool ch = d != _dh; _dh = d;
+                Cursor = d != null ? Cursors.IBeam : Cursors.Hand;
+                if (d != null) { _hi = _hj = -1; Invalidate(); return; }
+                if (ch) Invalidate();
+            }
+            int i, j; Hit(e.Location, out i, out j);
             if (i != _hi || j != _hj || i >= 0) { _hi = i; _hj = j; Invalidate(); }
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            _hi = _hj = -1; Invalidate();
+            _hi = _hj = -1; _dh = null; Invalidate();
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (_dh != null && _dh.R.Contains(e.Location))
+            {
+                if (e.Button == MouseButtons.Left && DimClicked != null) DimClicked(_dh.Kind, _dh.Idx, Rectangle.Round(_dh.R), _dh.V);
+                return;
+            }
             int i, j;
             if (!Hit(e.Location, out i, out j)) return;
             if (e.Button == MouseButtons.Left && CellClicked != null) CellClicked(i, j);
@@ -1385,7 +1505,7 @@ namespace HDTool
                 return;
             }
             double L = Xs[Xs.Count - 1], H = Zs[Zs.Count - 1];
-            int padL = 84, padR = 40, padT = 30, padB = 92;
+            int padL = 116, padR = 40, padT = 30, padB = 92;
             float aw = Math.Max(50, Width - padL - padR), ah = Math.Max(50, Height - padT - padB);
             _sc = (float)Math.Min(aw / L, ah / H);
             _ox = padL + (aw - (float)L * _sc) / 2;
@@ -1467,8 +1587,15 @@ namespace HDTool
                 foreach (double z in Zs) g.FillRectangle(mb, X(0) - m / 2, Z(z) - m / 2, (float)L * _sc + m, m);
             }
 
-            // Kích thước ngang: từng ô + tổng
+            // Kích thước ngang: từng ô + tổng (bấm vào số để nhập)
             float dy1 = Z(0) + 30, dy2 = Z(0) + 62;
+            _dims.Clear();
+            for (int i = 0; i < Xs.Count - 1; i++)
+                _dims.Add(new DimHit { Kind = 0, Idx = i, V = Xs[i + 1] - Xs[i], R = new RectangleF(X(Xs[i]) + 2, dy1 - 20, Math.Max(6, X(Xs[i + 1]) - X(Xs[i]) - 4), 26) });
+            _dims.Add(new DimHit { Kind = 1, Idx = 0, V = L, R = new RectangleF(X(0) + 2, dy2 - 22, Math.Max(6, X(L) - X(0) - 4), 28) });
+            for (int j = 0; j < Zs.Count - 1; j++)
+                _dims.Add(new DimHit { Kind = 2, Idx = j, V = Zs[j + 1] - Zs[j], R = new RectangleF(X(0) - 36 - 20, Z(Zs[j + 1]) + 2, 26, Math.Max(6, Z(Zs[j]) - Z(Zs[j + 1]) - 4)) });
+            _dims.Add(new DimHit { Kind = 3, Idx = 0, V = H, R = new RectangleF(X(0) - 72 - 22, Z(H) + 2, 28, Math.Max(6, Z(0) - Z(H) - 4)) });
             using (Pen dp = new Pen(dimC, 1f))
             using (Pen tk = new Pen(dimC, 1.4f))
             {
@@ -1503,6 +1630,34 @@ namespace HDTool
                     using (SolidBrush tb = new SolidBrush(txtC)) g.DrawString(s, HDToolTheme.Caption, tb, -ts.Width / 2f + 3, -ts.Height);
                     g.Restore(st);
                 }
+
+                // Kích thước đứng: tổng chiều cao
+                float dx2 = X(0) - 72;
+                g.DrawLine(dp, dx2, Z(0), dx2, Z(H));
+                g.DrawLine(tk, dx2 - 4, Z(0) + 4, dx2 + 4, Z(0) - 4); g.DrawLine(tk, dx2 - 4, Z(H) + 4, dx2 + 4, Z(H) - 4);
+                string toth = Math.Round(H).ToString(CultureInfo.InvariantCulture);
+                Size ths = TextRenderer.MeasureText(toth, HDToolTheme.BodyBold);
+                GraphicsState st2 = g.Save();
+                g.TranslateTransform(dx2 - 4, (Z(0) + Z(H)) / 2);
+                g.RotateTransform(-90);
+                g.DrawString(toth, HDToolTheme.BodyBold, Brushes.White, -ths.Width / 2f + 3, -ths.Height);
+                g.Restore(st2);
+            }
+
+            // Dim đang trỏ: tô sáng + gợi ý
+            if (_dh != null)
+            {
+                using (SolidBrush hb = new SolidBrush(DColor.FromArgb(60, 99, 102, 241))) g.FillRectangle(hb, _dh.R);
+                using (Pen hp = new Pen(DColor.FromArgb(129, 140, 248), 1.5f)) g.DrawRectangle(hp, _dh.R.X, _dh.R.Y, _dh.R.Width, _dh.R.Height);
+                string tip = (_dh.Kind == 0 ? "Rộng ô " + (_dh.Idx + 1) : _dh.Kind == 1 ? "Chiều dài vách" : _dh.Kind == 2 ? "Cao hàng " + (_dh.Idx + 1) : "Chiều cao vách")
+                    + ": " + Math.Round(_dh.V).ToString(CultureInfo.InvariantCulture) + " mm · bấm để nhập";
+                Size z = TextRenderer.MeasureText(tip, HDToolTheme.Body);
+                Rectangle box = new Rectangle(_mouse.X + 14, _mouse.Y - z.Height - 18, z.Width + 16, z.Height + 8);
+                if (box.Right > Width - 4) box.X = Math.Max(4, Width - 4 - box.Width);
+                if (box.Y < 4) box.Y = _mouse.Y + 18;
+                using (SolidBrush bb = new SolidBrush(DColor.FromArgb(240, 15, 23, 42))) g.FillRectangle(bb, box);
+                using (Pen bp = new Pen(DColor.FromArgb(71, 85, 105))) g.DrawRectangle(bp, box);
+                TextRenderer.DrawText(g, tip, HDToolTheme.Body, new Point(box.X + 8, box.Y + 4), DColor.White);
             }
 
             // Tooltip ô đang trỏ

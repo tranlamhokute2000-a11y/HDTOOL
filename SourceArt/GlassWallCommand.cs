@@ -14,6 +14,8 @@ namespace HDTool
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
+            if (ToolHotReloadManager.HasActiveHotReloadAssembly())
+                return ToolHotReloadManager.ExecuteDynamicCommand(this.GetType().FullName, commandData, ref message, elements);
             return ExecuteDirect(commandData, ref message, elements);
         }
 

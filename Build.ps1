@@ -62,7 +62,7 @@ Write-Host "============================================================" -Foreg
 if (-not (Test-Path $buildDir)) { New-Item -ItemType Directory -Path $buildDir | Out-Null }
 
 Write-Host "==> 1. Compiling HDTOOL.dll ($versionTag)..."
-$sources = (Get-ChildItem -Path (Join-Path $srcDir "Source\*.cs") | ForEach-Object { '"{0}"' -f $_.FullName })
+$sources = (Get-ChildItem -Path (Join-Path $srcDir "Source\*.cs"), (Join-Path $srcDir "SourceArt\*.cs") | ForEach-Object { '"{0}"' -f $_.FullName })  # SourceArt = tab HTOOL ART
 $dllOut = Join-Path $buildDir "HDTOOL.dll"
 $logoRes = Join-Path $srcDir "Resources\hadomee_logo.png"
 $ductCustomIcon = Join-Path $srcDir "Resources\cmdHDToolDuctQuantity_custom.png"
@@ -170,49 +170,15 @@ foreach ($yr in $targetYears) {
     }
 }
 
-# 4b. ADD-IN RIENG HTOOL ART: HTOOLART.dll (SourceArt\*.cs + cac file giao dien dung chung) + bo cai rieng
-$artSrcDir = Join-Path $srcDir "SourceArt"
-if (Test-Path $artSrcDir) {
-    Write-Host "==> 4b. Compiling HTOOLART.dll ($versionTag)..."
-    $artDll = Join-Path $buildDir "HTOOLART.dll"
-    $artAddin = Join-Path $srcDir "HTOOLART.addin"
-    $artShared = @("HDToolExternalEvent", "HDToolControls", "HDToolTheme", "HDToolIcons3D", "HDToolIcons", "HDToolGridMulti") |
-        ForEach-Object { '"{0}"' -f (Join-Path $srcDir "Source\$_.cs") }
-    $artSources = @(Get-ChildItem -Path (Join-Path $artSrcDir "*.cs") | ForEach-Object { '"{0}"' -f $_.FullName }) + $artShared
-    $argsArt = @("/target:library", "/codepage:65001", "/utf8output", "/nowarn:618", "`"/out:$artDll`"", "`"/r:$revitApi`"", "`"/r:$revitApiUI`"",
-        "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Xaml.dll", "/r:System.Xml.dll",
-        "`"/r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationCore.dll`"",
-        "`"/r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll`"",
-        "`"/resource:$versionFile,version.txt`"") + $artSources
-    $pa = Start-Process -FilePath $csc -ArgumentList $argsArt -NoNewWindow -Wait -PassThru
-    if ($pa.ExitCode -ne 0) { Write-Error "HTOOLART.dll compilation failed with exit code $($pa.ExitCode)!"; exit 1 }
-    Write-Host "==> HTOOLART.dll ($versionTag) compiled successfully!" -ForegroundColor Green
-
-    $artSetup = Join-Path $buildDir "SetupArt.exe"
-    $argsArtSetup = @("/target:winexe", "/codepage:65001", "/utf8output", "/define:HTOOLART", "`"/out:$artSetup`"", "`"/win32icon:$icon`"",
-        "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll",
-        "`"/resource:$artDll,HTOOLART.dll`"", "`"/resource:$artAddin,HTOOLART.addin`"",
-        "`"/resource:$installerLogo,hadomee_logo.png`"", "`"/resource:$versionFile,version.txt`"", "`"$setupCs`"")
-    $pas = Start-Process -FilePath $csc -ArgumentList $argsArtSetup -NoNewWindow -Wait -PassThru
-    if ($pas.ExitCode -ne 0) { Write-Error "HTOOLART setup compilation failed with exit code $($pas.ExitCode)!"; exit 1 }
-    Write-Host "==> HTOOLART_Setup_Version_$versionNum.exe compiled successfully!" -ForegroundColor Green
-    Copy-Item $artSetup (Join-Path $srcDir "HTOOLART_Setup_Version_$versionNum.exe") -Force
-
-    foreach ($yr in $targetYears) {
-        $yearDir = Join-Path $appDataAddins $yr
-        if (-not (Test-Path $yearDir)) { continue }
-        $artDir = Join-Path $yearDir "HTOOLART"
-        if (-not (Test-Path $artDir)) { New-Item -ItemType Directory -Path $artDir -Force | Out-Null }
-        $artTarget = Join-Path $artDir "HTOOLART.dll"
-        try { Copy-Item $artDll $artTarget -Force }
-        catch {
-            Move-Item $artTarget (Join-Path $artDir ("HTOOLART_old_" + [System.Guid]::NewGuid().ToString().Substring(0, 8) + ".dll")) -Force -ErrorAction SilentlyContinue
-            Copy-Item $artDll $artTarget -Force
-        }
-        Copy-Item $artAddin (Join-Path $yearDir "HTOOLART.addin") -Force
-        Write-Host "==> Deployed HTOOL ART to Revit $yr" -ForegroundColor Green
-    }
+# 4b. HTOOL ART da gop vao HDTOOL.dll (tab thu 2). Don ban add-in rieng HTOOLART cu (V182-183) de khong trung nut.
+foreach ($yr in $targetYears) {
+    $yearDir = Join-Path $appDataAddins $yr
+    $oldArtAddin = Join-Path $yearDir "HTOOLART.addin"
+    if (Test-Path $oldArtAddin) { Remove-Item $oldArtAddin -Force -ErrorAction SilentlyContinue; Write-Host "==> Removed old HTOOLART.addin (Revit $yr)" -ForegroundColor DarkGray }
+    $oldArtDir = Join-Path $yearDir "HTOOLART"
+    if (Test-Path $oldArtDir) { Remove-Item $oldArtDir -Recurse -Force -ErrorAction SilentlyContinue }
 }
+Get-ChildItem -Path $srcDir -Filter "HTOOLART_Setup_Version_*.exe" -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
 # 5. Đóng gói file nén Zip (chỉ lưu trong thư mục làm việc, KHÔNG lưu ra Desktop)
 $zipVersionPath = Join-Path $srcDir $versionZipName

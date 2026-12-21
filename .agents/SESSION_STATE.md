@@ -1,9 +1,21 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-21
-- **Phiên bản hiện tại**: **Version 182** (`HDTOOL_Setup_Version_182.exe`, `HTOOLART_Setup_Version_182.exe`)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_181.exe` và `HDTOOL_Setup_Version_182.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 184** (`HDTOOL_Setup_Version_184.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_183.exe` và `HDTOOL_Setup_Version_184.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 00000000000000000000000000000000000000000. VỪA LÀM — Gộp HTOOL ART lại vào HDTOOL.dll, 2 tab (2026-12-21, Version 184, CHƯA COMMIT)
+
+- Sếp: bấm Cập Nhật Tool không lên bản HTOOL ART → muốn 1 add-in nhưng 2 phần (kiểu Dsons). Đã gộp: tab HDTOOL + tab HTOOL ART cùng HDTOOL.dll, 1 bộ cài, Hot Reload chạy cả cửa kính. Mã HTOOL ART vẫn để ở `SourceArt/`.
+- Đã xóa `SourceArt/ArtApp.cs`, `HTOOLART.addin`; Build.ps1 + bộ cài tự gỡ bản HTOOLART riêng cũ.
+- Build Version 184: 0 lỗi. Chưa commit.
+
+## 0000000000000000000000000000000000000000. VỪA LÀM — Cửa kính: chọn cửa có sẵn + bấm dim để nhập (2026-12-21, Version 183, CHƯA COMMIT)
+
+- Sếp: dự án đã có cửa (Dbl Glass, Door_-_..., Spider Panel) mà danh sách trống → giờ lấy mọi family Curtain Panel thuộc Doors / Curtain Panels / Windows.
+- Dim trên mặt đứng bấm vào nhập số được (tổng dài, tổng cao mới thêm, từng ô, từng hàng; ô kế bên bù giữ tổng).
+- Build Version 183: 0 lỗi. Chưa thử trong Revit.
 
 ## 000000000000000000000000000000000000000. VỪA LÀM — HTOOL ART thành add-in riêng (2026-12-21, Version 182, CHƯA COMMIT)
 

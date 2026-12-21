@@ -8,16 +8,11 @@ using System.Windows.Forms;
 
 namespace AddinInstaller
 {
-    /// <summary>Thông tin sản phẩm: HDTOOL (mặc định) hoặc HTOOL ART (biên dịch với /define:HTOOLART).</summary>
+    /// <summary>Thông tin sản phẩm (HDTOOL gồm 2 tab: HDTOOL và HTOOL ART).</summary>
     internal static class Prod
     {
-#if HTOOLART
-        public const string Name = "HTOOL ART", Dll = "HTOOLART.dll", Addin = "HTOOLART.addin", Folder = "HTOOLART";
-        public const string Tools = "Khi mở Autodesk Revit, bạn sẽ thấy Ribbon Tab 'HTOOL ART' với công cụ:\n  • Dựng Cửa Kính Mullion (Curtain Wall, đố, cửa 1 cánh / 2 cánh)\n\n";
-#else
         public const string Name = "HDTOOL", Dll = "HDTOOL.dll", Addin = "HDTOOL.addin", Folder = "HDTOOL";
-        public const string Tools = "Khi mở Autodesk Revit, bạn sẽ thấy Ribbon Tab 'HDTOOL' với các nhóm: Xây Dựng, Cơ Điện, Trình Bày Bản Vẽ, Hệ Thống.\n\n";
-#endif
+        public const string Tools = "Khi mở Autodesk Revit, bạn sẽ thấy Ribbon Tab 'HDTOOL' với các nhóm: Xây Dựng, Cơ Điện, Trình Bày Bản Vẽ, Hệ Thống; và Tab 'HTOOL ART' (Dựng Cửa Kính Mullion).\n\n";
     }
 }
 
@@ -529,6 +524,11 @@ namespace AddinInstaller
                     // Xóa file cũ LevelCropOffset nếu có để không bị xung đột
                     try
                     {
+                        // HTOOL ART đã gộp vào HDTOOL (tab thứ 2): gỡ bản add-in riêng HTOOLART cũ nếu có
+                        string oldArt = Path.Combine(targetYearDir, "HTOOLART.addin");
+                        if (File.Exists(oldArt)) File.Delete(oldArt);
+                        string oldArtDir = Path.Combine(targetYearDir, "HTOOLART");
+                        if (Directory.Exists(oldArtDir)) Directory.Delete(oldArtDir, true);
                         string oldAddin = Path.Combine(targetYearDir, "LevelCropOffset.addin");
                         if (File.Exists(oldAddin)) File.Delete(oldAddin);
                         string oldPluginDir = Path.Combine(targetYearDir, "LevelCropOffset");
