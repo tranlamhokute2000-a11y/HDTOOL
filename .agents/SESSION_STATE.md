@@ -1,9 +1,21 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-21
-- **Phiên bản hiện tại**: **Version 184** (`HDTOOL_Setup_Version_184.exe`, gồm cả tab HTOOL ART)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_183.exe` và `HDTOOL_Setup_Version_184.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-22
+- **Phiên bản hiện tại**: **Version 187** (`HDTOOL_Setup_Version_187.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_186.exe` và `HDTOOL_Setup_Version_187.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0. VỪA LÀM — Công cụ mới: Mở Lỗ Tường / Dầm (2026-12-22, Version 186-187, đã commit)
+
+- Sếp chốt Preview `HDTool_MoLoXuyen.html`. File mới: `Source/MepOpeningService.cs`, `MepOpeningBuilder.cs`, `MepOpeningForm.cs`, `MepOpeningCommand.cs`; nút ở Panel Cơ Điện, thẻ Menu, icon `mepopening`.
+- Build 0 lỗi; kiểm tra ngoài Revit (`.agents/tools/opening-replay`) đúng 14/14.
+- V187: khung xem trước vẽ lại giống vật thật (`Source/MepOpeningCanvas.cs`).
+- CHƯA THỬ TRONG REVIT: tự tạo family có tham số, cắt tường / dầm, vị trí trong link bị xoay, cắt thật vào file link + nạp lại (thử trên bản sao trước). Lỗi xem `%LOCALAPPDATA%\HDTOOL\Logs\MepOpening_build.log`.
+
+## 000000000000000000000000000000000000000000. VỪA LÀM — Cửa kính: thêm / bớt / dời đố bằng chuột (2026-12-21, Version 185, đã commit)
+
+- Kéo đố để dời; bấm phải vào đố: xóa / thêm; bấm phải vào ô: thêm đố tại chuột, chia đôi, xóa đố quanh ô. Cửa tự dời chỉ số (RemapDoors).
+- Build Version 185: 0 lỗi. Chưa thử trong Revit.
 
 ## 00000000000000000000000000000000000000000. VỪA LÀM — Gộp HTOOL ART lại vào HDTOOL.dll, 2 tab (2026-12-21, Version 184, CHƯA COMMIT)
 

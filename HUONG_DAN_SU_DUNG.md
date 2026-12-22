@@ -273,6 +273,7 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
   - Nút **Nạp Cửa Kính Từ Thư Viện / File .rfa**: tool tự tìm cửa Curtain Wall trong thư viện Revit; không thấy thì cho Sếp chọn file `.rfa`. Khi chọn kiểu đặt cửa 2 cánh mà dự án chưa có cửa 2 cánh, tool tự làm bước này.
 - **Mặt đứng xem trước**:
   - **Bấm vào số kích thước (dim)** để nhập trực tiếp: dim tổng đổi chiều dài / chiều cao vách. Dim một ô / một hàng đổi riêng ô đó, ô kế bên tự bù để giữ tổng, kiểu chia tự chuyển sang Danh sách vị trí.
+  - **Thêm / bớt / dời đố bằng chuột**: rê chuột lên đố thì đố tô cam. **Kéo** để dời đố. **Bấm phải vào đố** để xóa đố hoặc thêm đố giữa ô bên cạnh. **Bấm phải vào ô kính** để thêm đố đứng / đố ngang ngay tại chỗ chuột, chia đôi ô, hoặc xóa đố quanh ô. Cửa đã đặt tự giữ đúng ô; ô có cửa bị cắt đôi thì cửa đó được bỏ.
   - Rê chuột vào ô nào thì ô đó sáng lên, kèm kích thước ô.
   - **Bấm trái** để đặt hoặc bỏ cửa đi theo loại mặc định.
   - **Bấm phải** để chọn loại cửa riêng cho ô đó, gộp với ô bên trái / bên phải thành cửa 2 cánh, hoặc tách cửa gộp về 1 ô.
@@ -285,6 +286,21 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
   - Kết quả: Curtain Wall có đố theo khoảng chia, ô đã chọn thay bằng cửa đi kính. Đố chân dưới ô cửa giữ nguyên.
   - Bấm **Chọn Vách Vừa Dựng** để chọn và zoom tới vách.
   - Mọi lựa chọn (kể cả các ô cửa) được nhớ cho lần mở sau.
+
+## Mở lỗ tường / dầm cho ống (Version 186)
+
+Nút **Mở Lỗ Tường / Dầm** ở Ribbon **Cơ Điện**.
+
+1. Bấm **Quét Chọn** rồi quét ống gió, ống nước, máng cáp trên bản vẽ (bấm Finish), hoặc **Lấy Cả View**.
+2. Nhập **độ hở mỗi bên**: ống chữ nhật nhập ngang và cao, ống tròn nhập 1 số. Ống 500x300, hở 50 / 30 ra lỗ 600x360; ống D114, hở 25 ra lỗ D164. Có thể cộng cả bảo ôn.
+3. Xem bảng chỗ xuyên. Bấm dòng thì Revit zoom tới; sửa độ hở riêng từng dòng được. Dòng cam cần xem lại (lỗ quá cao so với dầm, sát mép dầm, ống dừng trong tường, 2 lỗ đè nhau), tích thì vẫn tạo.
+4. Bấm **TẠO LỖ**.
+
+Cấu kiện trong file link có 2 cách:
+- **Đặt khối lỗ chờ**: không đụng file link, size và cao độ đáy ghi ở Comments.
+- **Cắt lỗ vào file link**: tool hỏi lại, sao lưu file link, cắt, lưu rồi nạp lại. Các lệnh Undo trước đó sẽ mất. Không cắt được file workshared, cloud hoặc khác đời Revit, khi đó tool đặt khối lỗ chờ.
+
+Đổi độ hở rồi chạy lại thì lỗ cũ được cập nhật, không sinh thêm. Tool chưa mở lỗ sàn, lỗ cho ống đứng và phụ kiện (cút, tê) nằm trong tường.
 
 ## Dựng lưới trục từ CAD (Version 176)
 

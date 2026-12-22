@@ -45,6 +45,8 @@ namespace HDTool
                 AddBtn(pCe, "cmdHDToolCadToWater", "Dựng Ống Cấp\nNước Từ CAD", assemblyPath, "HDTool.CadToWaterCommand", WaterTooltip, "cad2water");
                 AddBtn(pCe, "cmdHDToolCadToDrain", "Dựng Ống Thoát\nNước Từ CAD", assemblyPath, "HDTool.CadToDrainCommand", DrainTooltip, "cad2drain");
                 pCe.AddSeparator();
+                AddBtn(pCe, "cmdHDToolMepOpening", "Mở Lỗ\nTường / Dầm", assemblyPath, "HDTool.MepOpeningCommand", OpeningTooltip, "mepopening");
+                pCe.AddSeparator();
                 AddBtn(pCe, "cmdHDToolMepQuantity", "Thống Kê\nỐng Nước", assemblyPath, "HDTool.MepQuantityCommand",
                     "[HDTOOL] Thống kê khối lượng ống nước & phụ kiện: Gộp parameter, soi sáng mô hình và đưa vào Sheet.", "pipe");
                 AddBtn(pCe, "cmdHDToolDuctQuantity", "Khối Lượng\nỐng Gió", assemblyPath, "HDTool.DuctQuantityCommand",
@@ -116,6 +118,7 @@ namespace HDTool
                 if (uiapp == null) return;
                 string tabName = "HDTOOL";
                 List<RibbonPanel> panels = uiapp.GetRibbonPanels(tabName);
+                if (panels != null) EnsureMepOpeningButtonDynamic(panels);
                 if (panels == null || IsNewLayout(panels)) return;
 
                 foreach (RibbonPanel p in panels)
@@ -264,6 +267,32 @@ namespace HDTool
 
         public const string DrainTooltip = "[HDTOOL] Dựng hệ thống thoát nước (phân SP, thải WP, mưa RWP, thông hơi VP) từ CAD Link theo layer (nét đơn = tim ống), size theo ghi chú. Mỗi cụm: chỉ điểm cao nhất + nhập cao độ đáy ống, chỉ điểm cuối; hướng chảy tự suy, sai thì đảo cục bộ. Độ dốc chung, sửa từng đoạn. Đầu thoát: ống đứng tim đúng đầu ống CAD, nối 2 chếch 45° + bù 50mm; Thoát sàn nối xi phông. VP dựng phẳng.";
         public const string GlassWallTooltip = "[HTOOL ART] Dựng cửa kính Mullion bằng Curtain Wall: nhập chiều dài, chiều cao, khoảng chia đố đứng / đố ngang (khoảng cách, số ô đều hoặc danh sách vị trí; bấm vào số kích thước trên mặt đứng để nhập). Bấm vào ô để đặt cửa 1 cánh / 2 cánh có sẵn trong dự án (bấm phải: đổi loại, gộp 2 ô). Đặt bằng Pick 2 điểm trên mặt bằng hoặc chọn tường có sẵn (khoét vào tường).";
+        public const string OpeningTooltip = "[HDTOOL] Mở lỗ xuyên tường / dầm: quét ống gió, ống nước, máng cáp, nhập độ hở mỗi bên, tool tự tìm chỗ xuyên và cắt lỗ. Cấu kiện trong file link: đặt khối lỗ chờ hoặc cắt thật vào file link.";
+
+        /// <summary>Nút Mở Lỗ thêm sau Cập Nhật Tool: gắn vào Panel Cơ Điện (Ribbon theo đầu mục) mà không cần mở lại Revit.</summary>
+        private static void EnsureMepOpeningButtonDynamic(List<RibbonPanel> panels)
+        {
+            try
+            {
+                foreach (RibbonPanel p in panels)
+                {
+                    if (p == null || p.Name != PanelCoDien) continue;
+                    string asm = null;
+                    foreach (RibbonItem it in p.GetItems())
+                    {
+                        if (it != null && it.Name == "cmdHDToolMepOpening") return;
+                        PushButton pb = it as PushButton;
+                        if (asm == null && pb != null && !string.IsNullOrEmpty(pb.AssemblyName) && System.IO.File.Exists(pb.AssemblyName)) asm = pb.AssemblyName;
+                    }
+                    string cls = HDToolHotSlots.ResolveClass("HDTool.MepOpeningCommand");
+                    if (asm == null || cls == null) return;
+                    AddBtn(p, "cmdHDToolMepOpening", "Mở Lỗ\nTường / Dầm", asm, cls, OpeningTooltip, "mepopening");
+                    return;
+                }
+            }
+            catch { }
+        }
+
         public const string GridTooltip ="[HDTOOL] Dựng lưới trục Revit từ CAD Link 1 lần bấm: tự nhận bubble (vòng tròn có tên trục) + nét trục chạy vào bubble, gom hệ lưới, phương đứng / ngang / xiên, đối chiếu DIM. Grid cùng tên, vị trí, chiều dài, bubble đúng đầu như CAD. Trùng tên: bỏ qua hoặc thêm hậu tố -CAD. Dòng cam = cần xác nhận trước khi dựng.";
 
         /// <summary>Bơm nút Dựng Lưới Trục Từ CAD vào Panel Căn Chỉnh Đối Tượng khi Hot Reload</summary>

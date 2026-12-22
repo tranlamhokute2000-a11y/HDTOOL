@@ -165,6 +165,7 @@ namespace HDTool
                 new string[] { "cad2gas", "Dựng Ống Gas Từ CAD", "Ống gas VRV 1 nét · size theo ghi chú · Refnet DAIKIN", "cad dwg dung ong gas vrv refnet daikin lanh co dien mep" },
                 new string[] { "cad2water", "Dựng Ống Cấp Nước Từ CAD", "Lạnh / nóng theo layer · size theo ghi chú · cút tê côn, van", "cad dwg dung ong cap nuoc ppr thep lanh nong co dien mep" },
                 new string[] { "cad2drain", "Dựng Ống Thoát Nước Từ CAD", "Phân / thải / mưa / thông hơi · điểm cao nhất + độ dốc · ống đứng 2 chếch 45°", "cad dwg dung ong thoat nuoc phan thai mua thong hoi do doc xi phong co dien mep" },
+                new string[] { "mepopening", "Mở Lỗ Tường / Dầm", "Quét ống · nhập độ hở · cắt lỗ xuyên tường, dầm, cả file link", "mo lo xuyen tuong dam ong gio ong nuoc mang cap link sleeve opening co dien mep" },
                 new string[] { "pipe", "Thống Kê Ống Nước", "Ống & phụ kiện · soi sáng mô hình · đưa vào Sheet", "ong nuoc pipe thong ke phu kien khoi luong co dien mep" },
                 new string[] { "duct", "Khối Lượng Ống Gió", "m² tôn theo TCVN 5687:2010 · cút, côn, van, miệng gió", "ong gio duct khoi luong ton m2 hvac co dien mep" }
             });
@@ -204,6 +205,7 @@ namespace HDTool
             _actions["cad2gas"] = BtnCadToGas_Click;
             _actions["cad2water"] = BtnCadToWater_Click;
             _actions["cad2drain"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToDrainForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
+            _actions["mepopening"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new MepOpeningForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["cad2grid"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToGridForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["sheetlist"] = BtnSheetList_Click;
             _actions["sheetsync"] = BtnUpdateSheetList_Click;

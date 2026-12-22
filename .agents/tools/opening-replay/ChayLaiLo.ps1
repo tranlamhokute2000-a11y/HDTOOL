@@ -1,0 +1,17 @@
+# ChayLaiLo.ps1 - Bien dich HDTOOL (Source + SourceArt, khong tang Version), kiem tra phep tinh lo mo va chup form ngoai Revit.
+# Chay: powershell -ExecutionPolicy Bypass -File .\.agents\tools\opening-replay\ChayLaiLo.ps1    Ket qua: %TEMP%\HDTOOL_Replay\lo\
+$rv = "C:\Program Files\Autodesk\Revit 2024"; $fw = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319"
+$root = Resolve-Path (Join-Path $PSScriptRoot "..\..\.."); $work = Join-Path $env:TEMP "HDTOOL_Replay"; $out = Join-Path $work "lo"
+New-Item -ItemType Directory -Force $out | Out-Null
+$dll = Join-Path $work "HDTOOL_KiemTra.dll"; $exe = Join-Path $work "KiemTraLo.exe"
+$src = @(Get-ChildItem "$root\Source\*.cs", "$root\SourceArt\*.cs" | ForEach-Object { $_.FullName })
+$ref = @("/r:$rv\RevitAPI.dll", "/r:$rv\RevitAPIUI.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Core.dll")
+$e = & "$fw\csc.exe" /nologo /utf8output /target:library /platform:x64 "/out:$dll" $ref /r:System.Xaml.dll /r:System.Xml.dll /r:Microsoft.CSharp.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$fw\WPF\PresentationCore.dll" "/r:$fw\WPF\WindowsBase.dll" "/r:$fw\WPF\PresentationFramework.dll" $src | Select-String ": error "
+if ($e) { $e | Select-Object -First 20; exit 1 }
+$e = & "$fw\csc.exe" /nologo /utf8output /target:winexe /platform:x64 "/out:$exe" "/r:$dll" $ref (Join-Path $PSScriptRoot "KiemTraLo.cs") | Select-String ": error "
+if ($e) { $e | Select-Object -First 20; exit 1 }
+$env:HDTOOL_MEM_DIR = Join-Path $work "mem"; $env:PATH = "$rv;$env:PATH"
+Remove-Item "$out\*" -ErrorAction SilentlyContinue
+$p = Start-Process -FilePath $exe -ArgumentList ('"' + $out + '"') -Wait -PassThru
+Get-ChildItem $out\*.txt | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
+Write-Host "Sai: $($p.ExitCode) - anh o $out"

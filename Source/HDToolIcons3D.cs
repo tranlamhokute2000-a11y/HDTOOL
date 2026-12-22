@@ -26,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "mepopening", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -95,6 +95,14 @@ namespace HDTool
                         using (Pen p = Pn(k, C(29, 78, 216), 1.2f)) { p.DashPattern = new float[] { 2.5f, 1.3f }; Ln(k, p, 17, 21, 31, 21); Ln(k, p, 24, 14, 24, 31); }
                         Bubble(k, 24, 9, "1"); Bubble(k, 11.5f, 21, "A");
                         Arrow(k, "M4 16.5 Q4 19 6.5 20", 6.3f, 20.2f, 8);
+                        break;
+                    case "mepopening":
+                        // Khối tường 3D có lỗ, ống xuyên qua
+                        FillPoly(k, C(203, 213, 225), O, 5, 9, 15, 3, 21, 6, 11, 12);
+                        FillPoly(k, C(148, 163, 184), O, 5, 9, 11, 12, 11, 31, 5, 28);
+                        FillPoly(k, C(226, 232, 240), O, 11, 12, 21, 6, 21, 25, 11, 31);
+                        FillPoly(k, C(30, 41, 59), O, 13, 16.5f, 19, 13, 19, 21, 13, 24.5f);
+                        Tube(k, "M16 18.8 L29 26", WAT, 5);
                         break;
                     case "glasswall":
                         // Vách kính 3D: mặt kính + cạnh dày + đáy, đố xám đậm, 1 ô cửa tam giác nét đứt

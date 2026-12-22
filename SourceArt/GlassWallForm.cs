@@ -392,6 +392,8 @@ namespace HDTool
             canvas.CellClicked += CellClicked;
             canvas.CellRightClicked += CellRightClicked;
             canvas.DimClicked += DimClicked;
+            canvas.MullionMoved += MoveMullion;
+            canvas.MullionRightClicked += MullionRightClicked;
             grid.CurrentCellDirtyStateChanged += (s_, e_) => { if (grid.IsCurrentCellDirty) grid.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             grid.CellValueChanged += Grid_CellValueChanged;
             grid.SelectionChanged += (s_, e_) => { if (_filling) return; string k = grid.CurrentRow != null ? grid.CurrentRow.Tag as string : null; canvas.Marked = k; canvas.Invalidate(); };
@@ -868,6 +870,116 @@ namespace HDTool
             ToolStripMenuItem glass = new ToolStripMenuItem((cur == null ? "● " : "○ ") + "Kính (bỏ cửa)");
             glass.Click += (s_, e_) => { if (o != null) { _doors.Remove(o); _span.Remove(o); } Changed(); };
             m.Items.Add(glass);
+
+            // Thêm / bớt đố bằng chuột
+            m.Items.Add(new ToolStripSeparator());
+            double mx = Math.Round(canvas.MouseXmm / 10.0) * 10.0, mz = Math.Round(canvas.MouseZmm / 10.0) * 10.0;
+            ToolStripMenuItem addV = new ToolStripMenuItem("Thêm đố đứng tại đây (cách đầu vách " + Mm(mx) + " mm)");
+            addV.Click += (s_, e_) => AddMullion(true, mx); m.Items.Add(addV);
+            ToolStripMenuItem addH = new ToolStripMenuItem("Thêm đố ngang tại đây (cao " + Mm(mz) + " mm)");
+            addH.Click += (s_, e_) => AddMullion(false, mz); m.Items.Add(addH);
+            ToolStripMenuItem halfV = new ToolStripMenuItem("Chia đôi ô theo chiều đứng");
+            halfV.Click += (s_, e_) => AddMullion(true, Math.Round((_xs[i] + _xs[i + 1]) / 20.0) * 10.0); m.Items.Add(halfV);
+            ToolStripMenuItem halfH = new ToolStripMenuItem("Chia đôi ô theo chiều ngang");
+            halfH.Click += (s_, e_) => AddMullion(false, Math.Round((_zs[j] + _zs[j + 1]) / 20.0) * 10.0); m.Items.Add(halfH);
+            if (i > 0) { ToolStripMenuItem r1 = new ToolStripMenuItem("Xóa đố đứng bên trái"); r1.Click += (s_, e_) => RemoveMullion(true, i); m.Items.Add(r1); }
+            if (i + 1 < nc) { ToolStripMenuItem r2 = new ToolStripMenuItem("Xóa đố đứng bên phải"); r2.Click += (s_, e_) => RemoveMullion(true, i + 1); m.Items.Add(r2); }
+            if (j + 2 < _zs.Count) { ToolStripMenuItem r3 = new ToolStripMenuItem("Xóa đố ngang bên trên"); r3.Click += (s_, e_) => RemoveMullion(false, j + 1); m.Items.Add(r3); }
+            if (j > 0) { ToolStripMenuItem r4 = new ToolStripMenuItem("Xóa đố ngang bên dưới"); r4.Click += (s_, e_) => RemoveMullion(false, j); m.Items.Add(r4); }
+            try { HDToolTheme.StyleToolStrip(m); } catch { }
+            m.Closed += (s_, e_) => BeginInvoke((MethodInvoker)(() => m.Dispose()));
+            m.Show(screen);
+        }
+
+        // =============================== THÊM / BỚT / DỜI ĐỐ BẰNG CHUỘT ===============================
+        /// <summary>Ghi lại vị trí đố (gồm 0 và tổng) vào ô nhập, kiểu chia chuyển sang Danh sách vị trí.</summary>
+        private void SetLines(bool u, List<double> p)
+        {
+            string list = string.Join("; ", p.Skip(1).Take(Math.Max(0, p.Count - 2)).Select(Mm).ToArray());
+            _filling = true;
+            (u ? cmbUMode : cmbVMode).SelectedIndex = 2;
+            (u ? txtU : txtV).Text = list;
+            _filling = false;
+            Remember(u ? "UM" : "VM", "2");
+            SaveInputs(); SetHints(); Recalc();
+        }
+
+        /// <summary>Đổi chỉ số cửa sau khi thêm / bớt đố. map(ô đầu, số ô gộp) trả {ô đầu mới, số ô gộp mới} hoặc null = bỏ cửa.</summary>
+        private void RemapDoors(bool u, Func<int, int, int[]> map)
+        {
+            Dictionary<string, string> nd = new Dictionary<string, string>();
+            Dictionary<string, int> ns = new Dictionary<string, int>();
+            foreach (KeyValuePair<string, string> kv in _doors)
+            {
+                int i, j;
+                if (!ParseKey(kv.Key, out i, out j)) continue;
+                int s = SpanOf(kv.Key);
+                int[] r = map(u ? i : j, u ? s : 1);
+                if (r == null) continue;
+                string nk = u ? r[0] + "," + j : i + "," + r[0];
+                nd[nk] = kv.Value;
+                int sp = u ? r[1] : s;
+                if (sp > 1) ns[nk] = sp;
+            }
+            _doors.Clear(); foreach (KeyValuePair<string, string> kv in nd) _doors[kv.Key] = kv.Value;
+            _span.Clear(); foreach (KeyValuePair<string, int> kv in ns) _span[kv.Key] = kv.Value;
+            SaveDoors();
+        }
+
+        private void AddMullion(bool u, double pos)
+        {
+            List<double> p = new List<double>(u ? _xs : _zs);
+            int c = -1;
+            for (int k = 0; k < p.Count - 1; k++) if (pos > p[k] && pos < p[k + 1]) { c = k; break; }
+            if (c < 0) { SetStatus("Vị trí đố nằm ngoài vách.", true); return; }
+            if (pos - p[c] < 50 || p[c + 1] - pos < 50) { SetStatus("Đố mới quá sát đố cũ (cần cách tối thiểu 50 mm).", true); return; }
+            p.Insert(c + 1, pos);
+            // Ô c bị chia: cửa nằm trên ô đó bỏ đi; ô phía sau dời chỉ số +1
+            RemapDoors(u, (a, s) => c >= a && c <= a + s - 1 ? null : new int[] { a > c ? a + 1 : a, s });
+            SetLines(u, p);
+            SetStatus("Đã thêm " + (u ? "đố đứng cách đầu vách " : "đố ngang cao ") + Mm(pos) + " mm.", false);
+        }
+
+        private void RemoveMullion(bool u, int k)
+        {
+            List<double> p = new List<double>(u ? _xs : _zs);
+            if (k <= 0 || k >= p.Count - 1) return;
+            double pos = p[k];
+            p.RemoveAt(k);
+            // Ô k-1 và k nhập làm 1: cửa gộp đúng 2 ô đó -> cửa 1 ô; cửa khác nằm trên 2 ô đó bỏ đi; ô phía sau -1
+            RemapDoors(u, (a, s) =>
+            {
+                if (s == 2 && a == k - 1) return new int[] { k - 1, 1 };
+                if (a <= k && a + s - 1 >= k - 1) return null;
+                return new int[] { a > k ? a - 1 : a, s };
+            });
+            SetLines(u, p);
+            SetStatus("Đã xóa " + (u ? "đố đứng tại " : "đố ngang cao ") + Mm(pos) + " mm.", false);
+        }
+
+        private void MoveMullion(bool u, int k, double pos)
+        {
+            List<double> p = new List<double>(u ? _xs : _zs);
+            if (k <= 0 || k >= p.Count - 1) return;
+            p[k] = pos;
+            SetLines(u, p);
+            SetStatus("Đã dời " + (u ? "đố đứng " : "đố ngang ") + k + " tới " + Mm(pos) + " mm.", false);
+        }
+
+        private void MullionRightClicked(bool u, int k, Point screen)
+        {
+            List<double> p = u ? _xs : _zs;
+            if (k <= 0 || k >= p.Count - 1) return;
+            ContextMenuStrip m = new ContextMenuStrip();
+            ToolStripLabel head = new ToolStripLabel((u ? "Đố đứng " + k + " · cách đầu vách " : "Đố ngang " + k + " · cao ") + Mm(p[k]) + " mm");
+            head.Font = HDToolTheme.BodyBold; head.ForeColor = HDToolTheme.Text3;
+            m.Items.Add(head);
+            ToolStripMenuItem del = new ToolStripMenuItem("Xóa đố này (2 ô hai bên nhập làm 1)");
+            del.Click += (s_, e_) => RemoveMullion(u, k); m.Items.Add(del);
+            ToolStripMenuItem h1 = new ToolStripMenuItem(u ? "Thêm đố đứng giữa ô bên trái" : "Thêm đố ngang giữa ô bên dưới");
+            h1.Click += (s_, e_) => AddMullion(u, Math.Round((p[k - 1] + p[k]) / 20.0) * 10.0); m.Items.Add(h1);
+            ToolStripMenuItem h2 = new ToolStripMenuItem(u ? "Thêm đố đứng giữa ô bên phải" : "Thêm đố ngang giữa ô bên trên");
+            h2.Click += (s_, e_) => AddMullion(u, Math.Round((p[k] + p[k + 1]) / 20.0) * 10.0); m.Items.Add(h2);
             try { HDToolTheme.StyleToolStrip(m); } catch { }
             m.Closed += (s_, e_) => BeginInvoke((MethodInvoker)(() => m.Dispose()));
             m.Show(screen);
@@ -1433,6 +1545,43 @@ namespace HDTool
         private List<DimHit> _dims = new List<DimHit>();
         private DimHit _dh;
 
+        /// <summary>Đố đứng (V = true, chỉ số trong Xs) hoặc đố ngang (chỉ số trong Zs) — chỉ đố giữa, không tính khung bao.</summary>
+        private class MulHit { public bool V; public int Idx; }
+        private MulHit _mh, _drag;
+        private double _dragPos;
+        private Point _downAt;
+        /// <summary>Kéo đố: (đứng?, chỉ số, vị trí mới mm).</summary>
+        public event Action<bool, int, double> MullionMoved;
+        /// <summary>Bấm phải vào đố: (đứng?, chỉ số, điểm màn hình).</summary>
+        public event Action<bool, int, Point> MullionRightClicked;
+        /// <summary>Vị trí chuột lần cuối theo mm (x từ đầu vách, z từ chân vách).</summary>
+        public double MouseXmm, MouseZmm;
+
+        private MulHit HitMullion(Point p)
+        {
+            if (Xs.Count < 2 || Zs.Count < 2 || _sc <= 0) return null;
+            float tol = Math.Max(5f, 25f * _sc + 3f);
+            double L = Xs[Xs.Count - 1], H = Zs[Zs.Count - 1];
+            if (p.X < X(0) - tol || p.X > X(L) + tol || p.Y < Z(H) - tol || p.Y > Z(0) + tol) return null;
+            MulHit best = null; float bd = tol;
+            for (int k = 1; k < Xs.Count - 1; k++) { float d = Math.Abs(p.X - X(Xs[k])); if (d <= bd) { bd = d; best = new MulHit { V = true, Idx = k }; } }
+            for (int k = 1; k < Zs.Count - 1; k++) { float d = Math.Abs(p.Y - Z(Zs[k])); if (d < bd) { bd = d; best = new MulHit { V = false, Idx = k }; } }
+            return best;
+        }
+
+        private static bool SameMul(MulHit a, MulHit b) { return a == null ? b == null : b != null && a.V == b.V && a.Idx == b.Idx; }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            _downAt = e.Location;
+            if (e.Button == MouseButtons.Left && _dh == null)
+            {
+                MulHit h = HitMullion(e.Location);
+                if (h != null) { _drag = h; _dragPos = h.V ? Xs[h.Idx] : Zs[h.Idx]; Capture = true; Invalidate(); }
+            }
+        }
+
         private int _hi = -1, _hj = -1;
         private Point _mouse;
         private float _sc, _ox, _oy;
@@ -1460,6 +1609,16 @@ namespace HDTool
         {
             base.OnMouseMove(e);
             _mouse = e.Location;
+            if (_sc > 0) { MouseXmm = (e.X - _ox) / _sc; MouseZmm = (_oy - e.Y) / _sc; }
+            if (_drag != null)
+            {
+                List<double> p = _drag.V ? Xs : Zs;
+                double v = _drag.V ? MouseXmm : MouseZmm;
+                v = Math.Round(v / 10.0) * 10.0;
+                _dragPos = Math.Max(p[_drag.Idx - 1] + 50, Math.Min(p[_drag.Idx + 1] - 50, v));
+                Invalidate();
+                return;
+            }
             DimHit d = null;
             foreach (DimHit x in _dims) if (x.R.Contains(e.Location)) { d = x; break; }
             if (d != null || _dh != null)
@@ -1469,6 +1628,14 @@ namespace HDTool
                 if (d != null) { _hi = _hj = -1; Invalidate(); return; }
                 if (ch) Invalidate();
             }
+            MulHit mh = HitMullion(e.Location);
+            if (mh != null || _mh != null)
+            {
+                bool ch = !SameMul(mh, _mh); _mh = mh;
+                Cursor = mh != null ? (mh.V ? Cursors.SizeWE : Cursors.SizeNS) : Cursors.Hand;
+                if (mh != null) { _hi = _hj = -1; Invalidate(); return; }
+                if (ch) Invalidate();
+            }
             int i, j; Hit(e.Location, out i, out j);
             if (i != _hi || j != _hj || i >= 0) { _hi = i; _hj = j; Invalidate(); }
         }
@@ -1476,12 +1643,25 @@ namespace HDTool
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            _hi = _hj = -1; _dh = null; Invalidate();
+            _hi = _hj = -1; _dh = null; if (_drag == null) _mh = null; Invalidate();
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
+            if (_drag != null)
+            {
+                MulHit dg = _drag; _drag = null; Capture = false;
+                double old = dg.V ? Xs[dg.Idx] : Zs[dg.Idx];
+                Invalidate();
+                if (Math.Abs(_dragPos - old) >= 1 && MullionMoved != null) MullionMoved(dg.V, dg.Idx, _dragPos);
+                return;
+            }
+            if (e.Button == MouseButtons.Right && _mh != null && _dh == null)
+            {
+                if (MullionRightClicked != null) MullionRightClicked(_mh.V, _mh.Idx, PointToScreen(e.Location));
+                return;
+            }
             if (_dh != null && _dh.R.Contains(e.Location))
             {
                 if (e.Button == MouseButtons.Left && DimClicked != null) DimClicked(_dh.Kind, _dh.Idx, Rectangle.Round(_dh.R), _dh.V);
@@ -1587,6 +1767,37 @@ namespace HDTool
                 foreach (double z in Zs) g.FillRectangle(mb, X(0) - m / 2, Z(z) - m / 2, (float)L * _sc + m, m);
             }
 
+            // Đố đang trỏ / đang kéo: tô cam, kéo thì hiện vị trí mới nét đứt
+            MulHit mh = _drag ?? _mh;
+            if (mh != null)
+            {
+                double pos = _drag != null ? _dragPos : (mh.V ? Xs[mh.Idx] : Zs[mh.Idx]);
+                DColor oc = DColor.FromArgb(251, 146, 60);
+                using (SolidBrush ob = new SolidBrush(_drag != null ? DColor.FromArgb(120, oc) : oc))
+                {
+                    if (mh.V) g.FillRectangle(ob, X(Xs[mh.Idx]) - m / 2 - 1, Z(H) - m / 2, m + 2, (float)H * _sc + m);
+                    else g.FillRectangle(ob, X(0) - m / 2, Z(Zs[mh.Idx]) - m / 2 - 1, (float)L * _sc + m, m + 2);
+                }
+                if (_drag != null)
+                    using (Pen dp2 = new Pen(oc, 2f) { DashStyle = DashStyle.Dash })
+                    {
+                        if (mh.V) g.DrawLine(dp2, X(pos), Z(H) - 6, X(pos), Z(0) + 6);
+                        else g.DrawLine(dp2, X(0) - 6, Z(pos), X(L) + 6, Z(pos));
+                    }
+                double a = (mh.V ? Xs : Zs)[mh.Idx - 1], b = (mh.V ? Xs : Zs)[mh.Idx + 1];
+                string tip = (mh.V ? "Đố đứng " + mh.Idx + " · cách đầu vách " : "Đố ngang " + mh.Idx + " · cao ") + Math.Round(pos).ToString(CultureInfo.InvariantCulture) + " mm"
+                    + "  (" + Math.Round(pos - a).ToString(CultureInfo.InvariantCulture) + " | " + Math.Round(b - pos).ToString(CultureInfo.InvariantCulture) + ")";
+                string tip2 = _drag != null ? "Thả chuột để dời đố (làm tròn 10 mm)" : "Kéo để dời · bấm phải: xóa đố / thêm đố";
+                Size z1 = TextRenderer.MeasureText(tip, HDToolTheme.BodyBold), z2 = TextRenderer.MeasureText(tip2, HDToolTheme.Body);
+                Rectangle box = new Rectangle(_mouse.X + 16, _mouse.Y + 16, Math.Max(z1.Width, z2.Width) + 20, z1.Height + z2.Height + 14);
+                if (box.Right > Width - 4) box.X = Math.Max(4, _mouse.X - box.Width - 10);
+                if (box.Bottom > Height - 4) box.Y = Math.Max(4, _mouse.Y - box.Height - 10);
+                using (SolidBrush bb = new SolidBrush(DColor.FromArgb(240, 15, 23, 42))) g.FillRectangle(bb, box);
+                using (Pen bp = new Pen(DColor.FromArgb(71, 85, 105))) g.DrawRectangle(bp, box);
+                TextRenderer.DrawText(g, tip, HDToolTheme.BodyBold, new Point(box.X + 10, box.Y + 6), DColor.White);
+                TextRenderer.DrawText(g, tip2, HDToolTheme.Body, new Point(box.X + 10, box.Y + 8 + z1.Height), dimC);
+            }
+
             // Kích thước ngang: từng ô + tổng (bấm vào số để nhập)
             float dy1 = Z(0) + 30, dy2 = Z(0) + 62;
             _dims.Clear();
@@ -1674,7 +1885,7 @@ namespace HDTool
                     (tsn == 2 ? "Cột " + (ti + 1) + "–" + (ti + 2) : "Cột " + (ti + 1)) + " · Hàng " + (_hj + 1),
                     Math.Round(Xs[ti + tsn] - Xs[ti]).ToString(CultureInfo.InvariantCulture) + " x " + Math.Round(Zs[_hj + 1] - Zs[_hj]).ToString(CultureInfo.InvariantCulture) + " mm",
                     what,
-                    door != null ? "Bấm trái: bỏ cửa · bấm phải: đổi loại / gộp / tách" : "Bấm phải: chọn loại cửa / gộp 2 ô" };
+                    door != null ? "Bấm trái: bỏ cửa · bấm phải: đổi loại / gộp / tách / thêm đố" : "Bấm phải: chọn loại cửa / gộp 2 ô / thêm, xóa đố" };
                 int tw = 0, th = 0;
                 foreach (string s in lines) { Size z = TextRenderer.MeasureText(s, HDToolTheme.Body); tw = Math.Max(tw, z.Width); th += z.Height + 2; }
                 Rectangle box = new Rectangle(_mouse.X + 16, _mouse.Y + 16, tw + 20, th + 12);
