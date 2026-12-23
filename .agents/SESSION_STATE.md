@@ -1,9 +1,16 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-22
-- **Phiên bản hiện tại**: **Version 187** (`HDTOOL_Setup_Version_187.exe`, gồm cả tab HTOOL ART)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_186.exe` và `HDTOOL_Setup_Version_187.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-23
+- **Phiên bản hiện tại**: **Version 188** (`HDTOOL_Setup_Version_188.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_187.exe` và `HDTOOL_Setup_Version_188.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0. VỪA LÀM — Công cụ mới: Cỡ Đầu Trục Theo View (2026-12-23, Version 188, đã commit)
+
+- Sếp chốt Preview `HDTool_CoDauTruc.html`. File mới: `Source/GridHeadService.cs`, `GridHeadCanvas.cs`, `GridHeadForm.cs`, `GridHeadCommand.cs`; nút ở Panel Trình Bày Bản Vẽ, thẻ Menu, icon `gridhead`.
+- Build 0 lỗi; kiểm tra ngoài Revit (`.agents/tools/gridhead-replay`) đúng hết.
+- CHƯA THỬ TRONG REVIT: tạo family vòng tròn, vị trí vòng so với đầu trục, chữ giữa vòng, view có Crop, Trả Về Gốc. Lỗi xem `%LOCALAPPDATA%\HDTOOL\Logs\GridHead.log`.
+- Mở Lỗ Tường / Dầm (V186) vẫn chờ Sếp thử trong Revit.
 
 ## 0. VỪA LÀM — Công cụ mới: Mở Lỗ Tường / Dầm (2026-12-22, Version 186-187, đã commit)
 

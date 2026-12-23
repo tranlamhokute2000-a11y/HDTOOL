@@ -26,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "mepopening", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "mepopening", "gridhead", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -95,6 +95,13 @@ namespace HDTool
                         using (Pen p = Pn(k, C(29, 78, 216), 1.2f)) { p.DashPattern = new float[] { 2.5f, 1.3f }; Ln(k, p, 17, 21, 31, 21); Ln(k, p, 24, 14, 24, 31); }
                         Bubble(k, 24, 9, "1"); Bubble(k, 11.5f, 21, "A");
                         Arrow(k, "M4 16.5 Q4 19 6.5 20", 6.3f, 20.2f, 8);
+                        break;
+                    case "gridhead":
+                        // Cùng 1 lưới trục, vòng to và vòng nhỏ
+                        using (Pen p = Pn(k, C(29, 78, 216), 1.2f)) { p.DashPattern = new float[] { 2.5f, 1.3f }; Ln(k, p, 10, 17, 10, 31); Ln(k, p, 25, 12, 25, 31); Ln(k, p, 3, 25, 31, 25); }
+                        using (Brush b = new SolidBrush(C(238, 242, 255))) using (Pen p = Pn(k, C(67, 56, 202), 1.7f)) { PointF a = k.P(2.5f, 2.5f); k.G.FillEllipse(b, a.X, a.Y, 15 * k.S, 15 * k.S); k.G.DrawEllipse(p, a.X, a.Y, 15 * k.S, 15 * k.S); }
+                        using (Pen p = Pn(k, C(49, 46, 129), 1.9f)) { Ln(k, p, 10, 6.5f, 10, 13.5f); Ln(k, p, 7.9f, 8.4f, 10, 6.5f); }
+                        using (Brush b = new SolidBrush(C(226, 232, 240))) using (Pen p = Pn(k, C(71, 85, 105), 1.3f)) { PointF a = k.P(21.2f, 4.4f); k.G.FillEllipse(b, a.X, a.Y, 7.6f * k.S, 7.6f * k.S); k.G.DrawEllipse(p, a.X, a.Y, 7.6f * k.S, 7.6f * k.S); }
                         break;
                     case "mepopening":
                         // Khối tường 3D có lỗ, ống xuyên qua

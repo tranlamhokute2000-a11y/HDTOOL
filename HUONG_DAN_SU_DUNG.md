@@ -287,6 +287,19 @@ Bộ cài đặt HDTOOL được đóng gói thành **1 file `.exe` duy nhất**
   - Bấm **Chọn Vách Vừa Dựng** để chọn và zoom tới vách.
   - Mọi lựa chọn (kể cả các ô cửa) được nhớ cho lần mở sau.
 
+## Cỡ đầu trục riêng từng view (Version 188)
+
+Nút **Cỡ Đầu Trục Theo View** ở Ribbon **Trình Bày Bản Vẽ**.
+
+1. Chọn view: **Lấy View Đang Mở** (đang mở sheet thì lấy hết view trên sheet), **Bấm Chọn Khung View Trên Sheet**, hoặc tích trong bảng.
+2. Kéo thanh cỡ hoặc nhập đường kính vòng tròn, tính theo mm trên giấy in. Chữ tự to nhỏ theo vòng.
+3. Bấm **ÁP DỤNG**. View và sheet không tích giữ nguyên.
+
+- **Cập Nhật Lại**: bấm sau khi dời trục, đổi tên trục, đổi tỷ lệ view hoặc chạy Căn Chỉnh Grids.
+- **Trả Về Gốc**: tích view rồi bấm, đầu trục gốc của Revit hiện lại.
+- Muốn đổi tên trục thì bấm vào đường trục, không bấm vào vòng thay thế.
+- Đầu trục có đoạn gấp khúc và trục nằm trong file link được giữ nguyên.
+
 ## Mở lỗ tường / dầm cho ống (Version 186)
 
 Nút **Mở Lỗ Tường / Dầm** ở Ribbon **Cơ Điện**.

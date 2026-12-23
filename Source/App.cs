@@ -64,6 +64,7 @@ namespace HDTool
                 }
                 AddBtn(pTb, "cmdHDToolAutoCrop", "Tự Động\nCrop View", assemblyPath, "HDTool.AutoCropCommand",
                     "[HDTOOL] Tự động tạo và căn chỉnh Crop View bao quanh toàn bộ các đối tượng có trong View vừa tạo (Sơ đồ không gian 3D, Mặt bằng, Mặt cắt, Viewport trên Sheet).", "crop");
+                AddBtn(pTb, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", assemblyPath, "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
                 pTb.AddSeparator();
                 AddBtn(pTb, "cmdHDToolSheetList", "Xuất Danh Mục\nBản Vẽ", assemblyPath, "HDTool.ExportSheetListCommand",
                     "[HDTOOL] Xuất danh mục bản vẽ (Sheet List) ra Excel (.xls, .csv) hoặc Clipboard.", "sheetlist");
@@ -118,7 +119,11 @@ namespace HDTool
                 if (uiapp == null) return;
                 string tabName = "HDTOOL";
                 List<RibbonPanel> panels = uiapp.GetRibbonPanels(tabName);
-                if (panels != null) EnsureMepOpeningButtonDynamic(panels);
+                if (panels != null)
+                {
+                    EnsureButtonDynamic(panels, PanelCoDien, "cmdHDToolMepOpening", "Mở Lỗ\nTường / Dầm", "HDTool.MepOpeningCommand", OpeningTooltip, "mepopening");
+                    EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
+                }
                 if (panels == null || IsNewLayout(panels)) return;
 
                 foreach (RibbonPanel p in panels)
@@ -269,24 +274,26 @@ namespace HDTool
         public const string GlassWallTooltip = "[HTOOL ART] Dựng cửa kính Mullion bằng Curtain Wall: nhập chiều dài, chiều cao, khoảng chia đố đứng / đố ngang (khoảng cách, số ô đều hoặc danh sách vị trí; bấm vào số kích thước trên mặt đứng để nhập). Bấm vào ô để đặt cửa 1 cánh / 2 cánh có sẵn trong dự án (bấm phải: đổi loại, gộp 2 ô). Đặt bằng Pick 2 điểm trên mặt bằng hoặc chọn tường có sẵn (khoét vào tường).";
         public const string OpeningTooltip = "[HDTOOL] Mở lỗ xuyên tường / dầm: quét ống gió, ống nước, máng cáp, nhập độ hở mỗi bên, tool tự tìm chỗ xuyên và cắt lỗ. Cấu kiện trong file link: đặt khối lỗ chờ hoặc cắt thật vào file link.";
 
-        /// <summary>Nút Mở Lỗ thêm sau Cập Nhật Tool: gắn vào Panel Cơ Điện (Ribbon theo đầu mục) mà không cần mở lại Revit.</summary>
-        private static void EnsureMepOpeningButtonDynamic(List<RibbonPanel> panels)
+        public const string GridHeadTooltip = "[HDTOOL] Chỉnh to / nhỏ đầu trục (vòng tròn tên lưới trục) riêng cho từng view, các view và sheet khác giữ nguyên. Cỡ tính theo mm trên giấy in.";
+
+        /// <summary>Nút mới có sau Cập Nhật Tool: gắn vào Panel của nó (Ribbon theo đầu mục) mà không cần mở lại Revit.</summary>
+        private static void EnsureButtonDynamic(List<RibbonPanel> panels, string panel, string name, string text, string command, string tip, string icon)
         {
             try
             {
                 foreach (RibbonPanel p in panels)
                 {
-                    if (p == null || p.Name != PanelCoDien) continue;
+                    if (p == null || p.Name != panel) continue;
                     string asm = null;
                     foreach (RibbonItem it in p.GetItems())
                     {
-                        if (it != null && it.Name == "cmdHDToolMepOpening") return;
+                        if (it != null && it.Name == name) return;
                         PushButton pb = it as PushButton;
                         if (asm == null && pb != null && !string.IsNullOrEmpty(pb.AssemblyName) && System.IO.File.Exists(pb.AssemblyName)) asm = pb.AssemblyName;
                     }
-                    string cls = HDToolHotSlots.ResolveClass("HDTool.MepOpeningCommand");
+                    string cls = HDToolHotSlots.ResolveClass(command);
                     if (asm == null || cls == null) return;
-                    AddBtn(p, "cmdHDToolMepOpening", "Mở Lỗ\nTường / Dầm", asm, cls, OpeningTooltip, "mepopening");
+                    AddBtn(p, name, text, asm, cls, tip, icon);
                     return;
                 }
             }

@@ -173,6 +173,7 @@ namespace HDTool
                 new string[] { "align", "Tự Nhận Theo View", "Plan / Sheet → Grids · Mặt cắt / Mặt đứng → Level", "tu nhan view grids level smart trinh bay" },
                 new string[] { "grid", "Căn Chỉnh Grids", "Căn đầu trục theo mm tới mép Crop View hoặc Sheet", "truc luoi grids can chinh trinh bay" },
                 new string[] { "level", "Căn Chỉnh Level", "Căn 2 đầu cao độ trên Mặt cắt / Mặt đứng / Sheet", "cao do level can chinh mat cat trinh bay" },
+                new string[] { "gridhead", "Cỡ Đầu Trục Theo View", "Vòng tròn tên trục to / nhỏ riêng từng view · view khác giữ nguyên", "co dau truc luoi truc bubble grid head to nho view sheet trinh bay" },
                 new string[] { "crop", "Tự Động Crop View", "Khung Crop ôm khít đối tượng · Plan / Section / 3D", "crop view khung cat tu dong trinh bay" },
                 new string[] { "sheetlist", "Xuất Danh Mục Bản Vẽ", "Excel / CSV · sửa số hiệu & tên trực tiếp", "danh muc ban ve sheet xuat excel trinh bay" },
                 new string[] { "sheetsync", "Cập Nhật Danh Mục", "Đối chiếu file Excel → cập nhật Sheet trong Revit", "cap nhat danh muc sheet excel trinh bay" },
@@ -206,6 +207,7 @@ namespace HDTool
             _actions["cad2water"] = BtnCadToWater_Click;
             _actions["cad2drain"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToDrainForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["mepopening"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new MepOpeningForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
+            _actions["gridhead"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new GridHeadForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["cad2grid"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToGridForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
             _actions["sheetlist"] = BtnSheetList_Click;
             _actions["sheetsync"] = BtnUpdateSheetList_Click;
