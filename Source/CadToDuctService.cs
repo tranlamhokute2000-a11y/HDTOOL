@@ -6224,7 +6224,7 @@ namespace HDTool
             return best;
         }
 
-        private static string DescribeSegment(CadDuctSegment s)
+        internal static string DescribeSegment(CadDuctSegment s)
         {
             return string.Format("{0} {1}x{2} dài {3:0}mm, tâm ({4:0}; {5:0})", s.IsRiser ? "ống trục đứng" : "ống",
                 (int)s.WidthMm, (int)s.HeightMm, s.IsRiser ? s.Length : s.StartPoint.DistanceTo(s.EndPoint) / MM_TO_FEET,
@@ -6232,8 +6232,12 @@ namespace HDTool
         }
 
         /// <summary>Ghi nhật ký lần dựng gần nhất (ghi đè) để biết chính xác đoạn nào Revit không dựng được và vì sao.</summary>
+        /// <summary>Các chỗ chưa dựng được ở lần dựng gần nhất (cửa sổ web hiện từng dòng).</summary>
+        internal static List<string> LastBuildProblems = new List<string>();
+
         private static string WriteBuildLog(List<CadDuctSegment> ducts, List<string> problems, List<string> fitPositions = null)
         {
+            LastBuildProblems = problems;
             try
             {
                 string folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HDTOOL", "Logs");

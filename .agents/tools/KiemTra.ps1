@@ -24,12 +24,12 @@ Write-Host "`n[1] Bien dich thu (khong tang Version)" -ForegroundColor Cyan
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $out = Join-Path $env:TEMP "HDTOOL_KiemTra.dll"
 $refs = @(
-  "/r:C:\Program Files\Autodesk\Revit 2024\RevitAPI.dll", "/r:C:\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll",
+  "/r:C:\Program Files\Autodesk\Revit 2024\RevitAPI.dll", "/r:C:\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll", "/r:C:\Program Files\Autodesk\Revit 2024\Microsoft.Web.WebView2.Core.dll", "/r:C:\Program Files\Autodesk\Revit 2024\Microsoft.Web.WebView2.WinForms.dll",
   "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Xaml.dll", "/r:System.Xml.dll",
   "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll",
   "/r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationCore.dll",
   "/r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll")
-$src = Get-ChildItem (Join-Path $root "Source\*.cs") | ForEach-Object { $_.FullName }
+$src = Get-ChildItem (Join-Path $root "Source\*.cs"), (Join-Path $root "SourceArt\*.cs") | ForEach-Object { $_.FullName }
 $res = & $csc /nologo /target:library /codepage:65001 /warn:4 "/out:$out" @refs @src
 $errs = @($res | Where-Object { $_ -match ': error ' })
 $wrns = @($res | Where-Object { $_ -match ': warning ' })

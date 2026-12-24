@@ -9,7 +9,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class GridHeadCommand : IExternalCommand
     {
-        private static GridHeadForm _instance = null;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -47,18 +46,7 @@ namespace HDTool
 
                 HDToolModelessHost.EnsureInitialized();
 
-                // Nếu Form đã mở -> đưa lên trước và cập nhật context
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    _instance.UpdateContext(uidoc);
-                    HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                // Mở Modeless Form 60 FPS (Người dùng thoải mái pan, zoom, click chọn trên Revit)
-                _instance = new GridHeadForm(uidoc);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
+                GridHeadWebForm.Open(uidoc, uiapp.MainWindowHandle);
 
                 return Result.Succeeded;
             }

@@ -10,7 +10,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class GlassWallCommand : IExternalCommand
     {
-        private static GlassWallForm _instance = null;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -33,16 +32,7 @@ namespace HDTool
 
                 HDToolModelessHost.EnsureInitialized();
 
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    _instance.UpdateContext(uidoc);
-                    HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                _instance = new GlassWallForm(uidoc);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
+                GlassWallWebForm.Open(uidoc, uiapp.MainWindowHandle);
                 return Result.Succeeded;
             }
             catch (Exception ex)

@@ -5,13 +5,13 @@ $root = Resolve-Path (Join-Path $PSScriptRoot "..\..\.."); $work = Join-Path $en
 New-Item -ItemType Directory -Force $out | Out-Null
 $dll = Join-Path $work "HDTOOL_KiemTra.dll"; $exe = Join-Path $work "KiemTraLo.exe"
 $src = @(Get-ChildItem "$root\Source\*.cs", "$root\SourceArt\*.cs" | ForEach-Object { $_.FullName })
-$ref = @("/r:$rv\RevitAPI.dll", "/r:$rv\RevitAPIUI.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Core.dll")
+$ref = @("/r:$rv\RevitAPI.dll", "/r:$rv\RevitAPIUI.dll", "/r:$rv\Microsoft.Web.WebView2.Core.dll", "/r:$rv\Microsoft.Web.WebView2.WinForms.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Core.dll")
 $e = & "$fw\csc.exe" /nologo /utf8output /target:library /platform:x64 "/out:$dll" $ref /r:System.Xaml.dll /r:System.Xml.dll /r:Microsoft.CSharp.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/r:$fw\WPF\PresentationCore.dll" "/r:$fw\WPF\WindowsBase.dll" "/r:$fw\WPF\PresentationFramework.dll" $src | Select-String ": error "
 if ($e) { $e | Select-Object -First 20; exit 1 }
 $e = & "$fw\csc.exe" /nologo /utf8output /target:winexe /platform:x64 "/out:$exe" "/r:$dll" $ref (Join-Path $PSScriptRoot "KiemTraLo.cs") | Select-String ": error "
 if ($e) { $e | Select-Object -First 20; exit 1 }
 $env:HDTOOL_MEM_DIR = Join-Path $work "mem"; $env:PATH = "$rv;$env:PATH"
 Remove-Item "$out\*" -ErrorAction SilentlyContinue
-$p = Start-Process -FilePath $exe -ArgumentList ('"' + $out + '"') -Wait -PassThru
+. (Join-Path $PSScriptRoot "..\ChayAn.ps1"); $p = Start-An $exe ('"' + $out + '"'); $p.WaitForExit()
 Get-ChildItem $out\*.txt | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
 Write-Host "Sai: $($p.ExitCode) - anh o $out"

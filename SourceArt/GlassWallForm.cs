@@ -105,7 +105,6 @@ namespace HDTool
         private HDToolButton btnBuild, btnSelect;
         private HDToolStepBar steps;
 
-        private static readonly string MemPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HDTOOL", "GlassWall.txt");
         private static readonly string[] Modes = new string[] { "Khoảng cách cố định (mm)", "Số ô chia đều", "Danh sách vị trí (mm)" };
 
         public GlassWallForm(UIDocument uidoc)
@@ -325,7 +324,7 @@ namespace HDTool
             WinForms.Label cvt = new WinForms.Label(); cvt.Text = "Mặt đứng xem trước  ·  bấm trái: đặt / bỏ cửa  ·  bấm phải: chọn loại cửa cho ô";
             cvt.Font = HDToolTheme.CardTitle; cvt.AutoSize = true; cvt.Anchor = AnchorStyles.Left; cvt.Margin = new Padding(13, 0, 0, 0);
             canvas = new GlassWallCanvas(); canvas.Dock = DockStyle.Fill; canvas.Margin = new Padding(0);
-            canvas.Doors = _doors; canvas.Span = _span; canvas.IsDouble = IsDoubleDoor; canvas.TargetOf = TargetOf;
+            canvas.Doors = _doors; canvas.Span = _span; canvas.IsDouble = GlassWallBuilder.IsDoubleDoor; canvas.TargetOf = TargetOf;
             cvl.Controls.Add(cvt, 0, 0); cvl.Controls.Add(canvas, 0, 1);
             cv.Controls.Add(cvl);
             work.Controls.Add(cv, 0, 0);
@@ -377,18 +376,18 @@ namespace HDTool
                 t.TextChanged += (s_, e_) => { if (!_filling) { SaveInputs(); Recalc(); } };
             cmbUMode.SelectedIndexChanged += (s_, e_) => ModeChanged(true);
             cmbVMode.SelectedIndexChanged += (s_, e_) => ModeChanged(false);
-            cmbCwt.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbCwt.SelectedItem != null) Remember("CWT", cmbCwt.SelectedItem.ToString()); };
-            cmbMul.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbMul.SelectedItem != null) Remember("MUL", cmbMul.SelectedItem.ToString()); };
-            cmbDoor.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbDoor.SelectedItem != null) Remember("DOOR", cmbDoor.SelectedItem.ToString()); };
-            cmbDoor2.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbDoor2.SelectedItem != null) Remember("DOOR2", cmbDoor2.SelectedItem.ToString()); };
+            cmbCwt.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbCwt.SelectedItem != null) GlassWallBuilder.Remember("CWT", cmbCwt.SelectedItem.ToString()); };
+            cmbMul.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbMul.SelectedItem != null) GlassWallBuilder.Remember("MUL", cmbMul.SelectedItem.ToString()); };
+            cmbDoor.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbDoor.SelectedItem != null) GlassWallBuilder.Remember("DOOR", cmbDoor.SelectedItem.ToString()); };
+            cmbDoor2.SelectedIndexChanged += (s_, e_) => { if (!_filling && cmbDoor2.SelectedItem != null) GlassWallBuilder.Remember("DOOR2", cmbDoor2.SelectedItem.ToString()); };
             cmbPlace.SelectedIndexChanged += (s_, e_) =>
             {
                 if (_filling) return;
-                Remember("PLACE", cmbPlace.SelectedIndex.ToString(CultureInfo.InvariantCulture));
-                if (cmbPlace.SelectedIndex > 0 && !_doorSyms.Any(s => IsDoubleDoor(SymName(s)))) LoadDoorFamilies(true);
+                GlassWallBuilder.Remember("PLACE", cmbPlace.SelectedIndex.ToString(CultureInfo.InvariantCulture));
+                if (cmbPlace.SelectedIndex > 0 && !_doorSyms.Any(s => GlassWallBuilder.IsDoubleDoor(GlassWallBuilder.SymName(s)))) LoadDoorFamilies(true);
             };
             bLoad.Click += (s_, e_) => LoadDoorFamilies(null);
-            swLen2.CheckedChanged += (s_, e_) => { if (!_filling) Remember("LEN2", swLen2.Checked ? "1" : "0"); };
+            swLen2.CheckedChanged += (s_, e_) => { if (!_filling) GlassWallBuilder.Remember("LEN2", swLen2.Checked ? "1" : "0"); };
             canvas.CellClicked += CellClicked;
             canvas.CellRightClicked += CellRightClicked;
             canvas.DimClicked += DimClicked;
@@ -427,37 +426,9 @@ namespace HDTool
         }
 
         // =============================== NHỚ LỰA CHỌN ===============================
-        private static Dictionary<string, string> LoadMem()
-        {
-            Dictionary<string, string> m = new Dictionary<string, string>();
-            try
-            {
-                if (File.Exists(MemPath))
-                    foreach (string l in File.ReadAllLines(MemPath, System.Text.Encoding.UTF8))
-                    {
-                        int i = l.IndexOf('='); if (i > 0) m[l.Substring(0, i)] = l.Substring(i + 1);
-                    }
-            }
-            catch { }
-            return m;
-        }
-
-        private static string Mem(string key, string def) { string v; return LoadMem().TryGetValue(key, out v) ? v : def; }
-
-        private static void Remember(string key, string val)
-        {
-            try
-            {
-                Dictionary<string, string> m = LoadMem(); m[key] = val ?? "";
-                Directory.CreateDirectory(Path.GetDirectoryName(MemPath));
-                File.WriteAllLines(MemPath, m.Select(kv => kv.Key + "=" + kv.Value).ToArray(), System.Text.Encoding.UTF8);
-            }
-            catch { }
-        }
-
         private static bool PickMem(ComboBox c, string key)
         {
-            string v = Mem(key, null);
+            string v = GlassWallBuilder.Mem(key, null);
             if (string.IsNullOrEmpty(v)) return false;
             int i = c.Items.IndexOf(v); if (i < 0) return false;
             c.SelectedIndex = i; return true;
@@ -468,27 +439,27 @@ namespace HDTool
             _filling = true;
             try
             {
-                txtL.Text = Mem("L", "7200"); txtH.Text = Mem("H", "3300"); txtB.Text = Mem("B", "0");
+                txtL.Text = GlassWallBuilder.Mem("L", "7200"); txtH.Text = GlassWallBuilder.Mem("H", "3300"); txtB.Text = GlassWallBuilder.Mem("B", "0");
                 int um, vm;
-                if (!int.TryParse(Mem("UM", "0"), out um) || um < 0 || um > 2) um = 0;
-                if (!int.TryParse(Mem("VM", "2"), out vm) || vm < 0 || vm > 2) vm = 2;
+                if (!int.TryParse(GlassWallBuilder.Mem("UM", "0"), out um) || um < 0 || um > 2) um = 0;
+                if (!int.TryParse(GlassWallBuilder.Mem("VM", "2"), out vm) || vm < 0 || vm > 2) vm = 2;
                 cmbUMode.SelectedIndex = um; cmbVMode.SelectedIndex = vm;
-                txtU.Text = Mem("UV", "1200"); txtV.Text = Mem("VV", "2400");
-                swLen2.Checked = Mem("LEN2", "0") == "1";
-                int pl; if (!int.TryParse(Mem("PLACE", "0"), out pl) || pl < 0 || pl > 2) pl = 0;
+                txtU.Text = GlassWallBuilder.Mem("UV", "1200"); txtV.Text = GlassWallBuilder.Mem("VV", "2400");
+                swLen2.Checked = GlassWallBuilder.Mem("LEN2", "0") == "1";
+                int pl; if (!int.TryParse(GlassWallBuilder.Mem("PLACE", "0"), out pl) || pl < 0 || pl > 2) pl = 0;
                 cmbPlace.SelectedIndex = pl;
                 _doors.Clear(); _span.Clear();
-                foreach (string part in Mem("DOORS", "").Split(new string[] { ";;" }, StringSplitOptions.RemoveEmptyEntries))
+                foreach (string part in GlassWallBuilder.Mem("DOORS", "").Split(new string[] { ";;" }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     int i = part.IndexOf('>'); if (i > 0) _doors[part.Substring(0, i)] = part.Substring(i + 1);
                 }
-                foreach (string k in Mem("SPANS", "").Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                foreach (string k in GlassWallBuilder.Mem("SPANS", "").Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
                     if (_doors.ContainsKey(k)) _span[k] = 2;
                 // Loại cửa nhớ từ lần trước không còn trong dự án -> đổi sang loại mặc định tương ứng (hoặc bỏ)
                 foreach (string k in _doors.Keys.ToList())
                 {
                     if (cmbDoor.Items.Contains(_doors[k])) continue;
-                    ComboBox src = (_span.ContainsKey(k) || IsDoubleDoor(_doors[k])) ? cmbDoor2 : cmbDoor;
+                    ComboBox src = (_span.ContainsKey(k) || GlassWallBuilder.IsDoubleDoor(_doors[k])) ? cmbDoor2 : cmbDoor;
                     if (src.SelectedItem != null) _doors[k] = src.SelectedItem.ToString(); else { _doors.Remove(k); _span.Remove(k); }
                 }
                 SetHints();
@@ -498,15 +469,15 @@ namespace HDTool
 
         private void SaveInputs()
         {
-            Remember("L", txtL.Text.Trim()); Remember("H", txtH.Text.Trim()); Remember("B", txtB.Text.Trim());
-            Remember("UV", txtU.Text.Trim()); Remember("VV", txtV.Text.Trim());
+            GlassWallBuilder.Remember("L", txtL.Text.Trim()); GlassWallBuilder.Remember("H", txtH.Text.Trim()); GlassWallBuilder.Remember("B", txtB.Text.Trim());
+            GlassWallBuilder.Remember("UV", txtU.Text.Trim()); GlassWallBuilder.Remember("VV", txtV.Text.Trim());
         }
 
         private void SaveDoors()
         {
             foreach (string k in _span.Keys.ToList()) if (!_doors.ContainsKey(k) || _span[k] < 2) _span.Remove(k);
-            Remember("DOORS", string.Join(";;", _doors.Select(kv => kv.Key + ">" + kv.Value).ToArray()));
-            Remember("SPANS", string.Join(";", _span.Keys.ToArray()));
+            GlassWallBuilder.Remember("DOORS", string.Join(";;", _doors.Select(kv => kv.Key + ">" + kv.Value).ToArray()));
+            GlassWallBuilder.Remember("SPANS", string.Join(";", _span.Keys.ToArray()));
         }
 
         private int SpanOf(string k) { int s; return k != null && _span.TryGetValue(k, out s) ? s : 1; }
@@ -524,7 +495,7 @@ namespace HDTool
         {
             GlassWallTarget t = new GlassWallTarget(); t.J = j; t.I = i; t.Span = 1;
             string o = OwnerOf(i, j);
-            if (o != null) { int oi, oj; ParseKey(o, out oi, out oj); t.I = oi; t.Span = SpanOf(o); t.Exist = true; return t; }
+            if (o != null) { int oi, oj; GlassWallBuilder.ParseKey(o, out oi, out oj); t.I = oi; t.Span = SpanOf(o); t.Exist = true; return t; }
             if (cmbPlace.SelectedIndex == 2)
             {
                 int nc = Math.Max(0, _xs.Count - 1);
@@ -544,7 +515,7 @@ namespace HDTool
             _filling = true;
             t.Text = m == 0 ? (u ? "1200" : "1100") : m == 1 ? (u ? "6" : "3") : (u ? "1200; 2400; 3600" : "2400");
             _filling = false;
-            Remember(u ? "UM" : "VM", m.ToString(CultureInfo.InvariantCulture));
+            GlassWallBuilder.Remember(u ? "UM" : "VM", m.ToString(CultureInfo.InvariantCulture));
             SaveInputs(); SetHints(); Recalc();
         }
 
@@ -633,7 +604,7 @@ namespace HDTool
             (u ? cmbUMode : cmbVMode).SelectedIndex = 2;
             (u ? txtU : txtV).Text = list;
             _filling = false;
-            Remember(u ? "UM" : "VM", "2");
+            GlassWallBuilder.Remember(u ? "UM" : "VM", "2");
             SaveInputs(); SetHints(); Recalc();
             SetStatus((u ? "Rộng ô " : "Cao hàng ") + (idx + 1) + " = " + Mm(v) + " mm (" + (idx < n - 1 ? "ô kế tiếp" : "ô trước") + " tự bù, giữ tổng). Kiểu chia chuyển sang danh sách vị trí.", false);
         }
@@ -652,31 +623,6 @@ namespace HDTool
         }
 
         // =============================== DỮ LIỆU REVIT ===============================
-        private static string SymName(FamilySymbol s) { return s.FamilyName + " : " + s.Name; }
-        private static string MulName(MullionType m) { return m.FamilyName + " : " + m.Name; }
-
-        private static bool CatIs(FamilySymbol s, BuiltInCategory c)
-        {
-            return s.Category != null && s.Category.Id.Equals(new ElementId(c));
-        }
-
-        /// <summary>Loại đặt được vào ô Curtain Wall: cửa / cửa sổ / panel family có sẵn trong dự án (Door-Curtain-Wall, Dbl Glass, Spider Panel...).</summary>
-        private static bool IsCurtainDoor(FamilySymbol s)
-        {
-            bool door = CatIs(s, BuiltInCategory.OST_Doors), panel = CatIs(s, BuiltInCategory.OST_CurtainWallPanels), win = CatIs(s, BuiltInCategory.OST_Windows);
-            if (!door && !panel && !win) return false;
-            try { if (s.Family != null && s.Family.IsCurtainPanelFamily) return true; } catch { }
-            if (panel) return true;
-            string n = (s.FamilyName ?? "").ToUpperInvariant();
-            return n.Contains("CURTAIN") || n.Contains("STOREFRONT");
-        }
-
-        private bool IsDoubleDoor(string name)
-        {
-            string n = (name ?? "").ToUpperInvariant();
-            return n.Contains("DOUBLE") || n.Contains("2 CÁNH") || n.Contains("HAI CÁNH") || n.Contains("DBL");
-        }
-
         private void LoadRevitData()
         {
             _filling = true;
@@ -686,28 +632,28 @@ namespace HDTool
                     .Where(t => t.Kind == WallKind.Curtain && !t.Name.StartsWith("HDTOOL", StringComparison.OrdinalIgnoreCase)).OrderBy(t => t.Name).ToList();
                 if (_cwTypes.Count == 0)
                     _cwTypes = new FilteredElementCollector(_doc).OfClass(typeof(WallType)).Cast<WallType>().Where(t => t.Kind == WallKind.Curtain).OrderBy(t => t.Name).ToList();
-                _mulTypes = new FilteredElementCollector(_doc).OfClass(typeof(MullionType)).Cast<MullionType>().OrderBy(m => MulName(m)).ToList();
+                _mulTypes = new FilteredElementCollector(_doc).OfClass(typeof(MullionType)).Cast<MullionType>().OrderBy(m => GlassWallBuilder.MulName(m)).ToList();
                 _doorSyms = new FilteredElementCollector(_doc).OfClass(typeof(FamilySymbol)).Cast<FamilySymbol>()
-                    .Where(IsCurtainDoor).OrderBy(s => SymName(s)).ToList();
+                    .Where(GlassWallBuilder.IsCurtainDoor).OrderBy(s => GlassWallBuilder.SymName(s)).ToList();
 
                 cmbCwt.Items.Clear(); foreach (WallType t in _cwTypes) cmbCwt.Items.Add(t.Name);
                 if (!PickMem(cmbCwt, "CWT") && cmbCwt.Items.Count > 0) cmbCwt.SelectedIndex = 0;
-                cmbMul.Items.Clear(); foreach (MullionType m in _mulTypes) cmbMul.Items.Add(MulName(m));
+                cmbMul.Items.Clear(); foreach (MullionType m in _mulTypes) cmbMul.Items.Add(GlassWallBuilder.MulName(m));
                 if (!PickMem(cmbMul, "MUL") && cmbMul.Items.Count > 0)
                 {
-                    int i = _mulTypes.FindIndex(m => MulName(m).ToUpperInvariant().Contains("RECTANGULAR"));
+                    int i = _mulTypes.FindIndex(m => GlassWallBuilder.MulName(m).ToUpperInvariant().Contains("RECTANGULAR"));
                     cmbMul.SelectedIndex = Math.Max(0, i);
                 }
                 cmbDoor.Items.Clear(); cmbDoor2.Items.Clear(); colDoor.Items.Clear();
-                foreach (FamilySymbol s in _doorSyms) { cmbDoor.Items.Add(SymName(s)); cmbDoor2.Items.Add(SymName(s)); colDoor.Items.Add(SymName(s)); }
+                foreach (FamilySymbol s in _doorSyms) { cmbDoor.Items.Add(GlassWallBuilder.SymName(s)); cmbDoor2.Items.Add(GlassWallBuilder.SymName(s)); colDoor.Items.Add(GlassWallBuilder.SymName(s)); }
                 if (!PickMem(cmbDoor, "DOOR") && cmbDoor.Items.Count > 0)
                 {
-                    int i = _doorSyms.FindIndex(s => !IsDoubleDoor(SymName(s)));
+                    int i = _doorSyms.FindIndex(s => !GlassWallBuilder.IsDoubleDoor(GlassWallBuilder.SymName(s)));
                     cmbDoor.SelectedIndex = Math.Max(0, i);
                 }
                 if (!PickMem(cmbDoor2, "DOOR2") && cmbDoor2.Items.Count > 0)
                 {
-                    int i = _doorSyms.FindIndex(s => IsDoubleDoor(SymName(s)));
+                    int i = _doorSyms.FindIndex(s => GlassWallBuilder.IsDoubleDoor(GlassWallBuilder.SymName(s)));
                     cmbDoor2.SelectedIndex = Math.Max(0, i);
                 }
                 // Ô cửa nhớ từ lần trước mà loại cửa không còn trong dự án -> đổi sang loại mặc định
@@ -744,19 +690,12 @@ namespace HDTool
             foreach (string k in _doors.Keys.ToList())
             {
                 int i, j;
-                if (!ParseKey(k, out i, out j) || i + SpanOf(k) > nc || j >= nr) { _doors.Remove(k); _span.Remove(k); changed = true; }
+                if (!GlassWallBuilder.ParseKey(k, out i, out j) || i + SpanOf(k) > nc || j >= nr) { _doors.Remove(k); _span.Remove(k); changed = true; }
             }
             if (changed) SaveDoors();
             canvas.Xs = _xs; canvas.Zs = _zs; canvas.Invalidate();
             FillGrid();
             UpdateStatus();
-        }
-
-        private static bool ParseKey(string k, out int i, out int j)
-        {
-            i = j = -1;
-            string[] p = (k ?? "").Split(',');
-            return p.Length == 2 && int.TryParse(p[0], out i) && int.TryParse(p[1], out j) && i >= 0 && j >= 0;
         }
 
         private void FillGrid()
@@ -767,11 +706,11 @@ namespace HDTool
                 HashSet<string> sel = new HashSet<string>();
                 foreach (DataGridViewRow r in grid.SelectedRows) if (r.Tag is string) sel.Add((string)r.Tag);
                 grid.Rows.Clear();
-                foreach (string k in _doors.Keys.OrderBy(k => { int i, j; ParseKey(k, out i, out j); return j * 10000 + i; }))
+                foreach (string k in _doors.Keys.OrderBy(k => { int i, j; GlassWallBuilder.ParseKey(k, out i, out j); return j * 10000 + i; }))
                 {
-                    int i, j; ParseKey(k, out i, out j);
+                    int i, j; GlassWallBuilder.ParseKey(k, out i, out j);
                     int sp = SpanOf(k);
-                    bool dbl = IsDoubleDoor(_doors[k]);
+                    bool dbl = GlassWallBuilder.IsDoubleDoor(_doors[k]);
                     double w = _xs[i + sp] - _xs[i], h = _zs[j + 1] - _zs[j];
                     string note = j > 0 ? "Ô không sát sàn"
                         : sp == 2 && !dbl ? "Gộp 2 ô nhưng chọn cửa 1 cánh"
@@ -853,7 +792,7 @@ namespace HDTool
             {
                 Action<int> merge = a =>
                 {
-                    string door = cur != null && IsDoubleDoor(cur) ? cur : cmbDoor2.SelectedItem != null ? cmbDoor2.SelectedItem.ToString() : cur;
+                    string door = cur != null && GlassWallBuilder.IsDoubleDoor(cur) ? cur : cmbDoor2.SelectedItem != null ? cmbDoor2.SelectedItem.ToString() : cur;
                     if (door == null) { SetStatus("Dự án chưa có cửa Curtain Wall 2 cánh. Bấm [Nạp Cửa Kính Từ Thư Viện / File .rfa] ở thẻ 4.", true); return; }
                     if (o != null) { _doors.Remove(o); _span.Remove(o); }
                     string k = a + "," + j; _doors[k] = door; _span[k] = 2; Changed();
@@ -900,7 +839,7 @@ namespace HDTool
             (u ? cmbUMode : cmbVMode).SelectedIndex = 2;
             (u ? txtU : txtV).Text = list;
             _filling = false;
-            Remember(u ? "UM" : "VM", "2");
+            GlassWallBuilder.Remember(u ? "UM" : "VM", "2");
             SaveInputs(); SetHints(); Recalc();
         }
 
@@ -912,7 +851,7 @@ namespace HDTool
             foreach (KeyValuePair<string, string> kv in _doors)
             {
                 int i, j;
-                if (!ParseKey(kv.Key, out i, out j)) continue;
+                if (!GlassWallBuilder.ParseKey(kv.Key, out i, out j)) continue;
                 int s = SpanOf(kv.Key);
                 int[] r = map(u ? i : j, u ? s : 1);
                 if (r == null) continue;
@@ -986,28 +925,6 @@ namespace HDTool
         }
 
         // =============================== NẠP FAMILY CỬA ===============================
-        private class LoadOpts : IFamilyLoadOptions
-        {
-            public bool OnFamilyFound(bool familyInUse, out bool overwriteParameterValues) { overwriteParameterValues = false; return true; }
-            public bool OnSharedFamilyFound(Family sharedFamily, bool familyInUse, out FamilySource source, out bool overwriteParameterValues)
-            { source = FamilySource.Family; overwriteParameterValues = false; return true; }
-        }
-
-        private static void FindRfa(string dir, List<string> found, int depth)
-        {
-            if (depth > 8 || found.Count > 40) return;
-            try
-            {
-                foreach (string f in Directory.GetFiles(dir, "*.rfa"))
-                {
-                    string n = Path.GetFileNameWithoutExtension(f).ToUpperInvariant().Replace('_', '-').Replace(' ', '-');
-                    if (n.Contains("CURTAIN-WALL") && n.Contains("DOOR")) found.Add(f);
-                }
-                foreach (string d in Directory.GetDirectories(dir)) FindRfa(d, found, depth + 1);
-            }
-            catch { }
-        }
-
         /// <summary>
         /// Nạp cửa Curtain Wall: tìm Door-Curtain-Wall-*.rfa trong thư viện Revit (ProgramData\Autodesk\RVT *\Libraries),
         /// %APPDATA%\HDTOOL\Families và thư mục .rfa đã chọn lần trước; không thấy thì cho chọn file .rfa.
@@ -1016,21 +933,8 @@ namespace HDTool
         private void LoadDoorFamilies(bool? wantDouble)
         {
             if (_busy) return;
-            List<string> roots = new List<string>();
-            try { foreach (string d in Directory.GetDirectories(@"C:\ProgramData\Autodesk", "RVT *")) roots.Add(Path.Combine(d, "Libraries")); } catch { }
-            roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HDTOOL", "Families"));
-            string last = Mem("RFA_DIR", null); if (!string.IsNullOrEmpty(last)) roots.Add(last);
-            List<string> found = new List<string>();
-            foreach (string r in roots) if (Directory.Exists(r)) FindRfa(r, found, 0);
-            bool metric = true;
-            try { metric = _doc.DisplayUnitSystem == DisplayUnit.METRIC; } catch { }
-            HashSet<string> have = new HashSet<string>(_doorSyms.Select(s => s.FamilyName.ToUpperInvariant()));
-            List<string> pick = found
-                .Where(f => !have.Contains(Path.GetFileNameWithoutExtension(f).ToUpperInvariant()))
-                .Where(f => wantDouble == null || IsDoubleDoor(Path.GetFileName(f)) == wantDouble.Value)
-                .GroupBy(f => Path.GetFileNameWithoutExtension(f).ToUpperInvariant().TrimStart('M', '_'))
-                .Select(g => g.OrderBy(f => (Path.GetFileName(f).StartsWith("M_", StringComparison.OrdinalIgnoreCase) == metric) ? 0 : 1).First())
-                .ToList();
+            string last = GlassWallBuilder.Mem("RFA_DIR", null);
+            List<string> pick = new GlassWallBuilder(_doc).Library(wantDouble, _doorSyms);
             if (pick.Count == 0)
             {
                 using (OpenFileDialog dlg = new OpenFileDialog())
@@ -1041,7 +945,7 @@ namespace HDTool
                     SetStatus("Thư viện Revit trên máy không có cửa Curtain Wall" + (wantDouble == true ? " 2 cánh" : "") + ". Chọn file .rfa.", true);
                     if (dlg.ShowDialog(this) != DialogResult.OK || dlg.FileNames.Length == 0) { UpdateStatus(); return; }
                     pick = dlg.FileNames.ToList();
-                    Remember("RFA_DIR", Path.GetDirectoryName(pick[0]));
+                    GlassWallBuilder.Remember("RFA_DIR", Path.GetDirectoryName(pick[0]));
                 }
             }
             List<string> files = pick;
@@ -1051,29 +955,7 @@ namespace HDTool
                 List<string> ok = new List<string>(), bad = new List<string>();
                 try
                 {
-                    using (Transaction t = new Transaction(_doc, "HDTOOL - Nạp cửa kính"))
-                    {
-                        t.Start();
-                        foreach (string f in files)
-                        {
-                            Family fam = null;
-                            try { _doc.LoadFamily(f, new LoadOpts(), out fam); } catch { }
-                            if (fam == null)
-                            {
-                                string n = Path.GetFileNameWithoutExtension(f);
-                                fam = new FilteredElementCollector(_doc).OfClass(typeof(Family)).Cast<Family>().FirstOrDefault(x => x.Name == n);
-                            }
-                            bool cw = false;
-                            if (fam != null)
-                                foreach (ElementId sid in fam.GetFamilySymbolIds())
-                                {
-                                    FamilySymbol s = _doc.GetElement(sid) as FamilySymbol;
-                                    if (s != null && IsCurtainDoor(s)) cw = true;
-                                }
-                            (cw ? ok : bad).Add(Path.GetFileName(f));
-                        }
-                        t.Commit();
-                    }
+                    new GlassWallBuilder(_doc).Load(files, ok, bad);
                 }
                 catch (Exception ex) { bad.Add(ex.Message); }
                 Ui(() =>
@@ -1082,7 +964,7 @@ namespace HDTool
                     LoadRevitData();
                     if (wantDouble == true && cmbDoor2.Items.Count > 0)
                     {
-                        int i = _doorSyms.FindIndex(s => IsDoubleDoor(SymName(s)));
+                        int i = _doorSyms.FindIndex(s => GlassWallBuilder.IsDoubleDoor(GlassWallBuilder.SymName(s)));
                         if (i >= 0) cmbDoor2.SelectedIndex = i;
                     }
                     FillGrid(); UpdateStatus();
@@ -1241,103 +1123,6 @@ namespace HDTool
         }
 
         // =============================== DỰNG ===============================
-        private class WarnSwallower : IFailuresPreprocessor
-        {
-            public FailureProcessingResult PreprocessFailures(FailuresAccessor a)
-            {
-                foreach (FailureMessageAccessor f in a.GetFailureMessages())
-                    if (f.GetSeverity() == FailureSeverity.Warning) a.DeleteWarning(f);
-                return FailureProcessingResult.Continue;
-            }
-        }
-
-        private static Parameter Bip(Element e, string name)
-        {
-            BuiltInParameter b;
-            if (Enum.TryParse(name, out b)) { try { return e.get_Parameter(b); } catch { } }
-            return null;
-        }
-
-        private static void SetInt(Element e, string bip, string uiName, int v)
-        {
-            Parameter p = Bip(e, bip);
-            if (p == null && uiName != null) p = e.LookupParameter(uiName);
-            if (p != null && !p.IsReadOnly) { try { p.Set(v); } catch { } }
-        }
-
-        private static void SetId(Element e, string bip, ElementId id)
-        {
-            Parameter p = Bip(e, bip);
-            if (p != null && !p.IsReadOnly) { try { p.Set(id); } catch { } }
-        }
-
-        private WallType EnsureType(WallType baseType, MullionType mul)
-        {
-            string name = "HDTOOL Vách Kính - " + baseType.Name + " - " + (mul != null ? mul.Name : "Không đố");
-            WallType wt = new FilteredElementCollector(_doc).OfClass(typeof(WallType)).Cast<WallType>().FirstOrDefault(t => t.Name == name);
-            if (wt == null) wt = baseType.Duplicate(name) as WallType;
-            SetInt(wt, "SPACING_LAYOUT_VERT", null, 0);
-            SetInt(wt, "SPACING_LAYOUT_HORIZ", null, 0);
-            SetInt(wt, "ALLOW_AUTO_EMBED", "Automatically Embed", 1);
-            ElementId mid = mul != null ? mul.Id : ElementId.InvalidElementId;
-            foreach (string b in new string[] { "AUTO_MULLION_INTERIOR_GRID1", "AUTO_MULLION_INTERIOR_GRID2", "AUTO_MULLION_BORDER1_GRID1",
-                "AUTO_MULLION_BORDER2_GRID1", "AUTO_MULLION_BORDER1_GRID2", "AUTO_MULLION_BORDER2_GRID2" })
-                SetId(wt, b, mid);
-            return wt;
-        }
-
-        private static bool IsVertical(CurtainGridLine gl)
-        {
-            Curve c = gl.FullCurve;
-            XYZ d = (c.GetEndPoint(1) - c.GetEndPoint(0)).Normalize();
-            return Math.Abs(d.Z) > 0.9;
-        }
-
-        /// <summary>Thêm đường lưới đứng / ngang; tự dò cờ U/V của Revit (kiểm tra phương đường vừa tạo).</summary>
-        private CurtainGridLine AddLine(CurtainGrid cg, XYZ pt, bool wantVertical, ref int vertFlag)
-        {
-            bool flag = vertFlag < 0 ? !wantVertical : (vertFlag == 1) == wantVertical;
-            CurtainGridLine gl = cg.AddGridLine(flag, pt, false);
-            if (gl != null && vertFlag < 0)
-            {
-                bool v = IsVertical(gl);
-                if (v == wantVertical) vertFlag = (flag == wantVertical) ? 1 : 0;
-                else
-                {
-                    _doc.Delete(gl.Id);
-                    gl = cg.AddGridLine(!flag, pt, false);
-                    vertFlag = (!flag == wantVertical) ? 1 : 0;
-                }
-            }
-            return gl;
-        }
-
-        private void EnsureMullions(CurtainGrid cg, MullionType mul)
-        {
-            if (mul == null) return;
-            List<XYZ> mids = new List<XYZ>();
-            foreach (ElementId id in cg.GetMullionIds())
-            {
-                Mullion m = _doc.GetElement(id) as Mullion;
-                Curve c = m != null ? m.LocationCurve : null;
-                if (c != null) mids.Add(c.Evaluate(0.5, true));
-            }
-            List<ElementId> lines = new List<ElementId>(cg.GetUGridLineIds()); lines.AddRange(cg.GetVGridLineIds());
-            foreach (ElementId id in lines)
-            {
-                CurtainGridLine gl = _doc.GetElement(id) as CurtainGridLine;
-                if (gl == null) continue;
-                Curve full = gl.FullCurve;
-                if (mids.Any(p => full.Distance(p) < 0.01)) continue;
-                try
-                {
-                    CurveArray segs = gl.AllSegmentCurves;
-                    if (segs != null && segs.Size > 0) gl.AddMullions(segs.get_Item(0), mul, false);
-                }
-                catch { }
-            }
-        }
-
         private void Build()
         {
             if (_busy) return;
@@ -1355,123 +1140,17 @@ namespace HDTool
             Dictionary<string, FamilySymbol> doors = new Dictionary<string, FamilySymbol>();
             foreach (KeyValuePair<string, string> kv in _doors)
             {
-                FamilySymbol s = _doorSyms.FirstOrDefault(x => SymName(x) == kv.Value);
+                FamilySymbol s = _doorSyms.FirstOrDefault(x => GlassWallBuilder.SymName(x) == kv.Value);
                 if (s != null) doors[kv.Key] = s;
             }
             Dictionary<string, int> spans = new Dictionary<string, int>(_span);
             XYZ start = _place == 2 ? _p1 + _dir * ((_hostLen - L) / 2 / MM) : _p1;
             XYZ dir = _dir; ElementId levelId = _levelId, hostId = _place == 2 ? _hostId : ElementId.InvalidElementId;
-            double Lf = L / MM, Hf = H / MM, Bf = B / MM;
 
             _busy = true; btnBuild.Enabled = false; SetStatus("Đang dựng vách kính trong Revit...", false);
             HDToolModelessHost.Run(uiapp =>
             {
-                string msg = null; bool warn = false; ElementId built = ElementId.InvalidElementId;
-                try
-                {
-                    using (Transaction t = new Transaction(_doc, "HDTOOL - Dựng vách kính"))
-                    {
-                        t.Start();
-                        FailureHandlingOptions fo = t.GetFailureHandlingOptions(); fo.SetFailuresPreprocessor(new WarnSwallower()); t.SetFailureHandlingOptions(fo);
-
-                        WallType wt = EnsureType(baseType, mul);
-                        Level lv = _doc.GetElement(levelId) as Level;
-                        double z0 = lv != null ? lv.ProjectElevation : 0;
-                        XYZ a = new XYZ(start.X, start.Y, z0);
-                        Line line = Line.CreateBound(a, a + dir * Lf);
-                        Wall w = Wall.Create(_doc, line, wt.Id, levelId, Hf, Bf, false, false);
-                        _doc.Regenerate();
-                        CurtainGrid cg = w.CurtainGrid;
-                        if (cg == null) throw new Exception("Loại tường đã chọn không phải Curtain Wall.");
-                        BoundingBoxXYZ bb = w.get_BoundingBox(null);
-                        double zb = bb != null ? bb.Min.Z : z0 + Bf;
-
-                        int vertFlag = -1, nU = 0, nV = 0, fail = 0;
-                        for (int i = 1; i < xs.Count - 1; i++)
-                        {
-                            try { if (AddLine(cg, a + dir * (xs[i] / MM) + XYZ.BasisZ * (zb - a.Z + Hf / 2), true, ref vertFlag) != null) nU++; else fail++; }
-                            catch { fail++; }
-                        }
-                        for (int j = 1; j < zs.Count - 1; j++)
-                        {
-                            try { if (AddLine(cg, a + dir * (Lf / 2) + XYZ.BasisZ * (zb - a.Z + zs[j] / MM), false, ref vertFlag) != null) nV++; else fail++; }
-                            catch { fail++; }
-                        }
-                        _doc.Regenerate();
-                        EnsureMullions(cg, mul);
-                        _doc.Regenerate();
-
-                        // Cửa 2 cánh gộp 2 ô: bỏ đoạn lưới đứng (và đố) giữa 2 ô ở hàng đó -> 2 Panel nhập làm 1
-                        int mergeFail = 0;
-                        foreach (KeyValuePair<string, int> sp in spans)
-                        {
-                            int i, j;
-                            if (sp.Value != 2 || !doors.ContainsKey(sp.Key) || !ParseKey(sp.Key, out i, out j) || i + 2 >= xs.Count) continue;
-                            if (!RemoveSegment(cg, a, dir, zb, xs[i + 1], (zs[j] + zs[j + 1]) / 2)) mergeFail++;
-                        }
-                        if (spans.Count > 0) _doc.Regenerate();
-
-                        // Ánh xạ Panel -> cửa: tâm Panel trùng tâm vùng cửa (dọc vách + cao độ) thì thay bằng cửa đi
-                        int nd = 0, ndFail = 0;
-                        List<KeyValuePair<ElementId, FamilySymbol>> todo = new List<KeyValuePair<ElementId, FamilySymbol>>();
-                        List<KeyValuePair<ElementId, double[]>> pcs = new List<KeyValuePair<ElementId, double[]>>();
-                        foreach (ElementId pid in cg.GetPanelIds())
-                        {
-                            Element pe = _doc.GetElement(pid);
-                            BoundingBoxXYZ pb = pe != null ? pe.get_BoundingBox(null) : null;
-                            if (pb == null) continue;
-                            XYZ c = (pb.Min + pb.Max) / 2;
-                            pcs.Add(new KeyValuePair<ElementId, double[]>(pid, new double[] { new XYZ(c.X - a.X, c.Y - a.Y, 0).DotProduct(dir) * MM, (c.Z - zb) * MM }));
-                        }
-                        foreach (KeyValuePair<string, FamilySymbol> d in doors)
-                        {
-                            int i, j; if (!ParseKey(d.Key, out i, out j)) continue;
-                            int sn; if (!spans.TryGetValue(d.Key, out sn)) sn = 1;
-                            if (i + sn >= xs.Count || j + 1 >= zs.Count) continue;
-                            double cx = (xs[i] + xs[i + sn]) / 2, cz = (zs[j] + zs[j + 1]) / 2;
-                            double tol = Math.Min(xs[i + 1] - xs[i], zs[j + 1] - zs[j]) / 3;
-                            ElementId best = null; double bd = double.MaxValue;
-                            foreach (KeyValuePair<ElementId, double[]> p in pcs)
-                            {
-                                double dd = Math.Max(Math.Abs(p.Value[0] - cx), Math.Abs(p.Value[1] - cz));
-                                if (dd < tol && dd < bd) { bd = dd; best = p.Key; }
-                            }
-                            if (best != null) todo.Add(new KeyValuePair<ElementId, FamilySymbol>(best, d.Value));
-                        }
-                        foreach (KeyValuePair<ElementId, FamilySymbol> kv in todo)
-                        {
-                            try
-                            {
-                                if (!kv.Value.IsActive) { kv.Value.Activate(); _doc.Regenerate(); }
-                                Element pe = _doc.GetElement(kv.Key);
-                                try { pe.Pinned = false; } catch { }
-                                pe.ChangeTypeId(kv.Value.Id);
-                                nd++;
-                            }
-                            catch { ndFail++; }
-                        }
-                        _doc.Regenerate();
-
-                        string embed = "";
-                        if (hostId != ElementId.InvalidElementId)
-                        {
-                            Wall host = _doc.GetElement(hostId) as Wall;
-                            bool ok = false;
-                            try { ok = host != null && host.FindInserts(true, false, true, true).Contains(w.Id); } catch { }
-                            embed = ok ? " · đã khoét vào tường" : " · Revit chưa tự khoét tường (kiểm tra lại tường chủ)";
-                            if (!ok) warn = true;
-                        }
-                        t.Commit();
-                        built = w.Id;
-                        int nMerge = spans.Count(x => x.Value == 2 && doors.ContainsKey(x.Key)) - mergeFail;
-                        int bad = fail + ndFail + (doors.Count - todo.Count);
-                        msg = string.Format("Đã dựng vách kính Id {0}: {1} đố đứng, {2} đố ngang, {3} cửa đi{4}{5}{6}", w.Id, nU, nV, nd,
-                            nMerge > 0 ? " (" + nMerge + " cửa gộp 2 ô)" : "", embed,
-                            (bad > 0 ? " · " + bad + " mục không dựng được" : "") + (mergeFail > 0 ? " · " + mergeFail + " chỗ không bỏ được đố giữa" : ""));
-                        if (bad + mergeFail > 0) warn = true;
-                    }
-                }
-                catch (Exception ex) { msg = "Lỗi dựng vách kính: " + ex.Message; warn = true; }
+                bool warn; ElementId built; string msg = new GlassWallBuilder(_doc).Create(baseType, mul, xs, zs, doors, spans, start, dir, levelId, hostId, L, H, B, out warn, out built);
                 ElementId bid = built;
                 Ui(() =>
                 {
@@ -1482,39 +1161,6 @@ namespace HDTool
             });
         }
 
-        /// <summary>
-        /// Bỏ đoạn lưới đứng tại vị trí xMm (dọc vách) ở hàng có cao độ giữa zMidMm: xóa đố trên đoạn đó rồi RemoveSegment,
-        /// để 2 ô 2 bên nhập thành 1 Panel (cho cửa 2 cánh gộp 2 ô).
-        /// </summary>
-        private bool RemoveSegment(CurtainGrid cg, XYZ a, XYZ dir, double zb, double xMm, double zMidMm)
-        {
-            List<ElementId> ids = new List<ElementId>(cg.GetUGridLineIds()); ids.AddRange(cg.GetVGridLineIds());
-            foreach (ElementId id in ids)
-            {
-                CurtainGridLine gl = _doc.GetElement(id) as CurtainGridLine;
-                if (gl == null || !IsVertical(gl)) continue;
-                XYZ p0 = gl.FullCurve.GetEndPoint(0);
-                if (Math.Abs(new XYZ(p0.X - a.X, p0.Y - a.Y, 0).DotProduct(dir) * MM - xMm) > 5) continue;
-                CurveArray segs = gl.ExistingSegmentCurves;
-                if (segs == null) return false;
-                foreach (Curve seg in segs)
-                {
-                    double z0 = (Math.Min(seg.GetEndPoint(0).Z, seg.GetEndPoint(1).Z) - zb) * MM, z1 = (Math.Max(seg.GetEndPoint(0).Z, seg.GetEndPoint(1).Z) - zb) * MM;
-                    if (zMidMm < z0 || zMidMm > z1) continue;
-                    // Xóa đố nằm trên đoạn này trước
-                    foreach (ElementId mid in cg.GetMullionIds())
-                    {
-                        Mullion mu = _doc.GetElement(mid) as Mullion;
-                        Curve mc = mu != null ? mu.LocationCurve : null;
-                        if (mc == null || seg.Distance(mc.Evaluate(0.5, true)) > 0.01) continue;
-                        try { mu.Pinned = false; _doc.Delete(mid); } catch { }
-                    }
-                    try { gl.RemoveSegment(seg); return true; } catch { return false; }
-                }
-                return false;
-            }
-            return false;
-        }
     }
 
     /// <summary>Vùng sẽ đặt / bỏ khi bấm trái: ô đầu (I, J), số ô gộp, đã có cửa, bị chặn (ô bên cạnh đã có cửa).</summary>

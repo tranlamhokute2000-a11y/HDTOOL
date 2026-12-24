@@ -13,8 +13,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class ExportCadCommand : IExternalCommand
     {
-        private static ExportCadOptionsForm _instance = null;
-
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -41,21 +39,7 @@ namespace HDTool
                     return Result.Cancelled;
                 }
 
-                Document doc = uidoc.Document;
-                HDToolModelessHost.EnsureInitialized();
-
-                // Nếu Form Xuất CAD & Quy Đổi Layer MEP đã mở -> Kích hoạt đưa lên trước
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                // Mở Modeless Form (100% tự do thao tác trên bản vẽ Revit, ESC thoát lệnh)
-                _instance = new ExportCadOptionsForm(doc);
-                _instance.FormClosed += delegate(object s, System.Windows.Forms.FormClosedEventArgs e) { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-
+                CadLayerWebForm.Open(uidoc, uiapp.MainWindowHandle);
                 return Result.Succeeded;
             }
             catch (Exception ex)

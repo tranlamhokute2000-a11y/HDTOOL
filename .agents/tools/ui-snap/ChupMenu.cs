@@ -3,6 +3,7 @@ using System; using System.Drawing; using System.Drawing.Imaging; using System.R
 // Chạy: ChupMenu.exe <thư mục ra>  (cạnh HDTOOL_KiemTra.dll; PATH có thư mục Revit 2024)
 static class ChupMenu {
   [STAThread] static int Main(string[] a) {
+    System.Windows.Forms.Application.ThreadException += (s_, e_) => { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HDTOOL_Replay", "loi_giao_dien.txt"), System.AppDomain.CurrentDomain.FriendlyName + ": " + e_.Exception + "\r\n"); System.Environment.Exit(8); }; // loi thi ghi file va thoat ma 8, khong bat hop thoai len man hinh
     AppDomain.CurrentDomain.AssemblyResolve += (s, e) => { string n = new AssemblyName(e.Name).Name; string p = System.IO.Path.Combine(@"C:\Program Files\Autodesk\Revit 2024", n + ".dll"); return System.IO.File.Exists(p) ? Assembly.LoadFrom(p) : null; };
     return Run(a[0]);
   }

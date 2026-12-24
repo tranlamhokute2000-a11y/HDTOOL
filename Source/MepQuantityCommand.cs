@@ -23,10 +23,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class MepQuantityCommand : IExternalCommand
     {
-        private static MepQuantityInspectorForm _activeForm = null;
-        private static ExternalEvent _extEvent = null;
-        private static MepInspectorExternalEventHandler _handler = null;
-
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -53,34 +49,7 @@ namespace HDTool
                     return Result.Cancelled;
                 }
 
-                if (_activeForm != null && !_activeForm.IsDisposed)
-                {
-                    _activeForm.WindowState = FormWindowState.Normal;
-                    _activeForm.BringToFront();
-                    _activeForm.Activate();
-                    return Result.Succeeded;
-                }
-
-                if (_handler == null)
-                {
-                    _handler = new MepInspectorExternalEventHandler();
-                    _extEvent = ExternalEvent.Create(_handler);
-                }
-
-                _activeForm = new MepQuantityInspectorForm(uidoc, _extEvent, _handler);
-                _activeForm.FormClosed += (s, e) => { _activeForm = null; };
-
-                // Hiển thị dạng Modeless hoặc gắn vào cửa sổ chính của Revit
-                IntPtr mainHwnd = uiapp.MainWindowHandle;
-                if (mainHwnd != IntPtr.Zero)
-                {
-                    _activeForm.Show(new RevitWindowWrapper(mainHwnd));
-                }
-                else
-                {
-                    _activeForm.Show();
-                }
-
+                QuantityWebForm.Open(uidoc, uiapp.MainWindowHandle, false);
                 return Result.Succeeded;
             }
             catch (Exception ex)

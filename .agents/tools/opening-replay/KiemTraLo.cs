@@ -2,6 +2,7 @@ using System; using System.Collections.Generic; using System.Drawing; using Syst
 // Kiem tra cong cu Mo Lo Tuong / Dam ngoai Revit: phep tinh size lo + chup form. Chay: KiemTraLo.exe <thu muc ra>
 static class KiemTraLo {
   [STAThread] static int Main(string[] a) {
+    System.Windows.Forms.Application.ThreadException += (s_, e_) => { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HDTOOL_Replay", "loi_giao_dien.txt"), System.AppDomain.CurrentDomain.FriendlyName + ": " + e_.Exception + "\r\n"); System.Environment.Exit(8); }; // loi thi ghi file va thoat ma 8, khong bat hop thoai len man hinh
     AppDomain.CurrentDomain.AssemblyResolve += (s, e) => { string p = Path.Combine(@"C:\Program Files\Autodesk\Revit 2024", new AssemblyName(e.Name).Name + ".dll"); return File.Exists(p) ? Assembly.LoadFrom(p) : null; };
     try { return Run(a[0]); } catch (Exception ex) { File.WriteAllText(Path.Combine(a[0], "loi.txt"), ex.ToString()); return 9; }
   }

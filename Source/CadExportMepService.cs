@@ -27,6 +27,8 @@ namespace HDTool
             {
                 try { Directory.CreateDirectory(folder); } catch { }
             }
+            string test = Environment.GetEnvironmentVariable("HDTOOL_MEM_DIR"); // công cụ thử ngoài Revit không đè cấu hình thật
+            if (!string.IsNullOrEmpty(test)) return Path.Combine(test, "mep_cad_layer_mapping.json");
             return Path.Combine(folder, "mep_cad_layer_mapping.json");
         }
 
@@ -42,12 +44,51 @@ namespace HDTool
                 settings.PresetName = "CUSTOM_SAVED";
                 if (mappings != null)
                 {
-                    settings.LayerMappings = new List<CadLayerMappingItem>(mappings);
+                    CadExportMepSettings old = File.Exists(path) ? CadExportMepSettings.LoadFromFile(path) : null;
+                    settings.LayerMappings = MergeSaved(old == null ? null : old.LayerMappings, mappings);
                 }
                 return settings.SaveToFile(path);
             }
             catch { return false; }
         }
+
+        public const string CustomCategory = "Tùy chọn (Custom)";
+        public static bool IsCustom(CadLayerMappingItem m) { return m.CategoryName == CustomCategory; }
+        public static string KeyOf(CadLayerMappingItem m) { return (m.CategoryGroup + "::" + (m.RevitSystemName ?? "").Trim()).ToLowerInvariant(); }
+
+        /// <summary>Bảng hiện tại thay phần trùng, hệ thống của các bản vẽ khác đã lưu từ trước vẫn giữ. Dòng tự thêm chỉ lấy theo bảng hiện tại.</summary>
+        public static List<CadLayerMappingItem> MergeSaved(IList<CadLayerMappingItem> saved, IList<CadLayerMappingItem> current)
+        {
+            List<CadLayerMappingItem> l = new List<CadLayerMappingItem>(current);
+            HashSet<string> have = new HashSet<string>();
+            foreach (CadLayerMappingItem m in current) have.Add(KeyOf(m));
+            if (saved != null) foreach (CadLayerMappingItem m in saved) if (!IsCustom(m) && have.Add(KeyOf(m))) l.Add(m);
+            return l;
+        }
+
+        /// <summary>Áp mẫu TCVN hoặc AIA cho các hệ thống đang có trong bảng (không thêm, không bớt dòng).</summary>
+        public static void ApplyPreset(IList<CadLayerMappingItem> rows, bool aia)
+        {
+            List<CadLayerMappingItem> std = aia ? GenerateAiaNcsPreset(null) : null;
+            foreach (CadLayerMappingItem m in rows)
+            {
+                if (IsCustom(m)) continue;
+                if (!aia) { AssignDefaultLayerAndColor(m, m.RevitSystemName, m.CategoryGroup); continue; }
+                string u = SheetExportCadPdfService.RemoveDiacritics(m.RevitSystemName + " " + m.SystemClassification).ToUpperInvariant();
+                string name = "*";
+                if (m.CategoryGroup == MepCategoryGroup.Ducts) name = Has(u, "SUPPLY", "CAP") ? "Supply Air" : Has(u, "RETURN", "HOI") ? "Return Air" : Has(u, "EXHAUST", "THAI") ? "Exhaust Air" : "*";
+                if (m.CategoryGroup == MepCategoryGroup.Pipes) name = Has(u, "HOT", "NONG") ? "Domestic Hot Water" : Has(u, "COLD", "LANH") ? "Domestic Cold Water" : Has(u, "STORM", "RAIN", "MUA") ? "Storm" : Has(u, "VENT", "THONG HOI") ? "Vent" : Has(u, "SANITARY", "WASTE", "THOAT", "THAI") ? "Sanitary" : "*";
+                CadLayerMappingItem best = null;
+                foreach (CadLayerMappingItem x in std)
+                {
+                    if (x.CategoryGroup != m.CategoryGroup || x.RevitSystemName != name) continue;
+                    if (best == null || x.BuiltInCat == m.BuiltInCat) best = x;
+                }
+                if (best == null) continue; // AIA của HDTOOL chưa có mẫu cho nhóm Điện
+                m.TargetCadLayerName = best.TargetCadLayerName; m.ColorNumber = best.ColorNumber; m.Linetype = best.Linetype; m.Lineweight = best.Lineweight;
+            }
+        }
+        private static bool Has(string u, params string[] keys) { foreach (string k in keys) if ((" " + u).Contains(" " + k)) return true; return false; }
 
         /// <summary>
         /// Tự động nạp bảng cấu hình Layer đã lưu; nếu chưa có thì nạp cấu hình chuẩn TCVN
@@ -404,6 +445,10 @@ namespace HDTool
                         item.CategoryName = catName;
                         item.BuiltInCat = bic;
                         item.RevitSystemName = sysName.Trim();
+                        if (group == MepCategoryGroup.Ducts || group == MepCategoryGroup.Pipes)
+                        {
+                            try { Parameter pc = elem.get_Parameter(BuiltInParameter.RBS_SYSTEM_CLASSIFICATION_PARAM); if (pc != null && pc.HasValue) item.SystemClassification = pc.AsString() ?? ""; } catch { }
+                        }
 
                         if (match != null)
                         {
@@ -965,9 +1010,12 @@ namespace HDTool
                     List<CadLayerMappingItem> equipMaps = new List<CadLayerMappingItem>();
                     List<CadLayerMappingItem> elecMaps = new List<CadLayerMappingItem>();
 
+                    int allDucts = 0, allPipes = 0; // kể cả dòng bỏ tích
                     for (int i = 0; i < settings.LayerMappings.Count; i++)
                     {
                         CadLayerMappingItem m = settings.LayerMappings[i];
+                        if (m != null && m.CategoryGroup == MepCategoryGroup.Ducts) allDucts++;
+                        if (m != null && m.CategoryGroup == MepCategoryGroup.Pipes) allPipes++;
                         if (m != null && m.IsEnabled && !string.IsNullOrEmpty(m.TargetCadLayerName))
                         {
                             if (m.CategoryGroup == MepCategoryGroup.Ducts) ductMaps.Add(m);
@@ -984,7 +1032,7 @@ namespace HDTool
                         string pLay = p0.TargetCadLayerName;
                         int pCol = p0.ColorNumber > 0 && p0.ColorNumber <= 255 ? p0.ColorNumber : 7;
 
-                        ApplyLayerMappingToCategories(layerTable, new string[] { "Pipe", "Ống nước" }, pLay, pCol, pipeMaps.Count > 1);
+                        ApplyLayerMappingToCategories(layerTable, new string[] { "Pipe", "Ống nước" }, pLay, pCol, allPipes > 1);
                     }
 
                     // B. NHÓM ỐNG GIÓ (DUCTS)
@@ -994,7 +1042,7 @@ namespace HDTool
                         string dLay = d0.TargetCadLayerName;
                         int dCol = d0.ColorNumber > 0 && d0.ColorNumber <= 255 ? d0.ColorNumber : 7;
 
-                        ApplyLayerMappingToCategories(layerTable, new string[] { "Duct", "Ống gió", "Air Terminal", "Miệng gió" }, dLay, dCol, ductMaps.Count > 1);
+                        ApplyLayerMappingToCategories(layerTable, new string[] { "Duct", "Ống gió", "Air Terminal", "Miệng gió" }, dLay, dCol, allDucts > 1);
                     }
 
                     // C. NHÓM THIẾT BỊ (EQUIPMENT)
@@ -1063,10 +1111,15 @@ namespace HDTool
                             ExportLayerInfo info = table.GetExportLayerInfo(k);
                             if (info != null)
                             {
-                                info.LayerName = targetLayerName;
-                                info.ColorNumber = targetColorNumber;
-                                info.CutLayerName = targetLayerName;
-                                info.CutColorNumber = targetColorNumber;
+                                // Nhiều hệ thống: giữ tên layer gốc của Revit, chỉ nối thêm tên hệ thống để CadLayerRemap nhận ra từng hệ thống.
+                                // Đặt tên theo hệ thống đầu tiên thì mọi hệ thống bị nhận thành nó.
+                                if (!addSystemTypeModifier)
+                                {
+                                    info.LayerName = targetLayerName;
+                                    info.ColorNumber = targetColorNumber;
+                                    info.CutLayerName = targetLayerName;
+                                    info.CutColorNumber = targetColorNumber;
+                                }
 
                                 info.ClearLayerModifiers();
                                 info.ClearCutLayerModifiers();
@@ -1089,326 +1142,6 @@ namespace HDTool
                 }
             }
             catch { }
-        }
-
-        /// <summary>
-        /// Xử lý hậu kỳ file CAD đã xuất bằng AutoCAD Core Console (overload không cần out message)
-        /// </summary>
-        public static bool PostProcessDwgLayers(
-            string dwgPath,
-            IList<CadLayerMappingItem> mappings)
-        {
-            string msg;
-            return PostProcessDwgLayers(dwgPath, mappings, out msg);
-        }
-
-        /// <summary>
-        /// Xử lý hậu kỳ file CAD đã xuất bằng AutoCAD Core Console (accoreconsole.exe):
-        /// Tạo và chuyển đổi toàn bộ đối tượng (entities) sang đúng Tên Layer và Mã Màu CAD (ACI 1-255)
-        /// do người dùng thiết lập, chạy độc lập qua AutoLISP thuần túy (entmake/entmod) cực nhanh và an toàn 100%.
-        /// </summary>
-        public static bool PostProcessDwgLayers(
-            string dwgPath,
-            IList<CadLayerMappingItem> mappings,
-            out string resultMessage)
-        {
-            resultMessage = string.Empty;
-
-            if (string.IsNullOrEmpty(dwgPath) || !File.Exists(dwgPath))
-            {
-                resultMessage = "File DWG không tồn tại: " + dwgPath;
-                return false;
-            }
-
-            if (mappings == null || mappings.Count == 0)
-            {
-                resultMessage = "Bảng quy đổi Layer trống, bỏ qua xử lý hậu kỳ.";
-                return true;
-            }
-
-            string accoreExe = SheetExportCadPdfService.FindAutoCadCoreConsole();
-            if (string.IsNullOrEmpty(accoreExe) || !File.Exists(accoreExe))
-            {
-                resultMessage = "Không tìm thấy AutoCAD Core Console (accoreconsole.exe), giữ nguyên Layer mặc định của Revit.";
-                return true;
-            }
-
-            string tempDir = Path.GetTempPath();
-            string randSuffix = Guid.NewGuid().ToString("N").Substring(0, 8);
-            string tempDwg = Path.Combine(tempDir, "hd_export_" + randSuffix + ".dwg");
-            string tempScr = Path.Combine(tempDir, "hd_remap_" + randSuffix + ".scr");
-
-            try
-            {
-                // 1. Copy file DWG sang đường dẫn tạm ASCII thuần túy trong %TEMP%
-                File.Copy(dwgPath, tempDwg, true);
-
-                // 2. Phân loại cấu hình mapping theo nhóm MEP
-                List<CadLayerMappingItem> ductMaps = new List<CadLayerMappingItem>();
-                List<CadLayerMappingItem> pipeMaps = new List<CadLayerMappingItem>();
-                List<CadLayerMappingItem> equipMaps = new List<CadLayerMappingItem>();
-                List<CadLayerMappingItem> elecMaps = new List<CadLayerMappingItem>();
-
-                for (int i = 0; i < mappings.Count; i++)
-                {
-                    CadLayerMappingItem m = mappings[i];
-                    if (m != null && m.IsEnabled && !string.IsNullOrEmpty(m.TargetCadLayerName))
-                    {
-                        if (m.CategoryGroup == MepCategoryGroup.Ducts) ductMaps.Add(m);
-                        else if (m.CategoryGroup == MepCategoryGroup.Pipes) pipeMaps.Add(m);
-                        else if (m.CategoryGroup == MepCategoryGroup.Equipment) equipMaps.Add(m);
-                        else if (m.CategoryGroup == MepCategoryGroup.Electrical) elecMaps.Add(m);
-                    }
-                }
-
-                // 3. Tạo file Script .scr nhúng trực tiếp AutoLISP thực thi không cần load lisp ngoài
-                StringBuilder sbScr = new StringBuilder();
-                sbScr.AppendLine("FILEDIA 0");
-                sbScr.AppendLine("CMDECHO 0");
-
-                // Hàm LISP tạo hoặc cập nhật layer với màu sắc ACI
-                sbScr.AppendLine("(defun hd-set-layer (layName colorNum ltype / layData)");
-                sbScr.AppendLine("  (if (setq layData (tblsearch \"LAYER\" layName))");
-                sbScr.AppendLine("    (progn");
-                sbScr.AppendLine("      (setq layData (entget (tblobjname \"LAYER\" layName)))");
-                sbScr.AppendLine("      (if (and colorNum (> colorNum 0) (<= colorNum 255))");
-                sbScr.AppendLine("        (setq layData (subst (cons 62 colorNum) (assoc 62 layData) layData))");
-                sbScr.AppendLine("      )");
-                sbScr.AppendLine("      (if (and ltype (/= ltype \"\") (tblsearch \"LTYPE\" ltype))");
-                sbScr.AppendLine("        (setq layData (subst (cons 6 ltype) (assoc 6 layData) layData))");
-                sbScr.AppendLine("      )");
-                sbScr.AppendLine("      (entmod layData)");
-                sbScr.AppendLine("    )");
-                sbScr.AppendLine("    (progn");
-                sbScr.AppendLine("      (entmake (list");
-                sbScr.AppendLine("        (cons 0 \"LAYER\")");
-                sbScr.AppendLine("        (cons 100 \"AcDbSymbolTableRecord\")");
-                sbScr.AppendLine("        (cons 100 \"AcDbLayerTableRecord\")");
-                sbScr.AppendLine("        (cons 2 layName)");
-                sbScr.AppendLine("        (cons 70 0)");
-                sbScr.AppendLine("        (cons 62 (if (and colorNum (> colorNum 0) (<= colorNum 255)) colorNum 7))");
-                sbScr.AppendLine("        (cons 6 (if (and ltype (/= ltype \"\") (tblsearch \"LTYPE\" ltype)) ltype \"Continuous\"))");
-                sbScr.AppendLine("      ))");
-                sbScr.AppendLine("    )");
-                sbScr.AppendLine("  )");
-                sbScr.AppendLine(")");
-
-                // Hàm LISP di chuyển toàn bộ entities sang layer đích và đặt màu ByLayer (256)
-                sbScr.AppendLine("(defun hd-move-entities (srcLay tgtLay / ss i ent ed)");
-                sbScr.AppendLine("  (if (setq ss (ssget \"_X\" (list (cons 8 srcLay))))");
-                sbScr.AppendLine("    (repeat (setq i (sslength ss))");
-                sbScr.AppendLine("      (setq ent (ssname ss (setq i (1- i))))");
-                sbScr.AppendLine("      (setq ed (entget ent))");
-                sbScr.AppendLine("      (setq ed (subst (cons 8 tgtLay) (assoc 8 ed) ed))");
-                sbScr.AppendLine("      (if (assoc 62 ed)");
-                sbScr.AppendLine("        (setq ed (subst (cons 62 256) (assoc 62 ed) ed))");
-                sbScr.AppendLine("        (setq ed (append ed (list (cons 62 256))))");
-                sbScr.AppendLine("      )");
-                sbScr.AppendLine("      (if (assoc 420 ed)");
-                sbScr.AppendLine("        (setq ed (vl-remove (assoc 420 ed) ed))");
-                sbScr.AppendLine("      )");
-                sbScr.AppendLine("      (entmod ed)");
-                sbScr.AppendLine("    )");
-                sbScr.AppendLine("  )");
-                sbScr.AppendLine(")");
-
-                // Hàm chính xử lý remap
-                sbScr.AppendLine("(defun c:hd-remap-all (/ td layName layUpper item matched)");
-
-                // 3.1. Khởi tạo tất cả các layer đích trước
-                for (int i = 0; i < mappings.Count; i++)
-                {
-                    CadLayerMappingItem m = mappings[i];
-                    if (m != null && m.IsEnabled && !string.IsNullOrEmpty(m.TargetCadLayerName))
-                    {
-                        string tgt = m.TargetCadLayerName.ToUpperInvariant();
-                        int col = (m.ColorNumber > 0 && m.ColorNumber <= 255) ? m.ColorNumber : 7;
-                        string lt = string.IsNullOrEmpty(m.Linetype) ? "Continuous" : m.Linetype;
-                        sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                            "  (hd-set-layer \"{0}\" {1} \"{2}\")",
-                            EscapeLisp(tgt), col, EscapeLisp(lt)));
-                    }
-                }
-
-                // 3.2. Quét toàn bộ layer trong DWG và remap
-                sbScr.AppendLine("  (setq td (tblnext \"LAYER\" T))");
-                sbScr.AppendLine("  (while td");
-                sbScr.AppendLine("    (setq layName (cdr (assoc 2 td)))");
-                sbScr.AppendLine("    (setq layUpper (strcase layName))");
-                sbScr.AppendLine("    (setq matched nil)");
-
-                // A. Quy tắc riêng cho Pipes: Nếu trong View chỉ có 1 hệ thống Pipes duy nhất
-                if (pipeMaps.Count == 1)
-                {
-                    string pTgt = pipeMaps[0].TargetCadLayerName.ToUpperInvariant();
-                    sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                        "    (if (and (not matched) (/= layUpper \"{0}\") (wcmatch layUpper \"*PIPE*\"))",
-                        EscapeLisp(pTgt)));
-                    sbScr.AppendLine("      (progn");
-                    sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                        "        (hd-move-entities layName \"{0}\")", EscapeLisp(pTgt)));
-                    sbScr.AppendLine("        (setq matched T)");
-                    sbScr.AppendLine("      )");
-                    sbScr.AppendLine("    )");
-                }
-
-                // B. Quy tắc riêng cho Ducts: Nếu trong View chỉ có 1 hệ thống Ducts duy nhất
-                if (ductMaps.Count == 1)
-                {
-                    string dTgt = ductMaps[0].TargetCadLayerName.ToUpperInvariant();
-                    sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                        "    (if (and (not matched) (/= layUpper \"{0}\") (or (wcmatch layUpper \"*DUCT*\") (wcmatch layUpper \"*HVAC*\"))) ",
-                        EscapeLisp(dTgt)));
-                    sbScr.AppendLine("      (progn");
-                    sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                        "        (hd-move-entities layName \"{0}\")", EscapeLisp(dTgt)));
-                    sbScr.AppendLine("        (setq matched T)");
-                    sbScr.AppendLine("      )");
-                    sbScr.AppendLine("    )");
-                }
-
-                // C. Quy tắc so khớp theo từng từ khóa hệ thống (System Tokens) cho các trường hợp còn lại
-                for (int i = 0; i < mappings.Count; i++)
-                {
-                    CadLayerMappingItem m = mappings[i];
-                    if (m != null && m.IsEnabled && !string.IsNullOrEmpty(m.TargetCadLayerName))
-                    {
-                        string tgt = m.TargetCadLayerName.ToUpperInvariant();
-                        List<string> tokens = ExtractSystemTokens(m.RevitSystemName);
-
-                        for (int t = 0; t < tokens.Count; t++)
-                        {
-                            string tok = tokens[t];
-                            if (tok.Length >= 2)
-                            {
-                                sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                                    "    (if (and (not matched) (/= layUpper \"{0}\") (wcmatch layUpper \"*{1}*\"))",
-                                    EscapeLisp(tgt), EscapeLisp(tok)));
-                                sbScr.AppendLine("      (progn");
-                                sbScr.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                                    "        (hd-move-entities layName \"{0}\")", EscapeLisp(tgt)));
-                                sbScr.AppendLine("        (setq matched T)");
-                                sbScr.AppendLine("      )");
-                                sbScr.AppendLine("    )");
-                            }
-                        }
-                    }
-                }
-
-                sbScr.AppendLine("    (setq td (tblnext \"LAYER\"))");
-                sbScr.AppendLine("  )");
-                sbScr.AppendLine("  (princ \"\\n---HD_REMAP_COMPLETE---\")");
-                sbScr.AppendLine("  (princ)");
-                sbScr.AppendLine(")");
-                sbScr.AppendLine("(c:hd-remap-all)");
-                sbScr.AppendLine("QSAVE");
-                sbScr.AppendLine("QUIT");
-
-                File.WriteAllText(tempScr, sbScr.ToString(), Encoding.ASCII);
-
-                // 4. Thực thi accoreconsole.exe trên file tạm
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = accoreExe;
-                psi.Arguments = string.Format("/i \"{0}\" /s \"{1}\" /l en-US", tempDwg, tempScr);
-                psi.WorkingDirectory = tempDir;
-                psi.UseShellExecute = false;
-                psi.RedirectStandardInput = true;
-                psi.RedirectStandardOutput = true;
-                psi.RedirectStandardError = true;
-                psi.CreateNoWindow = true;
-
-                using (Process p = Process.Start(psi))
-                {
-                    p.StandardInput.Close();
-                    string stdout = p.StandardOutput.ReadToEnd();
-                    string stderr = p.StandardError.ReadToEnd();
-                    bool exited = p.WaitForExit(40000);
-
-                    if (!exited)
-                    {
-                        try { p.Kill(); } catch { }
-                        resultMessage = "Quá thời gian xử lý hậu kỳ file CAD.";
-                        return false;
-                    }
-                }
-
-                // 5. Ghi đè file DWG tạm đã xử lý chuẩn thành công vào file DWG gốc
-                if (File.Exists(tempDwg))
-                {
-                    bool copyOk = false;
-                    for (int retry = 0; retry < 5; retry++)
-                    {
-                        try
-                        {
-                            File.Copy(tempDwg, dwgPath, true);
-                            copyOk = true;
-                            break;
-                        }
-                        catch (IOException)
-                        {
-                            System.Threading.Thread.Sleep(300);
-                        }
-                    }
-
-                    if (!copyOk)
-                    {
-                        string dir = Path.GetDirectoryName(dwgPath);
-                        string fnWithoutExt = Path.GetFileNameWithoutExtension(dwgPath);
-                        string fallbackDwg = Path.Combine(dir, fnWithoutExt + "_REMAP.dwg");
-                        try
-                        {
-                            File.Copy(tempDwg, fallbackDwg, true);
-                            resultMessage = "File gốc đang mở trong AutoCAD. Bản vẽ quy đổi được lưu tại: " + Path.GetFileName(fallbackDwg);
-                            return true;
-                        }
-                        catch { }
-                    }
-                }
-
-                resultMessage = "Đã quy đổi Layer & Màu sắc thành công cho file CAD.";
-                return true;
-            }
-            catch (Exception ex)
-            {
-                resultMessage = "Lỗi xử lý hậu kỳ Layer CAD: " + ex.Message;
-                return false;
-            }
-            finally
-            {
-                try { if (File.Exists(tempDwg)) File.Delete(tempDwg); } catch { }
-                try { if (File.Exists(tempScr)) File.Delete(tempScr); } catch { }
-            }
-        }
-
-        private static List<string> ExtractSystemTokens(string revitSystemName)
-        {
-            List<string> tokens = new List<string>();
-            if (string.IsNullOrEmpty(revitSystemName)) return tokens;
-
-            string clean = SheetExportCadPdfService.RemoveDiacritics(revitSystemName).ToUpperInvariant();
-            tokens.Add(clean.Replace("(", "_").Replace(")", "_").Trim());
-            tokens.Add(clean.Replace("(", " ").Replace(")", " ").Trim());
-
-            char[] seps = new char[] { ' ', '_', '-', '(', ')', '[', ']', '.', ',', '/' };
-            string[] parts = clean.Split(seps, StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < parts.Length; i++)
-            {
-                string p = parts[i].Trim();
-                if (p.Length >= 2 && !tokens.Contains(p))
-                {
-                    if (p != "PIPE" && p != "ONG" && p != "HE" && p != "THONG" && p != "LOAI")
-                    {
-                        tokens.Add(p);
-                    }
-                }
-            }
-
-            return tokens;
-        }
-        private static string EscapeLisp(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return string.Empty;
-            return s.Replace("\\", "\\\\").Replace("\"", "\\\"");
         }
 
         /// <summary>
@@ -1509,228 +1242,126 @@ namespace HDTool
             return list;
         }
 
-        /// <summary>
-        /// Thực thi xuất các View hoặc Sheet sang AutoCAD kèm quy đổi Layer MEP (alias cho ExportCadWithMepLayers)
-        /// </summary>
-        public static bool ExportViewsToCad(
-            Document doc,
-            IList<ElementId> viewOrSheetIds,
-            CadExportMepSettings settings,
-            out string resultMessage)
+        /// <summary>Tên file DWG (chưa có đuôi). Khung nhìn không có số hiệu thì dùng tên. Trùng tên trong cùng lần xuất thì thêm loại, rồi thêm số.</summary>
+        public static string MakeFileName(string number, string name, string kind, string project, int rule, HashSet<string> used)
         {
-            return ExportCadWithMepLayers(doc, viewOrSheetIds, settings, out resultMessage);
+            string s = name ?? "";
+            if (!string.IsNullOrEmpty(number)) s = rule == 1 ? (string.IsNullOrEmpty(project) ? "" : project + "_") + number : rule == 2 ? s : number + " - " + s;
+            else if (rule == 1 && !string.IsNullOrEmpty(project)) s = project + "_" + s;
+            s = SheetExportCadPdfService.SanitizeFileName(s);
+            string t = s;
+            if (used.Contains(t.ToLowerInvariant()) && !string.IsNullOrEmpty(kind)) t = s = SheetExportCadPdfService.SanitizeFileName(kind) + " - " + s;
+            for (int i = 2; used.Contains(t.ToLowerInvariant()); i++) t = s + " (" + i + ")";
+            used.Add(t.ToLowerInvariant());
+            return t;
         }
 
-        /// <summary>
-        /// Thực thi xuất CAD và áp dụng quy đổi Layer hệ thống MEP
-        /// Hỗ trợ cả 3 chế độ phạm vi: View đang vẽ / Danh sách Sheet / Danh sách View dự án
-        /// </summary>
-        public static bool ExportCadWithMepLayers(
-            Document doc,
-            IList<ElementId> viewOrSheetIds,
-            CadExportMepSettings settings,
-            out string resultMessage)
+        /// <summary>Kết quả một lần xuất: phần Revit (Ok, Failed, Files) và phần đổi layer.</summary>
+        public class ExportReport
         {
-            resultMessage = string.Empty;
+            public int Ok, Remapped;
+            public bool NoAutoCad;
+            public string Error = "";
+            public readonly List<string> Failed = new List<string>(), Files = new List<string>(), Notes = new List<string>();
+            /// <summary>Hệ thống đã tích nhưng không thấy nét nào trong file.</summary>
+            public readonly List<string> Missing = new List<string>();
+        }
 
-            if (doc == null)
+        /// <summary>Phần chạy trong Revit: xuất từng bản vẽ ra DWG.</summary>
+        public static ExportReport ExportFiles(Document doc, IList<ElementId> ids, CadExportMepSettings settings)
+        {
+            ExportReport rep = new ExportReport();
+            string folder = settings.TargetFolder;
+            Directory.CreateDirectory(folder);
+            Dictionary<string, DateTime> before = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+            foreach (string f in Directory.GetFiles(folder, "*.dwg")) before[f] = File.GetLastWriteTimeUtc(f);
+            DWGExportOptions opt = BuildDwgExportOptions(doc, settings);
+            string project = "";
+            try { project = doc.ProjectInformation.Number; } catch { }
+            if (string.IsNullOrEmpty(project)) project = doc.Title;
+            HashSet<string> used = new HashSet<string>();
+            foreach (ElementId id in ids)
             {
-                resultMessage = "Document Revit không hợp lệ.";
-                return false;
+                View v = doc.GetElement(id) as View;
+                if (v == null) { rep.Failed.Add("(đã bị xóa)"); continue; }
+                ViewSheet vs = v as ViewSheet;
+                string name = MakeFileName(vs == null ? "" : vs.SheetNumber, v.Name, CropAlignWebForm.KindOf(v), project, settings.NamingRule, used);
+                List<ElementId> one = new List<ElementId>(); one.Add(id);
+                bool ok = false;
+                try { ok = doc.Export(folder, name, one, opt); } catch (Exception ex) { rep.Error = ex.Message; }
+                if (!ok) try { ok = doc.Export(folder, null, one, opt); } catch (Exception ex) { rep.Error = ex.Message; }
+                if (!ok)
+                {
+                    try
+                    {
+                        DWGExportOptions clean = new DWGExportOptions();
+                        clean.MergedViews = settings.MergedViews; clean.TargetUnit = ExportUnit.Millimeter; clean.Colors = ExportColorMode.IndexColors; clean.FileVersion = settings.CadVersion;
+                        ok = doc.Export(folder, null, one, clean);
+                    }
+                    catch (Exception ex) { rep.Error = ex.Message; }
+                }
+                if (ok) rep.Ok++; else rep.Failed.Add(vs == null ? v.Name : vs.SheetNumber);
             }
-
-            if (viewOrSheetIds == null || viewOrSheetIds.Count == 0)
+            foreach (string f in Directory.GetFiles(folder, "*.dwg"))
             {
-                resultMessage = "Vui lòng chọn ít nhất 1 Bản Vẽ (Sheet) hoặc View để xuất CAD.";
-                return false;
+                DateTime t;
+                if (!before.TryGetValue(f, out t) || t != File.GetLastWriteTimeUtc(f)) rep.Files.Add(f);
             }
+            return rep;
+        }
 
-            if (settings == null)
+        /// <summary>Phần chạy ngoài Revit (gọi được ở luồng phụ): đổi layer các file vừa xuất.</summary>
+        public static void RemapFiles(ExportReport rep, IList<CadLayerMappingItem> maps, Action<int> done)
+        {
+            bool any = false;
+            if (maps != null) foreach (CadLayerMappingItem m in maps) if (m.IsEnabled) any = true;
+            if (rep.Files.Count == 0 || !any) return;
+            int[] sum = new int[maps.Count];
+            StringBuilder log = new StringBuilder();
+            foreach (CadRemapResult r in CadLayerRemap.RunAll(rep.Files, maps, done))
             {
-                resultMessage = "Cài đặt xuất CAD không hợp lệ.";
-                return false;
+                if (r.Ok) rep.Remapped++;
+                if (r.NoAutoCad) rep.NoAutoCad = true;
+                if (r.Message.Length > 0 && !r.NoAutoCad) rep.Notes.Add(Path.GetFileName(r.File) + ": " + r.Message);
+                for (int i = 0; i < r.Count.Length; i++) sum[i] += r.Count[i];
+                log.Append(Path.GetFileName(r.File)).Append(": còn lại ").AppendLine(string.Join("; ", r.Left.ToArray()));
             }
+            if (rep.Remapped == 0) return;
+            for (int i = 0; i < maps.Count; i++)
+                if (maps[i].IsEnabled && !string.IsNullOrEmpty(maps[i].TargetCadLayerName) && sum[i] == 0) rep.Missing.Add(maps[i].RevitSystemName);
+            if (rep.Missing.Count > 0) HDToolWeb.Log("Xuất CAD, chưa nhận ra hệ thống: " + string.Join(", ", rep.Missing.ToArray()) + "\r\n" + log);
+        }
 
-            string targetFolder = settings.TargetFolder;
-            if (string.IsNullOrEmpty(targetFolder))
-            {
-                targetFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HDTOOL_MEP_CAD_EXPORTS");
-            }
+        /// <summary>Câu báo kết quả, một dòng.</summary>
+        public static string Summary(ExportReport r, string folder)
+        {
+            if (r.Ok == 0) return "Revit không xuất được bản vẽ nào." + (r.Error.Length > 0 ? " " + r.Error : "");
+            string s = "Đã xuất " + r.Ok + " bản vẽ vào " + folder;
+            if (r.NoAutoCad) s += ". Máy không có AutoCAD nên layer giữ như Revit";
+            else if (r.Remapped > 0) s += ", đổi layer " + r.Remapped + " / " + r.Files.Count + " file";
+            s += ".";
+            if (r.Failed.Count > 0) s += " Không xuất được: " + string.Join(", ", r.Failed.ToArray()) + ".";
+            if (r.Missing.Count > 0) s += " Không thấy nét của: " + string.Join(", ", r.Missing.ToArray()) + ".";
+            if (r.Notes.Count > 0) s += " " + string.Join(". ", r.Notes.ToArray()) + ".";
+            return s;
+        }
 
+        /// <summary>Xuất và đổi layer liền một mạch (form cũ dùng).</summary>
+        public static bool ExportViewsToCad(Document doc, IList<ElementId> viewOrSheetIds, CadExportMepSettings settings, out string resultMessage)
+        {
+            resultMessage = "";
+            if (doc == null || settings == null) { resultMessage = "Document Revit không hợp lệ."; return false; }
+            if (viewOrSheetIds == null || viewOrSheetIds.Count == 0) { resultMessage = "Vui lòng chọn ít nhất 1 Bản Vẽ (Sheet) hoặc View để xuất CAD."; return false; }
+            if (string.IsNullOrEmpty(settings.TargetFolder)) settings.TargetFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HDTOOL_MEP_CAD_EXPORTS");
             try
             {
-                if (!Directory.Exists(targetFolder))
-                {
-                    Directory.CreateDirectory(targetFolder);
-                }
-
-                DateTime exportStartTime = DateTime.Now.AddSeconds(-10);
-
-                // Ghi nhớ danh sách file DWG đã có từ trước trong thư mục
-                HashSet<string> priorDwgs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                if (Directory.Exists(targetFolder))
-                {
-                    string[] existing = Directory.GetFiles(targetFolder, "*.dwg");
-                    for (int i = 0; i < existing.Length; i++) priorDwgs.Add(existing[i]);
-                }
-
-                // 1. Cấu hình DWGExportOptions sạch và an toàn 100%
-                DWGExportOptions dwgOpt = BuildDwgExportOptions(doc, settings);
-
-                // 2. Thực thi lệnh Export DWG của Revit API theo từng View/Sheet
-                int exportOkCount = 0;
-                List<string> newlyExportedDwgs = new List<string>();
-                string lastErrorDetail = string.Empty;
-
-                for (int i = 0; i < viewOrSheetIds.Count; i++)
-                {
-                    ElementId vid = viewOrSheetIds[i];
-                    Element elem = doc.GetElement(vid);
-                    if (elem == null) continue;
-
-                    string exportName = string.Empty;
-                    ViewSheet vs = elem as ViewSheet;
-                    if (vs != null)
-                    {
-                        exportName = string.Format("{0} - {1}", vs.SheetNumber, vs.Name);
-                    }
-                    else
-                    {
-                        View v = elem as View;
-                        if (v != null)
-                        {
-                            exportName = v.Name;
-                        }
-                    }
-
-                    exportName = SheetExportCadPdfService.SanitizeFileName(exportName);
-                    if (string.IsNullOrEmpty(exportName))
-                    {
-                        exportName = "View_" + vid.Value.ToString();
-                    }
-
-                    List<ElementId> singleIdList = new List<ElementId>();
-                    singleIdList.Add(vid);
-
-                    bool singleOk = false;
-
-                    // Chiến lược 1: Thử xuất với tên file tùy chỉnh
-                    try
-                    {
-                        singleOk = doc.Export(targetFolder, exportName, singleIdList, dwgOpt);
-                    }
-                    catch (Exception ex1)
-                    {
-                        lastErrorDetail = ex1.Message;
-                    }
-
-                    // Chiến lược 2: Nếu chưa thành công, thử xuất với name = null (Revit tự đặt tên file an toàn)
-                    if (!singleOk)
-                    {
-                        try
-                        {
-                            singleOk = doc.Export(targetFolder, null, singleIdList, dwgOpt);
-                        }
-                        catch (Exception ex2)
-                        {
-                            lastErrorDetail = ex2.Message;
-                        }
-                    }
-
-                    // Chiến lược 3: Nếu vẫn chưa được, thử với DWGExportOptions cơ bản sạch hoàn toàn
-                    if (!singleOk)
-                    {
-                        try
-                        {
-                            DWGExportOptions cleanOpt = new DWGExportOptions();
-                            cleanOpt.MergedViews = settings.MergedViews;
-                            cleanOpt.TargetUnit = ExportUnit.Millimeter;
-                            cleanOpt.Colors = ExportColorMode.IndexColors;
-                            singleOk = doc.Export(targetFolder, null, singleIdList, cleanOpt);
-                        }
-                        catch (Exception ex3)
-                        {
-                            lastErrorDetail = ex3.Message;
-                        }
-                    }
-
-                    if (singleOk)
-                    {
-                        exportOkCount++;
-                    }
-                }
-
-                // Quét phát hiện toàn bộ các file DWG mới sinh ra trong thư mục
-                string[] files = Directory.GetFiles(targetFolder, "*.dwg");
-                for (int i = 0; i < files.Length; i++)
-                {
-                    string f = files[i];
-                    FileInfo fi = new FileInfo(f);
-                    if (!priorDwgs.Contains(f) || fi.LastWriteTime >= exportStartTime)
-                    {
-                        if (!newlyExportedDwgs.Contains(f))
-                        {
-                            newlyExportedDwgs.Add(f);
-                        }
-                    }
-                }
-
-                if (exportOkCount == 0 && newlyExportedDwgs.Count == 0)
-                {
-                    resultMessage = "Revit báo lỗi khi thực hiện xuất bản vẽ sang CAD." +
-                        (!string.IsNullOrEmpty(lastErrorDetail) ? " Chi tiết: " + lastErrorDetail : "");
-                    return false;
-                }
-
-                // 3. Nếu người dùng có cấu hình bảng quy đổi Layer MEP -> Xử lý hậu kỳ qua accoreconsole.exe
-                int remappedCount = 0;
-                if (settings.LayerMappings != null && settings.LayerMappings.Count > 0 && newlyExportedDwgs.Count > 0)
-                {
-                    for (int i = 0; i < newlyExportedDwgs.Count; i++)
-                    {
-                        string dwg = newlyExportedDwgs[i];
-                        string remapMsg;
-                        if (PostProcessDwgLayers(dwg, settings.LayerMappings, out remapMsg))
-                        {
-                            remappedCount++;
-                        }
-                    }
-                }
-
-                // 4. Tự động lưu cài đặt hiện tại làm cấu hình mặc định cho các lần sau theo lệnh Sếp Hồ
-                if (settings.LayerMappings != null && settings.LayerMappings.Count > 0)
-                {
-                    AutoSaveDefaultConfig(settings.LayerMappings);
-                }
-
-                // 5. Tổng hợp thông báo kết quả
-                StringBuilder sb = new StringBuilder();
-                sb.AppendLine(string.Format("ĐÃ XUẤT THÀNH CÔNG {0} BẢN VẼ SANG AUTOCAD (.DWG)!", viewOrSheetIds.Count));
-                sb.AppendLine("Thư mục lưu trữ: " + targetFolder);
-                if (remappedCount > 0)
-                {
-                    sb.AppendLine(string.Format("✔ Đã tự động quy đổi màu sắc & Layer MEP cho {0}/{1} file CAD bằng AutoCAD Core Engine.", remappedCount, newlyExportedDwgs.Count));
-                }
-                sb.AppendLine("✔ Toàn bộ cài đặt Layer đã được tự động lưu lại cho các lần xuất tiếp theo.");
-
-                resultMessage = sb.ToString().TrimEnd();
-
-                if (settings.OpenFolderAfter && Directory.Exists(targetFolder))
-                {
-                    try
-                    {
-                        Process.Start(new ProcessStartInfo(targetFolder) { UseShellExecute = true });
-                    }
-                    catch { }
-                }
-
-                return true;
+                ExportReport r = ExportFiles(doc, viewOrSheetIds, settings);
+                RemapFiles(r, settings.LayerMappings, null);
+                resultMessage = Summary(r, settings.TargetFolder);
+                if (r.Ok > 0 && settings.OpenFolderAfter) try { Process.Start(new ProcessStartInfo(settings.TargetFolder) { UseShellExecute = true }); } catch { }
+                return r.Ok > 0;
             }
-            catch (Exception ex)
-            {
-                resultMessage = "Lỗi trong quá trình xuất CAD: " + ex.Message;
-                return false;
-            }
+            catch (Exception ex) { resultMessage = "Lỗi trong quá trình xuất CAD: " + ex.Message; return false; }
         }
     }
 }

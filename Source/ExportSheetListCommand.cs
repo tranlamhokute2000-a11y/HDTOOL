@@ -9,7 +9,7 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class ExportSheetListCommand : IExternalCommand
     {
-        private static ExportSheetListForm _instance = null;
+        private static System.Windows.Forms.Form _instance = null;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -48,7 +48,7 @@ namespace HDTool
                 }
 
                 // Mở Modeless Form (Người dùng thoải mái pan, zoom, chuyển Sheet trên Revit)
-                _instance = new ExportSheetListForm(doc);
+                _instance = SheetListWebForm.Create(doc); // WebView2; thiếu Runtime thì form cũ
                 _instance.FormClosed += (s, e) => { _instance = null; };
                 HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
 

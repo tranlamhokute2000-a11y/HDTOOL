@@ -301,6 +301,15 @@ namespace HDTool
             Txt(g, note, HDToolTheme.Caption, Grey, px, Height - 16);
         }
 
+        /// <summary>Vẽ ra ảnh cho giao diện WebView2; k: tỷ lệ màn hình.</summary>
+        public Bitmap Render(OpeningHit hit, OpeningConfig cfg, int w, int h, float k)
+        {
+            Hit = hit; Cfg = cfg; Size = new Size(w, h);
+            Bitmap b = new Bitmap((int)Math.Round(w * k), (int)Math.Round(h * k)); b.SetResolution(96, 96); // chữ tính bằng point, tránh phóng 2 lần khi Windows để 125, 150%
+            using (Graphics g = Graphics.FromImage(b)) { g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias; g.ScaleTransform(k, k); OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h))); }
+            return b;
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Bg);

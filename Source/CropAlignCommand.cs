@@ -9,8 +9,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class CropAlignCommand : IExternalCommand
     {
-        private static CropAlignOptionForm _instance = null;
-
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -43,21 +41,7 @@ namespace HDTool
                 Autodesk.Revit.DB.View view = uidoc.ActiveView;
                 if (view == null) return Result.Cancelled;
 
-                HDToolModelessHost.EnsureInitialized();
-
-                // Kiểm tra form singleton đã mở chưa
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    _instance.UpdateContext(uidoc);
-                    HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                // Mở Bảng Tùy Chọn Căn Chỉnh Bản Vẽ dạng Modeless (Không khóa thao tác bản vẽ)
-                _instance = new CropAlignOptionForm(uidoc);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-
+                CropAlignWebForm.Open(uidoc, uiapp.MainWindowHandle, null);
                 return Result.Succeeded;
             }
             catch (Exception ex)

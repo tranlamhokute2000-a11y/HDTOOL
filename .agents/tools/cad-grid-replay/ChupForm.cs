@@ -3,6 +3,7 @@ using System; using System.Drawing; using System.Drawing.Imaging; using System.R
 // Chay: ChupForm.exe <cache.txt> <thu muc ra>
 static class ChupForm {
   [STAThread] static int Main(string[] a) {
+    System.Windows.Forms.Application.ThreadException += (s_, e_) => { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HDTOOL_Replay", "loi_giao_dien.txt"), System.AppDomain.CurrentDomain.FriendlyName + ": " + e_.Exception + "\r\n"); System.Environment.Exit(8); }; // loi thi ghi file va thoat ma 8, khong bat hop thoai len man hinh
     AppDomain.CurrentDomain.AssemblyResolve += (s, e) => { string n = new AssemblyName(e.Name).Name; string p = Path.Combine(@"C:\Program Files\Autodesk\Revit 2024", n + ".dll"); return File.Exists(p) ? Assembly.LoadFrom(p) : null; };
     try { return Run(a[0], a[1]); } catch (Exception ex) { File.WriteAllText(Path.Combine(a[1], "form_loi.txt"), ex.ToString()); return 1; }
   }

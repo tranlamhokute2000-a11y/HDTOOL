@@ -1,0 +1,46 @@
+<header data-nhom="Trình Bày Bản Vẽ" data-ten="Xuất CAD Quy Đổi Layer"></header>
+<main><aside><div class="tabs" id="tabs"><button data-p="act">Đang mở</button><button data-p="sheet">Bản vẽ<em id="n1"></em></button><button data-p="view">Khung nhìn<em id="n2"></em></button></div>
+<div id="one"></div>
+<div id="many"><div class="fr"><label class="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" placeholder="Tìm bản vẽ, khung nhìn" aria-label="Tìm" spellcheck="false"></label></div>
+<div class="ah"><label><input type="checkbox" id="hs"> <b>Chọn để xuất</b></label><span id="cnt"></span></div>
+<div class="scroll" id="ss" tabindex="0"><table><tbody id="ts"></tbody></table></div></div></aside>
+<section><div class="bar"><div class="tabs" id="flt"></div><button class="btn" id="set">Bộ quy đổi</button><button class="btn" id="add">Thêm dòng</button><button class="btn" id="del" hidden>Xóa dòng tự thêm</button></div>
+<div class="scroll" id="sc" tabindex="0"><table style="min-width:640px"><thead><tr><th class="ck"><input type="checkbox" id="hck" aria-label="Tích tất cả dòng"></th><th>Hệ thống trong Revit</th><th>Loại</th><th>Layer trong CAD</th><th>Màu</th><th>Kiểu nét</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="opt"><label class="o w"><span>Thư mục lưu</span><i class="dir"><input id="dir" spellcheck="false"><button class="btn" id="br">Chọn</button></i></label>
+<label class="o"><span>Tên file</span><select id="nm"><option value="0">Số hiệu - Tên bản vẽ</option><option value="1">Mã dự án_Số hiệu</option><option value="2">Chỉ tên bản vẽ</option></select></label>
+<label class="o"><span>Phiên bản AutoCAD</span><select id="ver"><option value="2018">2018</option><option value="2013">2013</option><option value="2010">2010</option></select></label>
+<div class="cs"><label><input type="checkbox" id="xr"> Gộp Xref vào bản vẽ</label><label><input type="checkbox" id="op"> Mở thư mục sau khi xuất</label></div></div></section></main>
+<div class="prog"><i></i></div>
+<footer class="foot2"><div class="st" id="st" aria-live="polite"></div><button class="btn big" id="od" hidden>Mở thư mục</button><button class="btn pri big" id="go">Xuất CAD</button></footer>
+<div class="pop" id="pop"></div><div class="toast" id="toast"><span></span><button id="und">Hoàn tác</button></div>
+<style>
+main{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr}
+aside{background:var(--surface2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+aside .tabs{margin:0;padding:10px 10px 8px;flex-wrap:nowrap;gap:2px}aside .tabs button{padding:0 9px}
+#many{flex:1;display:flex;flex-direction:column;min-height:0}.fr{padding:2px 12px 8px}.fr .find{max-width:none}
+.ah{display:flex;justify-content:space-between;gap:8px;padding:8px 14px 8px 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--text2)}.ah label{display:flex;gap:15px;align-items:center}.ah b{color:var(--text)}
+#ts td{border-bottom:0;padding:6px 10px 6px 0;overflow-wrap:anywhere}#ts .ck{padding:0}#ts small{display:block;color:var(--text3)}#ts b{font-weight:600}
+#one{padding:8px 18px;color:var(--text2)}#one b{display:block;color:var(--text);font-size:15px;line-height:1.35;margin:2px 0 10px;overflow-wrap:anywhere}#one p{margin:0}
+section{display:flex;flex-direction:column;min-width:0;min-height:0}
+.sys{font-weight:600}.g{color:var(--text2);white-space:nowrap}.ly{cursor:text;font-family:Consolas,"Cascadia Mono",monospace;font-size:13px}
+.ed{width:100%;min-width:120px;height:28px;padding:0 7px;border:1px solid var(--pri);border-radius:6px;background:var(--surface);outline:0}
+.cl,.lt{display:inline-flex;gap:8px;align-items:center;height:28px;padding:0 9px 0 6px;border:1px solid transparent;border-radius:7px;background:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;font-weight:400;color:var(--text3)}tr:hover .cl,tr:hover .lt,.cl:focus-visible,.lt:focus-visible{border-color:var(--line);background:var(--surface)}
+.cl i{width:22px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.35)}.dark .cl i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.lt svg{width:44px;height:6px;stroke:currentColor;stroke-width:1.6}
+tr.off .sys,tr.off .g,tr.off .ly,tr.off .cl,tr.off .lt{opacity:.5}
+.opt{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line);background:var(--surface2);flex:none}
+.o span{display:block;color:var(--text2);margin-bottom:4px;font-size:12px}.o.w{flex:1 1 260px}.dir{display:flex;gap:6px;font-style:normal}
+.o input,.o select{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%;min-width:0}.o:not(.w){flex:0 0 auto}
+.cs{display:flex;flex-direction:column;gap:5px;color:var(--text2)}.cs label{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.pop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:4px;min-width:200px;display:none}
+.pop>button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 11px;border-radius:6px}.pop>button:hover{background:var(--priSoft);color:var(--priText)}.pop>button svg{width:60px;height:6px;stroke:currentColor;stroke-width:1.6}.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.aci{padding:10px}.aci .m{display:grid;grid-template-columns:repeat(24,17px);gap:1px}.aci .s{display:flex;gap:3px;margin-top:9px}
+.aci .m button,.aci .s button{border:0;padding:0;height:17px;border-radius:2px}.aci .s button{width:24px;height:22px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(100,116,139,.5)}.aci .s button:nth-child(9){margin-right:10px}
+.aci button:hover,.aci button.on{outline:2px solid var(--text);outline-offset:1px;position:relative;z-index:1}
+.aci .b{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--text2)}.aci .b input{width:64px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text)}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:9px 16px;border-radius:8px;z-index:75;display:none;max-width:80%;gap:14px;align-items:center}
+.toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0;white-space:nowrap}.toast.bad{background:var(--err)}
+@media (max-width:1060px){main{grid-template-columns:262px 1fr}aside .tabs button{padding:0 6px}aside .tabs em{margin-left:3px}}
+[hidden]{display:none!important}
+</style>

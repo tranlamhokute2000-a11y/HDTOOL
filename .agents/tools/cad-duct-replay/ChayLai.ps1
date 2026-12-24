@@ -23,12 +23,12 @@ New-Item -ItemType Directory -Force $work | Out-Null
 Write-Host "[1] Bien dich HDTOOL tu Source" -ForegroundColor Cyan
 $dll = Join-Path $work "HDTOOL_KiemTra.dll"
 $refs = @(
-  "/r:$rv\RevitAPI.dll", "/r:$rv\RevitAPIUI.dll",
+  "/r:$rv\RevitAPI.dll", "/r:$rv\RevitAPIUI.dll", "/r:$rv\Microsoft.Web.WebView2.Core.dll", "/r:$rv\Microsoft.Web.WebView2.WinForms.dll",
   "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll", "/r:System.Xaml.dll", "/r:System.Xml.dll",
   "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll",
   "/r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationCore.dll",
   "/r:C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll")
-$src = Get-ChildItem (Join-Path $root "Source\*.cs") | ForEach-Object { $_.FullName }
+$src = Get-ChildItem (Join-Path $root "Source\*.cs"), (Join-Path $root "SourceArt\*.cs") | ForEach-Object { $_.FullName }
 $res = & $csc /nologo /target:library /codepage:65001 "/out:$dll" @refs @src
 $errs = @($res | Where-Object { $_ -match ': error ' })
 if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }; exit 1 }

@@ -40,6 +40,7 @@ namespace HDTool
             try
             {
                 // Mở hộp thoại chọn file Excel / CSV
+                HDToolWeb.Prewarm(); // nạp ngầm trong lúc người dùng chọn file
                 OpenFileDialog ofd = new OpenFileDialog();
                 ofd.Title = "HDTOOL - Chọn File Excel hoặc CSV Chứa Danh Mục Bản Vẽ Đã Đổi Tên";
                 ofd.Filter = "Tất cả file bảng tính (*.xls;*.xlsx;*.csv)|*.xls;*.xlsx;*.csv|" +
@@ -77,7 +78,7 @@ namespace HDTool
                 HDToolModelessHost.EnsureInitialized();
 
                 // Hiển thị giao diện xem trước & xác nhận cập nhật dạng Modeless
-                UpdateSheetListPreviewForm previewForm = new UpdateSheetListPreviewForm(doc, items);
+                System.Windows.Forms.Form previewForm = SheetSyncWebForm.Create(doc, items, null); // WebView2, thiếu thì form cũ
                 HDToolModelessHost.ShowModeless(previewForm, commandData.Application.MainWindowHandle);
                 return Result.Succeeded;
             }

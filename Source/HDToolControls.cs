@@ -1063,7 +1063,7 @@ namespace HDTool
     {
         private static string FilePath
         {
-            get { return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HDTOOL", "recent_tools.txt"); }
+            get { return System.IO.Path.Combine(HDToolWeb.MemDir, "recent_tools.txt"); }
         }
 
         public static List<string> Load()

@@ -37,3 +37,6 @@ dist/
 # Cong cu chay lai Dung Ong Gio: dua du lieu ban ve len (Sep cho phep 2026-11-28), bo ket qua chay
 .agents/tools/cad-duct-replay/data/*/ket-qua/
 !.agents/tools/cad-duct-replay/data/*/CadDuct_scan.log
+
+# Net CAD mau de thu nhom Dung Tu CAD: chi de tren may, chua dua len GitHub
+.agents/tools/webview-replay/data/

@@ -34,7 +34,7 @@ namespace HDTool
         private readonly List<KeyValuePair<HDToolSectionLabel, HDToolCardGrid>> _groups = new List<KeyValuePair<HDToolSectionLabel, HDToolCardGrid>>();
         private readonly List<string> _groupKeys = new List<string>();
         private readonly List<HDToolToolCard> _cards = new List<HDToolToolCard>();
-        private readonly Dictionary<string, EventHandler> _actions = new Dictionary<string, EventHandler>();
+        private readonly HDToolMenuLauncher _launcher;
 
         public HDToolMainForm(UIDocument uidoc)
         {
@@ -42,10 +42,12 @@ namespace HDTool
             _doc = uidoc != null ? uidoc.Document : null;
             _activeView = uidoc != null ? uidoc.ActiveView : null;
 
+            _launcher = new HDToolMenuLauncher(uidoc, this);
             InitializeComponent();
+            Shown += delegate { HDToolWeb.Prewarm(); }; // cửa sổ WebView2 mở từ Menu lên ngay (cả sau khi Cập Nhật Tool)
         }
 
-        private static string ReadVersion()
+        public static string ReadVersion()
         {
             try
             {
@@ -153,35 +155,7 @@ namespace HDTool
 
             // Các nhóm công cụ (theo Panel Ribbon)
             // Theo đầu mục như Ribbon (V177): Xây Dựng -> Cơ Điện -> Trình Bày Bản Vẽ -> Hệ Thống
-            AddGroup("Xây Dựng", "cad2grid", "Xây dựng", new string[][] {
-                new string[] { "cad2grid", "Dựng Lưới Trục Từ CAD", "Tên trong vòng tròn + nét dài · cùng tên, vị trí, đầu bubble · 1 lần bấm", "cad dwg dung luoi truc grid bubble xay dung" },
-                new string[] { "family", "Tổng Hợp Family 3D", "Xem trước 3D · tìm nhanh · đặt vào bản vẽ", "family thu vien 3d dat xay dung" }
-            });
-            AddGroup("HTOOL ART", "glasswall", "Kiến trúc", new string[][] {
-                new string[] { "glasswall", "Dựng Cửa Kính Mullion", "Curtain Wall · chia đố đứng / ngang · cửa 1 cánh / 2 cánh có sẵn", "vach kinh cua di curtain wall mullion do cua kinh 2 canh htool art kien truc" }
-            });
-            AddGroup("Cơ Điện", "duct", "Cơ điện", new string[][] {
-                new string[] { "cad2duct", "Dựng Ống Gió Từ CAD", "Nhận diện tuyến, size WxH · dựng mô hình 3D", "cad dwg dung ong gio link co dien mep" },
-                new string[] { "cad2gas", "Dựng Ống Gas Từ CAD", "Ống gas VRV 1 nét · size theo ghi chú · Refnet DAIKIN", "cad dwg dung ong gas vrv refnet daikin lanh co dien mep" },
-                new string[] { "cad2water", "Dựng Ống Cấp Nước Từ CAD", "Lạnh / nóng theo layer · size theo ghi chú · cút tê côn, van", "cad dwg dung ong cap nuoc ppr thep lanh nong co dien mep" },
-                new string[] { "cad2drain", "Dựng Ống Thoát Nước Từ CAD", "Phân / thải / mưa / thông hơi · điểm cao nhất + độ dốc · ống đứng 2 chếch 45°", "cad dwg dung ong thoat nuoc phan thai mua thong hoi do doc xi phong co dien mep" },
-                new string[] { "mepopening", "Mở Lỗ Tường / Dầm", "Quét ống · nhập độ hở · cắt lỗ xuyên tường, dầm, cả file link", "mo lo xuyen tuong dam ong gio ong nuoc mang cap link sleeve opening co dien mep" },
-                new string[] { "pipe", "Thống Kê Ống Nước", "Ống & phụ kiện · soi sáng mô hình · đưa vào Sheet", "ong nuoc pipe thong ke phu kien khoi luong co dien mep" },
-                new string[] { "duct", "Khối Lượng Ống Gió", "m² tôn theo TCVN 5687:2010 · cút, côn, van, miệng gió", "ong gio duct khoi luong ton m2 hvac co dien mep" }
-            });
-            AddGroup("Trình Bày Bản Vẽ", "sheetlist", "Trình bày", new string[][] {
-                new string[] { "align", "Tự Nhận Theo View", "Plan / Sheet → Grids · Mặt cắt / Mặt đứng → Level", "tu nhan view grids level smart trinh bay" },
-                new string[] { "grid", "Căn Chỉnh Grids", "Căn đầu trục theo mm tới mép Crop View hoặc Sheet", "truc luoi grids can chinh trinh bay" },
-                new string[] { "level", "Căn Chỉnh Level", "Căn 2 đầu cao độ trên Mặt cắt / Mặt đứng / Sheet", "cao do level can chinh mat cat trinh bay" },
-                new string[] { "gridhead", "Cỡ Đầu Trục Theo View", "Vòng tròn tên trục to / nhỏ riêng từng view · view khác giữ nguyên", "co dau truc luoi truc bubble grid head to nho view sheet trinh bay" },
-                new string[] { "crop", "Tự Động Crop View", "Khung Crop ôm khít đối tượng · Plan / Section / 3D", "crop view khung cat tu dong trinh bay" },
-                new string[] { "sheetlist", "Xuất Danh Mục Bản Vẽ", "Excel / CSV · sửa số hiệu & tên trực tiếp", "danh muc ban ve sheet xuat excel trinh bay" },
-                new string[] { "sheetsync", "Cập Nhật Danh Mục", "Đối chiếu file Excel → cập nhật Sheet trong Revit", "cap nhat danh muc sheet excel trinh bay" },
-                new string[] { "layers", "Xuất CAD Quy Đổi Layer", "DWG · Layer & màu ACI theo hệ thống MEP", "xuat cad dwg layer aci trinh bay" }
-            });
-            AddGroup("Hệ Thống", "update", "Hệ thống", new string[][] {
-                new string[] { "update", "Cập Nhật Tool", "Nạp phiên bản mới không cần tắt Revit", "cap nhat tool hot reload phien ban he thong" }
-            });
+            foreach (HDToolMenuGroup g in HDToolMenuCatalog.Groups) AddGroup(g.Title, g.Icon, g.Badge, g.Tools);
 
             lblEmpty = new Label();
             lblEmpty.Text = "Không tìm thấy công cụ phù hợp. Thử từ khóa khác.";
@@ -195,26 +169,6 @@ namespace HDTool
 
             // Dùng gần đây (cuối cột trái)
             BuildRecent();
-
-            _actions["grid"] = BtnGrids_Click;
-            _actions["level"] = BtnLevel_Click;
-            _actions["crop"] = BtnAutoCrop_Click;
-            _actions["align"] = BtnSmart_Click;
-            _actions["pipe"] = BtnMepQuantity_Click;
-            _actions["duct"] = BtnDuctQuantity_Click;
-            _actions["cad2duct"] = BtnCadToDuct_Click;
-            _actions["cad2gas"] = BtnCadToGas_Click;
-            _actions["cad2water"] = BtnCadToWater_Click;
-            _actions["cad2drain"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToDrainForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
-            _actions["mepopening"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new MepOpeningForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
-            _actions["gridhead"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new GridHeadForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
-            _actions["cad2grid"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new CadToGridForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
-            _actions["sheetlist"] = BtnSheetList_Click;
-            _actions["sheetsync"] = BtnUpdateSheetList_Click;
-            _actions["layers"] = BtnExportCad_Click;
-            _actions["family"] = BtnFamilyPalette_Click;
-            _actions["glasswall"] = (s_, e_) => { try { HDToolModelessHost.EnsureInitialized(); OpenChildModeless(new GlassWallForm(_uidoc)); } catch (Exception ex) { TaskDialog.Show("HDTOOL", ex.Message); } };
-            _actions["update"] = BtnReloadTool_Click;
 
             // Đếm "Tất cả công cụ" + 4 ô số liệu
             sideNav.Items.Find(it => it.Key == "all").Count = _cards.Count.ToString();
@@ -485,161 +439,7 @@ namespace HDTool
         {
             HDToolToolCard card = sender as HDToolToolCard;
             if (card == null) return;
-            EventHandler h;
-            if (!_actions.TryGetValue(card.IconKey, out h)) return;
-            HDToolRecent.Touch(card.IconKey);
-            h(card, EventArgs.Empty);
-        }
-
-        /// <summary>Mở Khối Lượng Ống Gió bằng đúng lệnh trên Ribbon (PostCommand) để dùng chung ExternalEvent của lệnh gốc.</summary>
-        private void BtnDuctQuantity_Click(object sender, EventArgs e)
-        {
-            PostRibbonCommand(App.PanelCoDien, "cmdHDToolDuctQuantity", "Khối Lượng Ống Gió");
-        }
-
-        private void PostRibbonCommand(string panelName, string buttonName, string friendlyName)
-        {
-            HDToolModelessHost.EnsureInitialized();
-            HDToolModelessHost.Run(app =>
-            {
-                RevitCommandId id = null;
-                try { id = RevitCommandId.LookupCommandId("CustomCtrl_%CustomCtrl_%HDTOOL%" + panelName + "%" + buttonName); }
-                catch { }
-                // Revit chưa mở lại sau khi đổi Ribbon theo đầu mục (V177): nút còn ở Panel cũ
-                if (id == null) { try { id = RevitCommandId.LookupCommandId("CustomCtrl_%CustomCtrl_%HDTOOL%Khối Lượng MEP%" + buttonName); } catch { } }
-                if (id != null && app.CanPostCommand(id))
-                {
-                    app.PostCommand(id);
-                }
-                else
-                {
-                    TaskDialog.Show("HDTOOL", "Vui lòng mở \"" + friendlyName + "\" từ thanh Ribbon HDTOOL > " + panelName + ".");
-                }
-            });
-            this.Close();
-        }
-
-        private void BtnFamilyPalette_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                FamilyPaletteForm form = new FamilyPaletteForm(_uidoc);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL PALETTE FAMILY", "Lỗi mở Palette Family 3D: " + ex.Message);
-            }
-        }
-
-        private void BtnExportCad_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                ExportCadOptionsForm form = (_uidoc != null) ? new ExportCadOptionsForm(_uidoc) : new ExportCadOptionsForm(_doc);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL XUẤT CAD", "Lỗi mở giao diện Xuất CAD & Quy Đổi Layer MEP: " + ex.Message);
-            }
-        }
-
-        private void BtnCadToWater_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                OpenChildModeless(new CadToWaterForm(_uidoc));
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở Dựng Ống Cấp Nước Từ CAD: " + ex.Message);
-            }
-        }
-
-        private void BtnCadToGas_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                OpenChildModeless(new CadToGasForm(_uidoc));
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở Dựng Ống Gas Từ CAD: " + ex.Message);
-            }
-        }
-
-        private void BtnCadToDuct_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                CadToDuctForm form = new CadToDuctForm(_uidoc);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở Dựng Ống Gió Từ CAD: " + ex.Message);
-            }
-        }
-
-        private void OpenChildModeless(System.Windows.Forms.Form childForm)
-        {
-            HDToolModelessHost.EnsureInitialized();
-            IntPtr mainHwnd = IntPtr.Zero;
-            try { mainHwnd = _uidoc.Application.MainWindowHandle; } catch { }
-            this.Close();
-            HDToolModelessHost.ShowModeless(childForm, mainHwnd);
-        }
-
-        private void BtnAutoCrop_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                AutoCropForm form = new AutoCropForm(_uidoc, HDToolModelessHost.ExEvent, HDToolModelessHost.Handler);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL CROP VIEW", "Lỗi mở giao diện Tự Động Crop View: " + ex.Message);
-            }
-        }
-
-        private void BtnMepQuantity_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                // ExternalEvent.Create chỉ hợp lệ trong API context -> tạo bên trong ExternalEvent dùng chung,
-                // sau đó quay về luồng UI để mở Form (không gọi Create trực tiếp từ sự kiện Click của Form Modeless)
-                HDToolModelessHost.EnsureInitialized();
-                HDToolModelessHost.Run(app =>
-                {
-                    MepInspectorExternalEventHandler handler = new MepInspectorExternalEventHandler();
-                    ExternalEvent extEvent = ExternalEvent.Create(handler);
-                    if (this.IsDisposed || !this.IsHandleCreated) return;
-                    this.BeginInvoke((MethodInvoker)delegate
-                    {
-                        try
-                        {
-                            MepQuantityInspectorForm form = new MepQuantityInspectorForm(_uidoc, extEvent, handler);
-                            OpenChildModeless(form);
-                        }
-                        catch (Exception ex2)
-                        {
-                            TaskDialog.Show("HDTOOL MEP", "Lỗi mở giao diện Thống kê khối lượng MEP: " + ex2.Message);
-                        }
-                    });
-                });
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL MEP", "Lỗi mở giao diện Thống kê khối lượng MEP: " + ex.Message);
-            }
+            _launcher.Open(card.IconKey);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -670,132 +470,6 @@ namespace HDTool
                 }
             }
             return base.ProcessCmdKey(ref msg, keyData);
-        }
-
-        private void BtnReloadTool_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                UpdateToolForm form = new UpdateToolForm(_uidoc.Application);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở cập nhật tool: " + ex.Message);
-            }
-        }
-
-        private void BtnUpdateSheetList_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                OpenFileDialog ofd = new OpenFileDialog();
-                ofd.Title = "Chọn File Excel hoặc CSV Đã Đổi Tên Bản Vẽ";
-                ofd.Filter = "Tất cả file bảng tính (*.xls;*.xlsx;*.csv)|*.xls;*.xlsx;*.csv|" +
-                             "Excel 97-2003 / XML (*.xls)|*.xls|" +
-                             "Excel Workbook (*.xlsx)|*.xlsx|" +
-                             "File CSV chuẩn UTF-8 (*.csv)|*.csv|" +
-                             "Tất cả các file (*.*)|*.*";
-                ofd.FilterIndex = 1;
-                ofd.RestoreDirectory = true;
-
-                if (ofd.ShowDialog() == DialogResult.OK)
-                {
-                    List<List<string>> rawRows = UpdateSheetListService.ReadRowsFromFile(ofd.FileName);
-                    if (rawRows != null && rawRows.Count > 0)
-                    {
-                        List<SheetUpdateItem> items = UpdateSheetListService.MatchAndCompare(_doc, rawRows);
-                        if (items.Count > 0)
-                        {
-                            UpdateSheetListPreviewForm preview = new UpdateSheetListPreviewForm(_doc, items);
-                            OpenChildModeless(preview);
-                            return;
-                        }
-                        else
-                        {
-                            TaskDialog.Show("Thông Báo", "Không tìm thấy số hiệu bản vẽ nào trong file khớp với dự án Revit.");
-                        }
-                    }
-                    else
-                    {
-                        TaskDialog.Show("Thông Báo", "File đã chọn không có dữ liệu bảng tính hợp lệ.");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("Lỗi Cập Nhật", "Lỗi: " + ex.Message);
-            }
-            this.Close();
-        }
-
-        private void BtnSheetList_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                ExportSheetListForm form = new ExportSheetListForm(_doc);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở Danh mục bản vẽ: " + ex.Message);
-            }
-        }
-
-        private void BtnGrids_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                HDToolModelessHost.EnsureInitialized();
-                GridCropForm form = new GridCropForm(_uidoc, HDToolModelessHost.ExEvent, HDToolModelessHost.Handler);
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở Căn Grids: " + ex.Message);
-            }
-        }
-
-        private void BtnLevel_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                LevelCropForm form = new LevelCropForm(_uidoc, new List<Level>());
-                OpenChildModeless(form);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi mở Căn Level: " + ex.Message);
-            }
-        }
-
-        private void BtnSmart_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (GridCropService.IsPlanView(_activeView) || _activeView is ViewSheet)
-                {
-                    HDToolModelessHost.EnsureInitialized();
-                    GridCropForm form = new GridCropForm(_uidoc, HDToolModelessHost.ExEvent, HDToolModelessHost.Handler);
-                    OpenChildModeless(form);
-                    return;
-                }
-
-                string errorMsg;
-                if (LevelCropService.IsValidContext(_activeView, out errorMsg))
-                {
-                    LevelCropForm form = new LevelCropForm(_uidoc, new List<Level>());
-                    OpenChildModeless(form);
-                    return;
-                }
-
-                TaskDialog.Show("HDTOOL", errorMsg);
-            }
-            catch (Exception ex)
-            {
-                TaskDialog.Show("HDTOOL", "Lỗi: " + ex.Message);
-            }
-            this.Close();
         }
     }
 }

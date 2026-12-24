@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Preview - Xuất PDF / CAD (kiểu B)</title>
+<!-- Khung CSS / JS chép nguyên từ Source/Web. Dữ liệu là mẫu, không đụng Revit. -->
+<style>/* HDTOOL - giao diện WebView2 dùng chung (V190, kiểu B "Liền khối", Sếp chốt 2026-12-24). Mẫu: PreviewStudio/HDTool_GiaoDienWebView2.html */
+:root{
+  --pri:#4F46E5;--priH:#4338CA;--priSoft:#EEF2FF;--priText:#3730A3;
+  --surface:#FFF;--surface2:#F8FAFC;--hover:#F1F4FA;--line:#DFE4ED;--line2:#EBEEF4;
+  --text:#0F172A;--text2:#475569;--text3:#64748B;
+  --ok:#15803D;--okSoft:#DCFCE7;--err:#B91C1C;--errSoft:#FEE2E2;--sel:#E0E7FF;
+}
+.dark{color-scheme:dark;
+  --pri:#6366F1;--priH:#7577F5;--priSoft:#232252;--priText:#C7D2FE;
+  --surface:#111827;--surface2:#0F172A;--hover:#1A2436;--line:#273449;--line2:#1C2739;
+  --text:#E5E7EB;--text2:#B3BDCE;--text3:#8E9BB1;
+  --ok:#4ADE80;--okSoft:#0A3319;--err:#F87171;--errSoft:#3F1212;--sel:#2A2A63;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--surface);color:var(--text);display:flex;flex-direction:column;user-select:none;cursor:default}
+body.bd::after{content:"";position:fixed;inset:0;border:1px solid var(--line);pointer-events:none;z-index:90}
+button,input,select{font:inherit;color:inherit}
+input,textarea{user-select:text}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+
+/* Thanh tiêu đề (hdtool.js dựng) */
+.topbar{height:50px;flex:none;color:var(--text);display:flex;align-items:center;gap:12px;padding:0 6px 0 14px;border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--pri);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.crumb{color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.crumb b{color:var(--text);font-weight:600}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--hover);flex:none}
+.seg button{border:0;background:none;padding:4px 11px;border-radius:6px;font-size:12px;color:var(--text3);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.esc{font-size:12px;color:var(--text3);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap;flex:none}
+.wc{display:flex;flex:none}
+.wc button{width:42px;height:38px;border:0;background:none;color:var(--text3);border-radius:6px;display:grid;place-items:center}
+.wc button:hover{background:var(--hover);color:var(--text)}
+.wc button.x:hover{background:#DC2626;color:#fff}
+.wc svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.4;fill:none}
+/* Mép kéo đổi cỡ cửa sổ */
+.eg{position:fixed;z-index:80}
+.eg.t,.eg.b{left:10px;right:10px;height:4px;cursor:ns-resize}.eg.l,.eg.r{top:10px;bottom:10px;width:4px;cursor:ew-resize}
+.eg.t{top:0}.eg.b{bottom:0}.eg.l{left:0}.eg.r{right:0}
+.eg.tl,.eg.tr,.eg.bl,.eg.br{width:10px;height:10px}
+.eg.tl{top:0;left:0;cursor:nwse-resize}.eg.br{bottom:0;right:0;cursor:nwse-resize}.eg.tr{top:0;right:0;cursor:nesw-resize}.eg.bl{bottom:0;left:0;cursor:nesw-resize}
+
+/* Nút, ô nhập, nhãn */
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600;white-space:nowrap;flex:none}
+.btn:hover{border-color:var(--pri);background:var(--hover)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--priH)}
+.btn.big{height:40px;padding:0 20px;font-size:14px}
+.btn:disabled{background:var(--hover);border-color:var(--line);color:var(--text3);cursor:default}
+.find{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--text3);flex:0 1 210px;min-width:120px}
+.find svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.find input{border:0;outline:0;background:none;width:100%;min-width:0;color:var(--text)}
+.find input::placeholder{color:var(--text3)}
+.find:focus-within{border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 35%,transparent)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okSoft);color:var(--ok)}.pill.er{background:var(--errSoft);color:var(--err)}.pill.pri{background:var(--priSoft);color:var(--priText)}.pill.no{background:var(--hover);color:var(--text2)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--pri);margin:0;vertical-align:middle;cursor:pointer}
+input[type=checkbox]:disabled{opacity:.35;cursor:default}
+
+/* Hàng lệnh, bảng, chân cửa sổ */
+.bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
+.tabs{display:flex;gap:4px;margin-right:auto;flex-wrap:wrap}
+.tabs button{border:0;background:none;height:34px;padding:0 11px;border-radius:8px;color:var(--text2);white-space:nowrap}
+.tabs button em{font-style:normal;color:var(--text3);margin-left:5px;font-variant-numeric:tabular-nums}
+.tabs button:hover{background:var(--hover)}
+.tabs button.on{background:var(--priSoft);color:var(--priText);font-weight:600}.tabs button.on em{color:inherit}
+.scroll{flex:1;overflow:auto;outline:0;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{position:sticky;top:0;z-index:1;background:var(--surface2);text-align:left;font-weight:600;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.ck{width:46px;text-align:center;padding:0;cursor:pointer}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:var(--sel)}
+tbody tr.cur{outline:1px solid var(--pri);outline-offset:-1px}
+.none td{height:160px;text-align:center;color:var(--text2)}
+.foot2{display:flex;align-items:center;gap:12px;padding:11px 20px;border-top:1px solid var(--line);flex:none}
+.foot2 .st{flex:1;min-width:0;color:var(--text2)}.foot2 .st b{color:var(--text)}
+.prog{height:3px;flex:none;overflow:hidden}.prog i{display:none;height:100%;width:30%;background:var(--pri)}
+.busy .prog i{display:block;animation:run 1.1s linear infinite}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+
+/* Menu chuột phải, hộp hỏi */
+.ctx{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:4px;min-width:210px;display:none}
+.ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 11px;border-radius:6px}
+.ctx button:hover{background:var(--priSoft);color:var(--priText)}
+.ask{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45);display:none;place-items:center}
+.ask.on{display:grid}
+.ask>div{background:var(--surface);border-radius:12px;padding:20px 22px;width:430px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ask h3{margin:0 0 6px;font-size:16px}.ask p{margin:0 0 18px;color:var(--text2)}.ask .r{display:flex;justify-content:flex-end;gap:10px}
+@media (max-width:820px){.esc{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#mau{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 14px;font-size:12px;background:#FEF3C7;color:#78350F}#mau button{border:1px solid #D9A441;background:none;border-radius:6px;padding:1px 9px;color:inherit}#mau button.on{background:#78350F;color:#fff;border-color:#78350F}</style></head><body>
+<header data-nhom="Trình Bày Bản Vẽ" data-ten="Xuất Danh Mục Bản Vẽ"></header>
+<div class="wrap"><aside class="side"><div class="l" id="gl"></div><div class="f"><button class="btn" id="gnew">Nhóm mới</button><button class="btn" id="gauto" title="Phân nhóm theo bộ môn cho bản vẽ chưa có nhóm">Tự phân nhóm</button></div></aside>
+<div class="mid"><div class="bar"><label class="find" style="flex:1 1 210px;max-width:320px;margin-right:auto"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" placeholder="Tìm số hiệu, tên bản vẽ" aria-label="Tìm bản vẽ" spellcheck="false"></label>
+<button class="btn ic1" id="up" title="Đưa các dòng đang chọn lên" aria-label="Lên"><svg viewBox="0 0 12 12"><path d="M6 11V1.5M2 5.5l4-4 4 4"/></svg></button><button class="btn ic1" id="dn" title="Đưa các dòng đang chọn xuống" aria-label="Xuống"><svg viewBox="0 0 12 12"><path d="M6 1v9.5M2 6.5l4 4 4-4"/></svg></button>
+<button class="btn" id="setg">Đưa vào nhóm</button><button class="btn" id="batch">Đổi số hiệu hàng loạt</button><button class="btn" id="imp">Nhập tên từ Excel</button></div>
+<div class="row"><div class="scroll" id="sc" tabindex="0"><table style="min-width:840px"><thead><tr><th class="ck"><input type="checkbox" id="hck" aria-label="Tích tất cả dòng đang hiện"></th><th title="Giữ chuột ở cột này rồi kéo để đổi thứ tự hoặc thả vào nhóm">STT</th><th id="srt" style="cursor:pointer" title="Bấm để xếp lại cả bảng theo số hiệu">Số hiệu</th><th>Tên bản vẽ</th><th>Nhóm</th><th title="Rev trong Revit do bảng Revision quản lý; sửa ở đây chỉ đổi trong file xuất ra">Rev</th><th>Ngày</th><th>Người vẽ</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="draw" id="dr"></div></div></div></div>
+<footer class="foot2"><div class="st"><div id="st" aria-live="polite"></div><label><input type="checkbox" id="oa" checked> Mở file sau khi xuất</label></div>
+<button class="btn" id="undo" hidden>Bỏ phần sửa</button>
+<button class="btn big" id="copy">Chép bảng</button><button class="btn big" id="xls">Xuất Excel</button><button class="btn big" id="pdf">Xuất PDF</button><button class="btn big" id="cad">Xuất CAD</button><button class="btn pri big" id="save">Lưu vào Revit</button></footer>
+<div class="pop" id="pop"></div><div class="toast" id="toast"></div>
+<style>
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:236px 1fr}
+.side{background:var(--surface2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side .l{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.side .l button{display:flex;gap:8px;align-items:center;border:0;background:none;padding:7px 9px;border-radius:8px;text-align:left;color:var(--text2);flex:none;line-height:1.3}
+.side .l button span{flex:1;min-width:0;overflow-wrap:anywhere}
+.side .l button:hover{background:var(--hover)}.side .l button.on{background:var(--priSoft);color:var(--priText);font-weight:600}
+.side .l button.drop{outline:2px solid var(--pri);outline-offset:-2px;background:var(--priSoft)}
+.side em{font-style:normal;font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.side h4{margin:12px 9px 4px;font-size:12px;font-weight:600;color:var(--text3)}
+.side .f{padding:10px;border-top:1px solid var(--line);display:flex;gap:8px}.side .f .btn{flex:1;padding:0 6px}
+.mid{display:flex;flex-direction:column;min-width:0;min-height:0}
+.row{flex:1;display:flex;min-height:0}
+.btn.ic1{width:34px;padding:0;display:grid;place-items:center}.btn.ic1 svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2}
+.grip{width:52px;color:var(--text3);cursor:grab;font-variant-numeric:tabular-nums;white-space:nowrap}
+.no{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.nw{white-space:nowrap}.gr{color:var(--text2)}
+td.chg{color:var(--priText);font-weight:600}td.chg small{display:block;font-weight:400;color:var(--text3);text-decoration:line-through}
+td.dup{color:var(--err)}td.dup small{text-decoration:none;color:var(--err)}
+td[data-f]{cursor:text}td .ed{width:100%;min-width:70px;height:28px;padding:0 7px;border:1px solid var(--pri);border-radius:6px;background:var(--surface);outline:0;font-weight:400}
+tr.before td{box-shadow:inset 0 2px 0 var(--pri)}
+.draw{width:318px;flex:none;border-left:1px solid var(--line);background:var(--surface2);padding:16px;overflow:auto;display:none}.draw.on{display:block}
+.draw h3{margin:0 0 4px;font-size:15px}.draw p{margin:0 0 12px;color:var(--text2)}
+.draw .seg{margin-bottom:12px}.draw .seg button{flex:1;padding:5px 4px}
+.draw label.f{display:block;margin-bottom:10px;color:var(--text2)}.draw label.f input{display:block;width:100%;height:34px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.draw .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.draw .c{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:var(--text2)}
+.draw .r{display:flex;gap:8px;margin-top:14px}.draw .r .btn{flex:1}
+.foot2{flex-wrap:wrap}.foot2 .st{flex:1 1 260px}.st label{display:inline-flex;gap:7px;align-items:center;margin-top:2px}
+.pop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:4px;min-width:230px;display:none}
+.pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 11px;border-radius:6px}.pop button:hover{background:var(--priSoft);color:var(--priText)}.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:9px 16px;border-radius:8px;z-index:75;display:none;max-width:80%}
+.pvon table{min-width:560px!important}.pvon th:nth-child(n+6),.pvon td:nth-child(n+6){display:none} /* mở ngăn bên: chỉ giữ cột cần xem */
+@media (max-width:1080px){.wrap{grid-template-columns:200px 1fr}.foot2{gap:8px;padding:9px 14px}.foot2 .st{flex-basis:170px}.btn.big{height:36px;padding:0 11px;font-size:13px}.draw{width:270px}.side .f .btn{font-size:12px;padding:0 3px}.bar .btn:not(.ic1){padding:0 9px}.bar .find{flex-basis:130px!important}}
+td.er{color:var(--err)}.er small.x{display:block;color:var(--err);font-weight:400}
+.toast.bad{background:var(--err);color:var(--surface)}
+[hidden]{display:none!important}
+.xd{display:flex;gap:6px;margin-top:4px}.draw label.f .xd input{margin:0;flex:1;min-width:0}.xn{color:var(--text2);margin:0 0 10px}.xn b{color:var(--text)}
+</style>
+<script>window.chrome=window.chrome||{};chrome.webview={addEventListener(n,f){this.f=f;setTimeout(()=>f({data:{t:'frame',dark:false,mem:{}}}))},postMessage(m){if(window.gia)gia(m)}};</script>
+<script>/* HDTOOL - mã dùng chung của mọi trang WebView2 (V190). Trang dùng: HD.on, HD.send, HD.ask, HD.grid, HD.flat, HD.esc. */
+'use strict';
+const $=i=>document.getElementById(i);
+const HD=(()=>{
+ const host=window.chrome&&chrome.webview,fn={};
+ const send=(t,o)=>{if(t=='close'&&fn.close)fn.close(); /* trang kịp gửi phần đang sửa */if(host)host.postMessage(Object.assign({t},o))};
+ const on=(t,f)=>{fn[t]=f};
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const flat=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+ window.onerror=(m,u,l,c)=>send('error',{m:m+' ('+l+':'+c+')'});
+ window.onunhandledrejection=e=>send('error',{m:String(e.reason)});
+
+ /* Khung: thanh tiêu đề lấy từ <header data-nhom data-ten>, mép kéo, Sáng / Tối */
+ const h=document.querySelector('header');h.className='topbar';
+ h.innerHTML=`<div class="logo">HD</div><div class="crumb"><b>HDTOOL</b> / ${h.dataset.nhom?esc(h.dataset.nhom)+' / ':''}<b>${esc(h.dataset.ten)}</b></div>${h.innerHTML}<div class="seg" id="hdTheme"><button data-d="0">Sáng</button><button data-d="1">Tối</button></div><span class="esc">ESC để đóng</span><div class="wc"><button data-w="min" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button><button data-w="max" aria-label="Phóng to"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></button><button class="x" data-w="close" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>`;
+ h.addEventListener('mousedown',e=>{if(e.button==0&&!e.target.closest('button,input,select,label'))send('drag')});
+ for(const[c,v]of Object.entries({t:12,b:15,l:10,r:11,tl:13,tr:14,bl:16,br:17})){const d=document.createElement('div');d.className='eg '+c;d.onmousedown=e=>{if(e.button==0){e.preventDefault();send('size',{h:v})}};document.body.append(d)}
+ const theme=d=>{document.documentElement.classList.toggle('dark',d);h.querySelectorAll('#hdTheme button').forEach(b=>b.classList.toggle('on',(b.dataset.d=='1')==d))};
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)send(b.dataset.w);if(b.dataset.d){theme(b.dataset.d=='1');send('dark',{v:+b.dataset.d})}});
+
+ /* Hộp hỏi: HD.ask(tiêu đề, nội dung, nút đồng ý, hàm) */
+ const box=document.createElement('div');box.className='ask';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ box.innerHTML='<div><h3></h3><p></p><div class="r"><button class="btn">Để sau</button><button class="btn pri"></button></div></div>';document.body.append(box);
+ let back=null;const[no,yes]=box.querySelectorAll('button');
+ const shut=()=>{box.classList.remove('on');if(back)back.focus()};
+ no.onclick=shut;
+ box.addEventListener('keydown',e=>{if(e.key=='Tab'){e.preventDefault();(document.activeElement==yes?no:yes).focus()}});
+ const ask=(t,p,y,f)=>{back=document.activeElement;box.querySelector('h3').textContent=t;box.querySelector('p').textContent=p;yes.textContent=y;yes.onclick=()=>{shut();f()};box.classList.add('on');yes.focus()};
+
+ /* ESC đóng ngay cửa sổ; đang mở hộp hỏi thì chỉ đóng hộp hỏi (như MessageBox) */
+ document.addEventListener('keydown',e=>{if(e.key!='Escape')return;e.preventDefault();e.stopPropagation();if(box.classList.contains('on'))shut();else send('close')},true);
+ /* Lăn chuột không đổi giá trị ô chọn / ô số */
+ addEventListener('wheel',()=>{const a=document.activeElement;if(a&&(a.type=='number'||a.tagName=='SELECT'))a.blur()},{passive:true});
+ for(const t of['dragover','drop'])addEventListener(t,e=>e.preventDefault());
+
+ let mem={};
+ const remember=(k,v)=>{mem[k]=String(v);send('mem',{k,v:String(v)})};
+ on('theme',m=>theme(m.dark));
+ on('frame',m=>{mem=m.mem||{};theme(m.dark);document.body.classList.toggle('bd',m.border)});
+ if(host)host.addEventListener('message',e=>{const f=fn[e.data.t];if(f)f(e.data)});
+ addEventListener('DOMContentLoaded',()=>send('ready'));
+
+ /* Bảng chọn nhiều ô kiểu Excel: Shift, Ctrl, kéo chuột, Ctrl+A, tích cả vùng, phím cách, chuột phải.
+    o = {scroll, body, head, cols, row(r)->html các ô sau ô tích, can(r)->tích được?, empty(), change()}; ô tích của dòng r là r.c */
+ const grid=o=>{
+  let rows=[],sel=new Set(),cur=-1,anc=-1,drag=false,lock=false;
+  const m=document.createElement('div');m.className='ctx';m.innerHTML='<button data-a="1">Tích các dòng đang chọn</button><button data-a="0">Bỏ tích các dòng đang chọn</button><button data-a="i">Đảo tích các dòng đang chọn</button><button data-a="all">Chọn tất cả dòng (Ctrl + A)</button>';document.body.append(m);
+  const hide=()=>m.style.display='none';
+  const paint=()=>{if(rows.length)[...o.body.children].forEach((tr,i)=>{tr.classList.toggle('sel',sel.has(i));tr.classList.toggle('cur',i==cur);tr.querySelector('input').checked=!!rows[i].c});
+   const can=rows.filter(o.can),on=can.filter(r=>r.c).length;o.head.checked=can.length>0&&on==can.length;o.head.indeterminate=on>0&&on<can.length;o.head.disabled=!can.length||lock;o.change(sel.size)};
+  const rng=(a,b)=>{sel.clear();for(let i=Math.min(a,b);i<=Math.max(a,b);i++)sel.add(i)};
+  const one=i=>{sel.clear();sel.add(i);cur=anc=i};
+  const all=()=>{rows.forEach((r,i)=>sel.add(i));paint()};
+  const tick=(l,v)=>{l.forEach(i=>{const r=rows[i];if(r&&o.can(r))r.c=v=='i'?!r.c:v});paint()};
+  const flip=l=>{l=l.filter(i=>o.can(rows[i]));if(l.length)tick(l,!l.every(i=>rows[i].c))};
+  const at=e=>{const tr=e.target.closest('tr');return tr&&rows.length?[...o.body.children].indexOf(tr):-1};
+  o.body.addEventListener('mousedown',e=>{const i=at(e);if(i<0||lock)return;e.preventDefault();o.scroll.focus({preventScroll:true});
+   if(e.button==2){if(!sel.has(i)){one(i);paint()}return}
+   if(e.button)return;
+   if(e.target.closest('.ck')&&!e.shiftKey&&!e.ctrlKey){if(!o.can(rows[i]))return;if(!sel.has(i))one(i);cur=i;tick([...sel],!rows[i].c);return}
+   if(e.shiftKey&&anc>=0)rng(anc,i);else if(e.ctrlKey){sel.has(i)?sel.delete(i):sel.add(i);anc=i}else{one(i);drag=true}cur=i;paint()});
+  o.body.addEventListener('mouseover',e=>{if(!drag)return;if(!(e.buttons&1)){drag=false;return}const i=at(e);if(i>=0){cur=i;rng(anc,i);paint()}});
+  addEventListener('mouseup',()=>drag=false);
+  o.body.addEventListener('click',e=>{if(e.target.type=='checkbox'){e.preventDefault();setTimeout(paint)}}); // trình duyệt tự đổi dấu tích, vẽ lại theo dữ liệu
+  o.scroll.addEventListener('keydown',e=>{if(lock||e.target!=o.scroll)return;
+   if(e.ctrlKey&&e.key.toLowerCase()=='a'){e.preventDefault();all()}
+   else if(e.key==' '){e.preventDefault();flip([...sel])}
+   else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(!rows.length)return;cur=Math.max(0,Math.min(rows.length-1,cur+(e.key=='ArrowDown'?1:-1)));if(e.shiftKey&&anc>=0)rng(anc,cur);else one(cur);paint();o.body.children[cur].scrollIntoView({block:'nearest'})}});
+  o.body.addEventListener('contextmenu',e=>{e.preventDefault();if(lock||!sel.size)return;m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'});
+  document.addEventListener('mousedown',e=>{if(!m.contains(e.target))hide()});
+  m.onclick=e=>{const a=e.target.dataset.a;if(!a)return;hide();if(a=='all')all();else tick([...sel],a=='i'?'i':a=='1');o.scroll.focus()};
+  o.head.onclick=()=>{flip(rows.map((r,i)=>i));setTimeout(paint)};
+  /* keep: giữ vùng chọn theo dòng dữ liệu khi vẽ lại */
+  const show=(l,keep)=>{const old=keep?new Set([...sel].map(i=>rows[i])):null;rows=l;sel.clear();cur=anc=-1;if(old)rows.forEach((r,i)=>{if(old.has(r))sel.add(i)});
+   o.body.innerHTML=rows.map(r=>`<tr class="${o.cls?o.cls(r):''}"><td class="ck"><input type="checkbox" tabindex="-1"${o.can(r)?'':' disabled'} aria-label="Tích dòng"></td>${o.row(r)}</tr>`).join('')||`<tr class="none"><td colspan="${o.cols}">${esc(o.empty())}</td></tr>`;paint()};
+  return{show,paint,lock(v){lock=v;paint()}}};
+ return{send,on,esc,flat,ask,grid,remember,mem:(k,d)=>k in mem?mem[k]:d}
+})();
+</script><script>/* Xuất Danh Mục Bản Vẽ. C# gửi rows {rows:[{k,c,g,num,on,name,oo,rev,date,od,by,ob,err}],groups,custom,m}, auto {map}, say {m,bad}.
+   Trang gửi state (bản nháp, C# lưu theo dự án) rồi mới gửi lệnh: save auto copy xls pdf cad cad1 file clip. */
+{
+const e=HD.esc;let D=[],POS=new Map(),order=[],custom=false,busy=false,extra=[],g='*',V=[],pv=null;
+const mod=r=>r.num!=r.on||r.name!=r.oo||r.date!=r.od||r.by!=r.ob,gs=()=>{const h=new Set([...D.map(r=>r.g).filter(x=>x),...extra]);h.forEach(x=>{if(!order.includes(x))order.push(x)});return order.filter(x=>h.has(x))};
+const shown=r=>pv&&pv.has(r)?pv.get(r):r.num;
+const dup=()=>{const m=new Map();D.forEach(r=>{const k=shown(r).trim();m.set(k,(m.get(k)||0)+1)});return r=>!shown(r).trim()||m.get(shown(r).trim())>1};
+let isDup=dup();
+const T=HD.grid({head:$('hck'),body:$('tb'),scroll:$('sc'),cols:8,can:()=>true,change:n=>foot(n),empty:()=>!D.length?'Dự án chưa có bản vẽ (Sheet) nào.':$('q').value?'Không có bản vẽ nào khớp ô tìm.':'Nhóm này chưa có bản vẽ. Kéo bản vẽ từ cột STT thả vào đây.',
+ row:r=>{const n=shown(r),d=isDup(r);return`<td class="grip">${POS.get(r)+1}</td><td class="no ${n!=r.on?'chg':''} ${d?'dup':''}" data-f="num">${e(n)||'(trống)'}${d?'<small>Trùng hoặc trống</small>':n!=r.on?`<small>${e(r.on)}</small>`:''}</td><td data-f="name" class="${r.name!=r.oo?'chg':''}">${e(r.name)}${r.name!=r.oo?`<small>${e(r.oo)}</small>`:''}${r.err?`<span class="er"><small class="x" style="text-decoration:none">${e(r.err)}</small></span>`:''}</td><td data-f="g" class="gr">${e(r.g)||'<span style="color:var(--text3)">Chưa có nhóm</span>'}</td><td data-f="rev">${e(r.rev)}</td><td data-f="date" class="nw ${r.date!=r.od?'chg':''}">${e(r.date)}</td><td data-f="by" class="nw ${r.by!=r.ob?'chg':''}">${e(r.by)}</td>`}});
+const sel=()=>[...$('tb').children].map((t,i)=>t.classList.contains('sel')?V[i]:null).filter(x=>x);
+function foot(n){side();dirty();const c=D.filter(r=>r.c).length,m=D.filter(mod).length,b=D.filter(r=>mod(r)&&isDup(r)).length;
+ $('st').innerHTML=`Đã tích <b>${c}</b> / ${D.length} bản vẽ${n>1?`, đang chọn ${n} dòng`:''}`+(m?`. <b>${m}</b> bản vẽ đã sửa, chưa lưu`:'')+(b?` <span class="pill er">${b} số hiệu trùng hoặc trống</span>`:'');
+ for(const i of['copy','xls'])$(i).disabled=!c||busy;$('pdf').disabled=$('cad').disabled=!D.length||busy;if($('xgo'))xfoot();$('undo').hidden=!m||busy;$('save').disabled=!m||b>0||!!pv||busy;$('save').textContent=m?`Lưu ${m} thay đổi vào Revit`:'Lưu vào Revit'}
+/* Cột nhóm, chỉ vẽ lại khi số đếm đổi */
+let sig='';function side(){const li=(k,t,l)=>`<button data-g="${e(k)}" class="${g==k?'on':''}"><span>${e(t)}</span><em title="Đã tích / tổng">${l.filter(r=>r.c).length} / ${l.length}</em></button>`,no=D.filter(r=>!r.g);
+ const h=li('*','Tất cả bản vẽ',D)+'<h4>Nhóm hồ sơ</h4>'+gs().map(x=>li(x,x,D.filter(r=>r.g==x))).join('')+(no.length?li('','Chưa có nhóm',no):'');if(h!=sig)$('gl').innerHTML=sig=h}
+function draw(){POS=new Map(D.map((r,i)=>[r,i]));if(g!='*'&&(g?!gs().includes(g):!D.some(r=>!r.g)))g='*';document.querySelector('.mid').classList.toggle('pvon',!!pv||!!$('xgo'));isDup=dup();const q=HD.flat($('q').value.trim());V=D.filter(r=>(g=='*'||r.g==g)&&(!q||HD.flat(r.num+' '+r.name).includes(q)));
+T.show(V,true)}
+let tt;const toast=(s,bad)=>{const t=$('toast');t.textContent=s;t.className=bad?'toast bad':'toast';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',bad?9000:3500)};
+/* Bản nháp: gửi C# 0,35 giây sau khi đổi, và gửi ngay trước mọi lệnh / trước khi đóng */
+let ts=0,last='';const flush=()=>{clearTimeout(ts);if(!D.length)return;const rows=D.map(r=>[r.k,!!r.c,r.g,r.num,r.name,r.rev,r.date,r.by]),s=JSON.stringify([rows,gs(),custom]);if(s==last)return;last=s;HD.send('state',{rows,groups:gs(),custom})};
+const dirty=()=>{clearTimeout(ts);ts=setTimeout(flush,350)};HD.on('close',flush);
+const work=v=>{busy=v;document.body.classList.toggle('busy',v);T.lock(v)};
+const act=t=>{if(busy)return;flush();work(true);HD.send(t)};
+/* Menu nhỏ */
+function pop(x,y,l){const p=$('pop');p.innerHTML=l.map((i,k)=>i?`<button data-i="${k}">${e(i[0])}</button>`:'<hr>').join('');p.style.display='block';p.style.left=Math.max(8,Math.min(x,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(y,innerHeight-p.offsetHeight-8))+'px';p.onclick=v=>{const b=v.target.closest('button');if(!b)return;p.style.display='none';l[b.dataset.i][1]()}}
+document.addEventListener('mousedown',v=>{if(!$('pop').contains(v.target))$('pop').style.display='none'},true);
+const under=(b,l)=>{const r=b.getBoundingClientRect();pop(r.left,r.bottom+4,l)};
+/* Sửa thẳng trên ô: bấm đúp hoặc F2; Enter lưu và xuống dòng dưới */
+function edit(i,f){const td=$('tb').children[i]&&$('tb').children[i].querySelector(`[data-f=${f}]`);if(!td||pv||busy)return;const r=V[i],o=r[f];td.innerHTML=`<input class="ed" spellcheck="false" ${f=='g'?'list="gd"':''}><datalist id="gd">${gs().map(x=>`<option value="${e(x)}">`).join('')}</datalist>`;const x=td.firstChild;x.value=o;x.focus();x.select();$('save').disabled=false; /* đang gõ mà bấm Lưu: ô được ghi trước, foot() tính lại, rồi mới tới nút */let done=false;
+ const end=(ok,nx)=>{if(done)return;done=true;if(ok&&x.value!=o){const n=x.value.trim().replace(/\s+/g,' ');if(n||f!='num'&&f!='name')r[f]=n;if(mod(r))r.err=null}draw();$('sc').focus();if(nx)edit(i+1,f)};
+ x.onmousedown=x.ondblclick=v=>v.stopPropagation();x.onblur=()=>end(true);x.onkeydown=v=>{v.stopPropagation();if(v.key=='Enter')end(true,true)}}
+$('tb').addEventListener('dblclick',v=>{const td=v.target.closest('td[data-f]');if(td)edit([...$('tb').children].indexOf(td.parentNode),td.dataset.f)});
+let clip='';
+$('sc').addEventListener('keydown',v=>{if(v.target!=$('sc')||busy)return;const s=sel(),k=v.key.toLowerCase();
+ if(v.key=='F2'&&s.length){v.preventDefault();edit(V.indexOf(s[0]),'num')}
+ if(!v.ctrlKey||!s.length)return;if(k=='c'){clip=s[0].g;toast(clip?'Đã chép tên nhóm: '+clip:'Bản vẽ này chưa có nhóm')}if(k=='v'&&clip)put(s,clip);if(k=='d'){v.preventDefault();put(s,s[0].g)}});
+const put=(l,x)=>{l.forEach(r=>r.g=x);draw();toast(x?`Đã đưa ${l.length} bản vẽ vào ${x}`:`Đã bỏ nhóm ${l.length} bản vẽ`)};
+/* Kéo từ cột STT: thả vào nhóm = đổi nhóm, thả giữa bảng = đổi thứ tự */
+let mv=null;
+$('tb').addEventListener('mousedown',v=>{const t=v.target.closest('.grip');if(!t||v.button||v.shiftKey||v.ctrlKey||!v.isTrusted||!V.length||busy)return;const tr=t.parentNode;if(!tr.classList.contains('sel')){t.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));window.dispatchEvent(new MouseEvent('mouseup'))}v.preventDefault();v.stopPropagation();$('sc').focus({preventScroll:true});mv={l:sel(),x:v.clientX,y:v.clientY,on:false}},true);
+const clr=()=>document.querySelectorAll('.drop,.before').forEach(x=>x.classList.remove('drop','before'));
+addEventListener('mousemove',v=>{if(!mv)return;if(Math.abs(v.clientX-mv.x)+Math.abs(v.clientY-mv.y)>5)mv.on=true;if(!mv.on)return;document.body.style.cursor='grabbing';clr();const t=v.target.closest&&(v.target.closest('#gl [data-g]:not([data-g="*"])')||v.target.closest('#tb tr'));if(t)t.classList.add(t.tagName=='TR'?'before':'drop')});
+addEventListener('mouseup',v=>{if(!mv||!v.isTrusted)return;const m=mv;mv=null;document.body.style.cursor='';clr();if(!m.on)return;if(!v.target.closest)return;const b=v.target.closest('#gl [data-g]'),tr=v.target.closest('#tb tr');
+ if(b&&b.dataset.g!='*')put(m.l,b.dataset.g);else if(tr){const to=V[[...$('tb').children].indexOf(tr)];if(!to||m.l.includes(to))return;D=D.filter(r=>!m.l.includes(r));D.splice(D.indexOf(to),0,...m.l);custom=true;draw()}});
+const step=d=>{const s=new Set(sel());if(busy)return;if(!s.size)return toast('Chọn dòng cần chuyển trước.');custom=true;const l=d<0?V:[...V].reverse();l.forEach((r,i)=>{if(i&&s.has(r)&&!s.has(l[i-1])){const a=D.indexOf(r),b=D.indexOf(l[i-1]);[D[a],D[b]]=[D[b],D[a]];[l[i-1],l[i]]=[l[i],l[i-1]]}});draw()};
+$('up').onclick=()=>step(-1);$('dn').onclick=()=>step(1);$('q').oninput=draw;
+$('srt').onclick=()=>{if(busy)return;D.sort((a,b)=>a.num.localeCompare(b.num,'vi',{numeric:true}));custom=false;draw();toast('Đã xếp lại theo số hiệu')};
+$('undo').onclick=()=>HD.ask('Bỏ phần sửa chưa lưu?',`${D.filter(mod).length} bản vẽ trở về đúng như trong Revit. Nhóm và thứ tự giữ nguyên.`,'Bỏ phần sửa',()=>{D.forEach(r=>{r.num=r.on;r.name=r.oo;r.date=r.od;r.by=r.ob;r.err=null});unpv()});
+/* Nhóm */
+$('gl').onclick=v=>{const b=v.target.closest('[data-g]');if(b){g=b.dataset.g;draw()}};
+$('gl').oncontextmenu=v=>{const b=v.target.closest('[data-g]');v.preventDefault();if(!b)return;const k=b.dataset.g,l=D.filter(r=>k=='*'||r.g==k);pop(v.clientX,v.clientY,[['Tích cả nhóm',()=>{l.forEach(r=>r.c=true);draw()}],['Bỏ tích cả nhóm',()=>{l.forEach(r=>r.c=false);draw()}],...(k&&k!='*'?[null,['Đổi tên nhóm',()=>name('Đổi tên nhóm',k,x=>{l.forEach(r=>r.g=x);extra=extra.map(y=>y==k?x:y);const oi=order.indexOf(k);if(oi>=0&&!order.includes(x))order[oi]=x;if(g==k)g=x;draw()})],['Bỏ nhóm (giữ bản vẽ)',()=>{l.forEach(r=>r.g='');extra=extra.filter(y=>y!=k);if(g==k)g='*';draw()}]]:[])])};
+function name(t,o,f){$('dr').className='draw on';$('dr').innerHTML=`<h3>${t}</h3><label class="f">Tên nhóm<input id="gn" spellcheck="false"></label><div class="r"><button class="btn" id="gx">Thôi</button><button class="btn pri" id="go">Xong</button></div>`;const x=$('gn');x.value=o;x.focus();x.select();const c=()=>{$('dr').className='draw';$('dr').innerHTML=''},ok=()=>{const n=x.value.trim();if(!n)return x.focus();c();f(n)};$('gx').onclick=c;$('go').onclick=ok;x.onkeydown=v=>{if(v.key=='Enter')ok()}}
+const fresh=l=>name('Nhóm mới','',x=>{if(!gs().includes(x))extra.push(x);if(l.length)put(l,x);else draw()});
+$('gnew').onclick=()=>{unpv();fresh(sel())};
+$('setg').onclick=()=>{const l=sel().length?sel():D.filter(r=>r.c);if(!l.length)return toast('Chọn hoặc tích bản vẽ trước.');under($('setg'),[...gs().map(x=>[x,()=>put(l,x)]),null,['Nhóm mới...',()=>{unpv();fresh(l)}],['Bỏ nhóm',()=>put(l,'')]])};
+$('gauto').onclick=()=>act('auto');
+HD.on('auto',m=>{let n=0;D.forEach(r=>{if(!r.g&&m.map[r.k]){r.g=m.map[r.k];n++}});work(false);draw();toast(n?`Đã phân nhóm ${n} bản vẽ theo bộ môn`:'Không có bản vẽ nào phân nhóm thêm được')});
+/* Đổi số hiệu hàng loạt: xem trước ngay trong bảng */
+let md=0;/* 0 thay thế, 1 thêm, 2 đánh số */const unpv=()=>{pv=null;$('dr').className='draw';$('dr').innerHTML='';draw()};
+function batch(){const s=sel(),L=s.length>1?s:D.some(r=>r.c)?D.filter(r=>r.c):V;const pre=(L[0]?L[0].num:'').replace(/\d+$/,'');
+ const ui=()=>{$('dr').className='draw on';$('dr').innerHTML=`<h3>Đổi số hiệu hàng loạt</h3><p>Áp cho <b>${L.length}</b> bản vẽ ${s.length>1?'đang chọn':D.some(r=>r.c)?'đã tích':'đang hiện'}. Số mới hiện ngay trong bảng.</p><div class="seg">${['Thay thế','Thêm','Đánh số'].map((x,i)=>`<button data-m="${i}" class="${md==i?'on':''}">${x}</button>`).join('')}</div>`
+  +[`<label class="f">Tìm<input id="b1" value="${e(pre)}"></label><label class="f">Thay bằng<input id="b2" value="${e(pre)}"></label><label class="c"><input type="checkbox" id="b3" checked> Chỉ thay ở đầu số hiệu</label>`,`<label class="f">Thêm vào trước<input id="b1"></label><label class="f">Thêm vào sau<input id="b2"></label>`,`<label class="f">Phần đầu<input id="b1" value="${e(pre)}"></label><div class="two"><label class="f">Bắt đầu từ<input id="b2" value="1" inputmode="numeric"></label><label class="f">Bước nhảy<input id="b3" value="1" inputmode="numeric"></label><label class="f">Số chữ số<input id="b4" value="2" inputmode="numeric"></label><label class="f">Phần cuối<input id="b5"></label></div>`][md]
+  +`<div id="bs"></div><div class="r"><button class="btn" id="bx">Thôi</button><button class="btn pri" id="bo">Áp dụng</button></div>`;
+  $('dr').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{md=+b.dataset.m;HD.remember('kieu',md);ui()});$('dr').querySelectorAll('input').forEach(x=>x.oninput=calc);$('bx').onclick=unpv;$('bo').onclick=()=>{const n=[...pv].filter(([r,x])=>r.num!=x).length;pv.forEach((x,r)=>{if(r.num!=x){r.num=x;r.err=null}});unpv();toast(`Đã đổi ${n} số hiệu trong bảng. Bấm Lưu để ghi vào Revit.`)};$('b1').focus();calc()};
+ const calc=()=>{const v=i=>$(i)?$(i).value:'';pv=new Map(L.map((r,i)=>{let n=r.num;if(md==0){const a=v('b1'),b=v('b2');if(a)n=$('b3').checked?(n.startsWith(a)?b+n.slice(a.length):n):n.split(a).join(b)}else if(md==1)n=v('b1')+n+v('b2');else n=v('b1')+String((parseInt(v('b2'))||0)+i*(parseInt(v('b3'))||1)).padStart(Math.min(6,parseInt(v('b4'))||1),'0')+v('b5');return[r,n]}));draw();const d=L.filter(isDup).length,c=L.filter(r=>pv.get(r)!=r.num).length;$('bs').innerHTML=d?`<span class="pill er">${d} số hiệu trùng hoặc trống</span>`:`<span class="pill ${c?'ok':'no'}">${c?`${c} số hiệu sẽ đổi`:'Chưa có gì đổi'}</span>`;$('bo').disabled=d>0||!c};ui()}
+$('batch').onclick=()=>{if(!busy&&D.length){md=+HD.mem('kieu',0)||0;batch()}};
+$('imp').onclick=()=>under($('imp'),[['Chọn file Excel hoặc CSV',()=>act('file')],['Dán bảng vừa chép trong Excel',()=>act('clip')]]);
+const n=()=>D.filter(r=>r.c).length;
+for(const i of['copy','xls','save'])$(i).onclick=()=>act(i);
+/* Xuất PDF / CAD: ngăn bên phải, bảng vẫn tích thêm bớt được trong lúc mở */
+let xk='';function xport(k){if(busy)return;if(pv)unpv();const K=k=='pdf'?'PDF':'CAD',g1=()=>HD.mem(k+'1','1')=='1';
+ const ui=()=>{const a=g1(),nm=$('xn')?$('xn').value:null;xk=k;$('dr').className='draw on';$('dr').innerHTML=`<h3>Xuất ${K}</h3><p id="xs"></p><div class="seg"><button data-x="1" class="${a?'on':''}">Gộp 1 file</button><button data-x="0" class="${a?'':'on'}">Mỗi bản vẽ 1 file</button></div>`
+  +(a?`<label class="f">Tên file<input id="xn" spellcheck="false"></label>`:'')+`<label class="f">Thư mục lưu<span class="xd"><input id="xd" spellcheck="false"><button class="btn" id="xb">Chọn</button></span></label>`
+  +(k=='cad'&&!a?`<label class="c"><input type="checkbox" id="xr"> Gộp Xref vào bản vẽ</label>`:'')+`<div id="xw"></div><div class="r"><button class="btn" id="xx">Thôi</button><button class="btn pri" id="xgo"></button></div>`;
+  if(a)$('xn').value=nm||xname();$('xd').value=HD.mem('xdir',xdir);$('xd').onchange=()=>HD.remember('xdir',$('xd').value.trim());if($('xr')){$('xr').checked=HD.mem('xref','1')=='1';$('xr').onchange=()=>HD.remember('xref',$('xr').checked?1:0)}
+  $('dr').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{HD.remember(k+'1',b.dataset.x);ui()});$('xx').onclick=unpv;$('xb').onclick=()=>HD.send('xdir',{v:$('xd').value});
+  $('xgo').onclick=()=>{const d=$('xd').value.trim(),n=$('xn')?$('xn').value.trim():'';if(!d){$('xd').focus();return toast('Chọn thư mục lưu trước.',true)}if($('xn')&&!n){$('xn').focus();return toast('Nhập tên file trước.',true)}flush();work(true);foot(0);HD.send('xport',{k,one:g1(),name:n,dir:d,xref:$('xr')?$('xr').checked:true})};draw()};ui()}
+/* Tên gợi ý: các bản vẽ đã tích cùng một nhóm thì lấy tên nhóm */
+let xdir='',xproj='';const xname=()=>{const s=new Set(D.filter(r=>r.c).map(r=>r.g));return(s.size==1&&[...s][0]||xproj||'HoSoBanVe').replace(/[<>:"\/\\|?*]/g,'_')};
+const xfoot=()=>{const c=D.filter(r=>r.c),m=c.filter(mod).length;$('xs').innerHTML=c.length?`<b>${c.length}</b> bản vẽ đã tích trong bảng.`:'Tích bản vẽ cần xuất trong bảng.';$('xw').innerHTML=m?`<p class="xn"><b>${m}</b> bản vẽ có phần sửa chưa lưu. File xuất ra vẫn theo nội dung đang có trong Revit, muốn đổi thì bấm Lưu vào Revit trước.</p>`:'';$('xgo').disabled=!c.length||busy;$('xgo').textContent=busy?'Đang xuất...':!c.length?'Xuất':$('xn')?'Xuất 1 file':`Xuất ${c.length} file`};
+$('pdf').onclick=()=>xport('pdf');$('cad').onclick=()=>xport('cad');HD.on('xdir',m=>{HD.remember('xdir',m.v);if($('xd'))$('xd').value=m.v});
+$('oa').onchange=()=>HD.remember('mo',$('oa').checked?1:0);
+HD.on('rows',m=>{D=m.rows;xdir=m.xdir||'';xproj=m.proj||'';extra=m.groups||[];order=[...extra];custom=!!m.custom;pv=null;last='';$('dr').className='draw';$('dr').innerHTML='';$('oa').checked=HD.mem('mo','1')=='1';work(false);draw();$('sc').focus();if(m.m)toast(m.m)});
+HD.on('say',m=>{work(false);foot(0);if(m.m)toast(m.m,m.bad)});
+}
+</script><script>const NH=['HỒ SƠ THÔNG GIÓ','HỒ SƠ CẤP THOÁT NƯỚC'];const RS=[['M-101','MẶT BẰNG ỐNG GIÓ TẦNG 1',0],['M-102','MẶT BẰNG ỐNG GIÓ TẦNG 2',0],['M-103','MẶT BẰNG ỐNG GIÓ TẦNG 3',0],['M-201','MẶT CẮT ỐNG GIÓ PHÒNG MÁY AHU',0],['P-101','MẶT BẰNG CẤP NƯỚC TẦNG 1',1],['P-102','MẶT BẰNG CẤP NƯỚC TẦNG 2',1],['P-201','MẶT BẰNG THOÁT NƯỚC TẦNG 1',1],['P-202','MẶT BẰNG THOÁT NƯỚC TẦNG 2',1]].map(([n,t,g],i)=>({k:i+1,c:g==0,g:NH[g],num:n,on:n,name:t,oo:t,rev:'A',date:'20/12/2026',od:'20/12/2026',by:'HD',ob:'HD'}));
+let dem=0;const tra=(m,ms)=>setTimeout(()=>chrome.webview.f({data:m}),ms||400);
+window.gia=m=>{if(m.t=='ready'){tra({t:'rows',rows:RS,groups:NH,xdir:'D:\\Du an\\Toa nha A\\Ho so xuat',proj:'TOA NHA A'},1);setTimeout(()=>$('pdf').click(),60)}else if(m.t=='state')dem=m.rows.filter(r=>r[1]).length;else if(m.t=='xport'){const n=dem;tra({t:'say',m:m.one?`Đã gộp ${n} bản vẽ vào ${m.dir}\\${m.name}.${m.k=='pdf'?'pdf':'dwg'}`:`Đã xuất ${n} file ${m.k=='pdf'?'PDF':'CAD'} vào ${m.dir}`},1500)}
+ else if(m.t=='xdir')tra({t:'say',m:'Bản thật: mở hộp chọn thư mục của Windows'});else if(m.t=='close')$('st').innerHTML='<b>Bản thật: cửa sổ đóng ngay</b>';else if(!['state','mem','dark','size','drag','min','max'].includes(m.t))tra({t:'say',m:'Bản thật: chạy như bản đang dùng'})};
+document.body.insertAdjacentHTML('afterbegin','<div id="mau">Preview 2 / 2: <button onclick="location.href=\'HDTool_XuatFile.html\'">Xuất CAD Quy Đổi Layer</button><button class="on">Xuất PDF / CAD trong Xuất Danh Mục</button> <span style="margin-left:10px">Bấm nút Xuất PDF hoặc Xuất CAD ở chân cửa sổ</span></div>');
+</script></body></html>

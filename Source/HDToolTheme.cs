@@ -36,7 +36,7 @@ namespace HDTool
 
         private static string ThemeFile
         {
-            get { return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HDTOOL", "theme.txt"); }
+            get { return System.IO.Path.Combine(HDToolWeb.MemDir, "theme.txt"); }
         }
 
         private static bool LoadDark()

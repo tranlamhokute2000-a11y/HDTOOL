@@ -181,61 +181,62 @@ namespace HDTool
     /// </summary>
     public static class MepHighlightManager
     {
-        private static Dictionary<ElementId, HashSet<ElementId>> _overriddenByView = new Dictionary<ElementId, HashSet<ElementId>>();
-        private static HashSet<ElementId> _allOverriddenElements = new HashSet<ElementId>();
+        // Nét vẽ riêng có sẵn của từng đối tượng trong từng View trước khi làm sáng, để tắt sáng trả lại đúng như cũ
+        private static readonly Dictionary<ElementId, Dictionary<ElementId, OverrideGraphicSettings>> _kept = new Dictionary<ElementId, Dictionary<ElementId, OverrideGraphicSettings>>();
+        private static Document _keptDoc;
+
+        private static void Restore(Autodesk.Revit.DB.View view, Dictionary<ElementId, OverrideGraphicSettings> kept)
+        {
+            foreach (KeyValuePair<ElementId, OverrideGraphicSettings> p in kept)
+            {
+                try { view.SetElementOverrides(p.Key, p.Value); } catch { }
+            }
+        }
+
+        /// <summary>View mô hình cần làm sáng: đang mở, và các View nằm trên Sheet hiện hành.</summary>
+        private static List<Autodesk.Revit.DB.View> ViewsToLight(UIDocument uidoc)
+        {
+            Document doc = uidoc.Document;
+            List<Autodesk.Revit.DB.View> l = new List<Autodesk.Revit.DB.View>();
+            HashSet<ElementId> seen = new HashSet<ElementId>();
+            Action<Autodesk.Revit.DB.View> add = v =>
+            {
+                if (v == null || v.IsTemplate || v is ViewSheet || v is ViewDrafting || v is ViewSchedule || v.ViewType == ViewType.Legend) return;
+                if (seen.Add(v.Id)) l.Add(v);
+            };
+            add(uidoc.ActiveView);
+            ViewSheet sheet = uidoc.ActiveView as ViewSheet;
+            if (sheet != null) foreach (ElementId id in sheet.GetAllPlacedViews()) add(doc.GetElement(id) as Autodesk.Revit.DB.View);
+            try { foreach (UIView u in uidoc.GetOpenUIViews()) add(doc.GetElement(u.ViewId) as Autodesk.Revit.DB.View); } catch { }
+            return l;
+        }
 
         /// <summary>
         /// Xóa toàn bộ highlight override trên tất cả các view mô hình trong Document
         /// </summary>
         public static void ClearHighlights(Document doc)
         {
-            if (doc == null) return;
-            if (_overriddenByView.Count == 0 && _allOverriddenElements.Count == 0) return;
-
+            if (_kept.Count == 0) return;
+            if (_keptDoc != null) doc = _keptDoc; // chuyển dự án khác vẫn trả lại đúng dự án đã làm sáng
             try
             {
-                using (Transaction tx = new Transaction(doc, "HDTOOL - Xóa Highlight MEP"))
-                {
-                    tx.Start();
-                    OverrideGraphicSettings resetOgs = new OverrideGraphicSettings();
-
-                    // 1. Reset theo từng View đã lưu
-                    foreach (var kvp in _overriddenByView)
+                if (doc != null && doc.IsValidObject)
+                    using (Transaction tx = new Transaction(doc, "HDTOOL - Xóa Highlight MEP"))
                     {
-                        Autodesk.Revit.DB.View view = doc.GetElement(kvp.Key) as Autodesk.Revit.DB.View;
-                        if (view != null && view.IsValidObject)
+                        tx.Start();
+                        foreach (KeyValuePair<ElementId, Dictionary<ElementId, OverrideGraphicSettings>> p in _kept)
                         {
-                            foreach (ElementId elId in kvp.Value)
-                            {
-                                try { view.SetElementOverrides(elId, resetOgs); } catch { }
-                            }
+                            Autodesk.Revit.DB.View view = doc.GetElement(p.Key) as Autodesk.Revit.DB.View;
+                            if (view != null) Restore(view, p.Value);
                         }
+                        tx.Commit();
                     }
-
-                    // 2. Quét thêm toàn bộ open views nếu còn sót element trong _allOverriddenElements
-                    if (_allOverriddenElements.Count > 0)
-                    {
-                        FilteredElementCollector vCol = new FilteredElementCollector(doc).OfClass(typeof(Autodesk.Revit.DB.View));
-                        foreach (Autodesk.Revit.DB.View v in vCol.Cast<Autodesk.Revit.DB.View>())
-                        {
-                            if (v != null && !v.IsTemplate && !(v is ViewSheet) && !(v is ViewDrafting) && !(v is ViewSchedule))
-                            {
-                                foreach (ElementId elId in _allOverriddenElements)
-                                {
-                                    try { v.SetElementOverrides(elId, resetOgs); } catch { }
-                                }
-                            }
-                        }
-                    }
-
-                    tx.Commit();
-                }
             }
             catch { }
             finally
             {
-                _overriddenByView.Clear();
-                _allOverriddenElements.Clear();
+                _kept.Clear();
+                _keptDoc = null;
             }
         }
 
@@ -301,31 +302,10 @@ namespace HDTool
                 color = new Autodesk.Revit.DB.Color(255, 0, 0); // Đỏ tươi mặc định
             }
 
-            // 1. Tìm tất cả các View mô hình cần áp dụng (View hiện hành + các View mô hình đang mở)
-            List<Autodesk.Revit.DB.View> viewsToOverride = new List<Autodesk.Revit.DB.View>();
-
-            Autodesk.Revit.DB.View curView = uidoc.ActiveView;
-            if (curView != null && !(curView is ViewSheet) && !(curView is ViewDrafting) && !(curView is ViewSchedule))
-            {
-                viewsToOverride.Add(curView);
-            }
-
-            try
-            {
-                IList<UIView> openViews = uidoc.GetOpenUIViews();
-                foreach (UIView uiv in openViews)
-                {
-                    Autodesk.Revit.DB.View v = doc.GetElement(uiv.ViewId) as Autodesk.Revit.DB.View;
-                    if (v != null && !(v is ViewSheet) && !(v is ViewDrafting) && !(v is ViewSchedule))
-                    {
-                        if (!viewsToOverride.Any(x => x.Id == v.Id))
-                        {
-                            viewsToOverride.Add(v);
-                        }
-                    }
-                }
-            }
-            catch { }
+            if (_keptDoc != null && !_keptDoc.Equals(doc)) ClearHighlights(doc);
+            _keptDoc = doc;
+            // 1. View hiện hành, các View mô hình đang mở và các View trên Sheet hiện hành
+            List<Autodesk.Revit.DB.View> viewsToOverride = ViewsToLight(uidoc);
 
             // 2. Thực hiện Transaction áp dụng OverrideGraphicSettings
             try
@@ -352,42 +332,30 @@ namespace HDTool
                     }
                     catch { }
 
+                    // Trả nét cũ của lần làm sáng trước, kể cả ở View vừa đóng
+                    foreach (KeyValuePair<ElementId, Dictionary<ElementId, OverrideGraphicSettings>> p in _kept)
+                    {
+                        Autodesk.Revit.DB.View old = doc.GetElement(p.Key) as Autodesk.Revit.DB.View;
+                        if (old != null) Restore(old, p.Value);
+                    }
+                    _kept.Clear();
                     foreach (Autodesk.Revit.DB.View v in viewsToOverride)
                     {
-                        if (v.IsValidObject)
+                        Dictionary<ElementId, OverrideGraphicSettings> kept = new Dictionary<ElementId, OverrideGraphicSettings>();
+                        _kept[v.Id] = kept;
+                        if (targetIds == null) continue;
+                        foreach (ElementId id in targetIds)
                         {
-                            HashSet<ElementId> existing;
-                            if (_overriddenByView.TryGetValue(v.Id, out existing))
+                            try
                             {
-                                OverrideGraphicSettings resetOgs = new OverrideGraphicSettings();
-                                foreach (ElementId oldId in existing)
-                                {
-                                    try { v.SetElementOverrides(oldId, resetOgs); } catch { }
-                                }
-                                existing.Clear();
+                                if (kept.ContainsKey(id)) continue;
+                                OverrideGraphicSettings before = v.GetElementOverrides(id);
+                                v.SetElementOverrides(id, ogs);
+                                kept[id] = before;
                             }
-                            else
-                            {
-                                existing = new HashSet<ElementId>();
-                                _overriddenByView[v.Id] = existing;
-                            }
-
-                            if (targetIds != null && targetIds.Count > 0)
-                            {
-                                foreach (ElementId id in targetIds)
-                                {
-                                    try
-                                    {
-                                        v.SetElementOverrides(id, ogs);
-                                        existing.Add(id);
-                                        _allOverriddenElements.Add(id);
-                                    }
-                                    catch { }
-                                }
-                            }
+                            catch { }
                         }
                     }
-
                     tx.Commit();
                 }
             }
@@ -1562,7 +1530,8 @@ namespace HDTool
             out string resultMessage,
             string unifiedParamName = DefaultUnifiedParamName,
             ICollection<ElementId> customElementIds = null,
-            ScheduleColumnVisibilityOptions colOptions = null)
+            ScheduleColumnVisibilityOptions colOptions = null,
+            BuiltInCategory category = BuiltInCategory.OST_PipeFitting)
         {
             createdSchedule = null;
             resultMessage = string.Empty;
@@ -1573,12 +1542,20 @@ namespace HDTool
                 return false;
             }
 
+            foreach (ViewSchedule vs in new FilteredElementCollector(doc).OfClass(typeof(ViewSchedule)).Cast<ViewSchedule>())
+            {
+                if (!vs.Name.Equals(scheduleName, StringComparison.OrdinalIgnoreCase) || vs.Definition.CategoryId == new ElementId(category)) continue;
+                resultMessage = "Tên này đang là Schedule của loại đối tượng khác. Đặt tên khác rồi thử lại.";
+                return false;
+            }
+
             // 1. Đồng bộ parameter trước để đảm bảo Schedule có đủ dữ liệu
             int dummyCount;
             SyncUnifiedParameterValues(app, doc, false, null, out dummyCount, unifiedParamName, customElementIds);
 
             // 2. Nếu là bóc cục bộ: đảm bảo tham số HD_Phạm Vi Bóc tồn tại và gán nhãn
             bool isLocal = (customElementIds != null && customElementIds.Count > 0);
+            string scopeTag = "[" + scheduleName + "]"; // mỗi Schedule một dấu, tạo Schedule sau không làm sai Schedule trước
             if (isLocal)
             {
                 using (Transaction txInit = new Transaction(doc, "HDTOOL - Khởi Tạo Tham Số Phạm Vi Bóc"))
@@ -1593,43 +1570,12 @@ namespace HDTool
                     txScope.Start();
                     HashSet<ElementId> localSet = new HashSet<ElementId>(customElementIds);
 
-                    FilteredElementCollector allFittings = new FilteredElementCollector(doc)
-                        .OfCategory(BuiltInCategory.OST_PipeFitting)
-                        .WhereElementIsNotElementType();
-
-                    foreach (Element el in allFittings)
+                    foreach (Element el in new FilteredElementCollector(doc).OfCategory(category).WhereElementIsNotElementType())
                     {
                         Parameter p = el.LookupParameter(DefaultScopeParamName);
-                        if (p != null && !p.IsReadOnly)
-                        {
-                            p.Set(localSet.Contains(el.Id) ? "Cục Bộ" : string.Empty);
-                        }
-                    }
-
-                    FilteredElementCollector allPipes = new FilteredElementCollector(doc)
-                        .OfCategory(BuiltInCategory.OST_PipeCurves)
-                        .WhereElementIsNotElementType();
-
-                    foreach (Element el in allPipes)
-                    {
-                        Parameter p = el.LookupParameter(DefaultScopeParamName);
-                        if (p != null && !p.IsReadOnly)
-                        {
-                            p.Set(localSet.Contains(el.Id) ? "Cục Bộ" : string.Empty);
-                        }
-                    }
-
-                    FilteredElementCollector allAccessories = new FilteredElementCollector(doc)
-                        .OfCategory(BuiltInCategory.OST_PipeAccessory)
-                        .WhereElementIsNotElementType();
-
-                    foreach (Element el in allAccessories)
-                    {
-                        Parameter p = el.LookupParameter(DefaultScopeParamName);
-                        if (p != null && !p.IsReadOnly)
-                        {
-                            p.Set(localSet.Contains(el.Id) ? "Cục Bộ" : string.Empty);
-                        }
+                        if (p == null || p.IsReadOnly) continue;
+                        string had = p.AsString() ?? "", now = had.Replace(scopeTag, "") + (localSet.Contains(el.Id) ? scopeTag : "");
+                        if (now != had) p.Set(now);
                     }
 
                     txScope.Commit();
@@ -1656,7 +1602,7 @@ namespace HDTool
 
                     if (schedule == null)
                     {
-                        schedule = ViewSchedule.CreateSchedule(doc, new ElementId(BuiltInCategory.OST_PipeFitting));
+                        schedule = ViewSchedule.CreateSchedule(doc, new ElementId(category));
                         try { schedule.Name = scheduleName; } catch { }
                     }
 
@@ -1679,7 +1625,7 @@ namespace HDTool
                     if (sfName != null)
                     {
                         fName = def.AddField(sfName);
-                        fName.ColumnHeading = "Tên Phụ Kiện";
+                        fName.ColumnHeading = category == BuiltInCategory.OST_PipeCurves ? "Tên Đường Ống" : "Tên Phụ Kiện";
                         fName.IsHidden = !colOptions.ShowName;
                     }
 
@@ -1702,6 +1648,17 @@ namespace HDTool
                         fCount.ColumnHeading = "Count";
                         fCount.DisplayType = ScheduleFieldDisplayType.Totals;
                         fCount.IsHidden = !colOptions.ShowCount;
+                    }
+
+                    if (category == BuiltInCategory.OST_PipeCurves)
+                    {
+                        SchedulableField sfLen = FindSchedulableField(doc, availableFields, BuiltInParameter.CURVE_ELEM_LENGTH);
+                        if (sfLen != null)
+                        {
+                            ScheduleField fLen = def.AddField(sfLen);
+                            fLen.ColumnHeading = "Length";
+                            fLen.DisplayType = ScheduleFieldDisplayType.Totals;
+                        }
                     }
 
                     // Field 4: Type
@@ -1749,7 +1706,7 @@ namespace HDTool
                         {
                             ScheduleField fScope = def.AddField(sfScope);
                             fScope.IsHidden = true;
-                            ScheduleFilter filter = new ScheduleFilter(fScope.FieldId, ScheduleFilterType.Equal, "Cục Bộ");
+                            ScheduleFilter filter = new ScheduleFilter(fScope.FieldId, ScheduleFilterType.Contains, scopeTag);
                             def.AddFilter(filter);
                         }
                     }
@@ -2315,7 +2272,9 @@ namespace HDTool
             out Viewport createdViewport,
             out string resultMessage,
             List<ExcelTableColumn> dynamicColumns = null,
-            bool showGrandTotal = true)
+            bool showGrandTotal = true,
+            string totalLabel = null,
+            string viewPrefix = null)
         {
             createdDraftingView = null;
             createdViewport = null;
@@ -2333,7 +2292,7 @@ namespace HDTool
             {
                 cleanTitle = cleanTitle.Replace(c, '_');
             }
-            string viewName = "HD_BẢNG KHỐI LƯỢNG - " + cleanTitle.Trim();
+            string viewName = (viewPrefix ?? "HD_BẢNG KHỐI LƯỢNG - ") + cleanTitle.Trim();
             if (viewName.Length > 90) viewName = viewName.Substring(0, 90);
 
             try
@@ -2350,6 +2309,22 @@ namespace HDTool
                         tx.RollBack();
                         return false;
                     }
+
+                    // Bảng đã nằm trên Sheet này: nhớ góc trên bên trái để cập nhật tại chỗ
+                    double? oldLeft = null, oldTop = null;
+                    if (targetSheet != null)
+                        foreach (ElementId vid in targetSheet.GetAllViewports())
+                        {
+                            Viewport ov = doc.GetElement(vid) as Viewport;
+                            if (ov == null || ov.ViewId != tableView.Id) continue;
+                            PlacedTableMetadata om = LoadTableMetadataFromDraftingView(doc, tableView);
+                            Outline ob = ov.GetBoxOutline();
+                            XYZ oc = ov.GetBoxCenter();
+                            double sc = tableView.Scale > 0 ? tableView.Scale : 1;
+                            double ow = om != null && om.TotalWidthFt > 0 ? om.TotalWidthFt / sc : ob.MaximumPoint.X - ob.MinimumPoint.X;
+                            double oh = om != null && om.TotalHeightFt > 0 ? om.TotalHeightFt / sc : ob.MaximumPoint.Y - ob.MinimumPoint.Y;
+                            oldLeft = oc.X - ow / 2.0; oldTop = oc.Y + oh / 2.0;
+                        }
 
                     // TẨY SẠCH 100% CÁC ĐỐI TƯỢNG CŨ TRONG VIEW ĐỂ VIEWPORT KHÔNG BỊ PHÌNH TO
                     FilteredElementCollector oldCol = new FilteredElementCollector(doc, tableView.Id)
@@ -2534,7 +2509,8 @@ namespace HDTool
                         double totalLength = Math.Round(items.Sum(x => x.LengthM), 2);
 
                         string sumLabel;
-                        if (totalCount > 0 && totalLength > 0)
+                        if (totalLabel != null) sumLabel = totalLabel;
+                        else if (totalCount > 0 && totalLength > 0)
                         {
                             sumLabel = string.Format("TỔNG CỘNG: {0} cái  |  {1:0.00} m ống  |  {2} nhóm quy cách", totalCount, totalLength, items.Count);
                         }
@@ -2569,10 +2545,11 @@ namespace HDTool
                     if (targetSheet != null)
                     {
                         XYZ centerPt;
+                        double sheetW = totalWidthFt / viewScale, sheetH = totalHFt / viewScale; // cỡ bảng trên giấy
                         if (placementPoint != null)
                         {
                             // Người dùng click chuột: góc trên bên trái bảng trùng khớp với điểm click
-                            centerPt = new XYZ(placementPoint.X + (totalWidthFt / 2.0), placementPoint.Y - (totalHFt / 2.0), 0);
+                            centerPt = new XYZ(placementPoint.X + (sheetW / 2.0), placementPoint.Y - (sheetH / 2.0), 0);
                         }
                         else
                         {
@@ -2592,7 +2569,7 @@ namespace HDTool
                                     double marginY = 20.0 / 304.8;
                                     double targetRightX = tbBox.Max.X - marginX;
                                     double targetTopY = tbBox.Max.Y - marginY;
-                                    centerPt = new XYZ(targetRightX - (totalWidthFt / 2.0), targetTopY - (totalHFt / 2.0), 0);
+                                    centerPt = new XYZ(targetRightX - (sheetW / 2.0), targetTopY - (sheetH / 2.0), 0);
                                 }
                                 else
                                 {
@@ -2623,6 +2600,12 @@ namespace HDTool
                             {
                                 vp = Viewport.Create(doc, targetSheet.Id, tableView.Id, centerPt);
                             }
+                        }
+                        else if (placementPoint == null && oldLeft.HasValue)
+                        {
+                            // Bảng đã nằm trên Sheet: cập nhật tại chỗ, không kéo về góc
+                            centerPt = new XYZ(oldLeft.Value + sheetW / 2.0, oldTop.Value - sheetH / 2.0, 0);
+                            try { vp.SetBoxCenter(centerPt); } catch { }
                         }
                         else
                         {
@@ -3026,6 +3009,15 @@ namespace HDTool
         {
             if (pickedPt == null || tableVp == null || meta == null || meta.Items == null || meta.Items.Count == 0) return -2;
 
+            if (meta.TotalHeightFt > 0 && meta.RowHeightFt > 0)
+            {
+                Autodesk.Revit.DB.View tv = tableVp.Document.GetElement(tableVp.ViewId) as Autodesk.Revit.DB.View;
+                double sc = tv != null && tv.Scale > 0 ? tv.Scale : 1;
+                double y = meta.TotalHeightFt / 2.0 + (tableVp.GetBoxCenter().Y - pickedPt.Y) * sc - meta.TitleHeightFt - meta.HeaderHeightFt;
+                int row = (int)Math.Floor(y / meta.RowHeightFt);
+                return row < 0 || row >= meta.Items.Count ? -1 : row; // tiêu đề hoặc dòng tổng: cả bảng
+            }
+
             const double MM_TO_FT = 1.0 / 304.8;
             const double TITLE_H_MM = 10.0;
             const double HEADER_H_MM = 8.0;
@@ -3089,18 +3081,26 @@ namespace HDTool
                 return false;
             }
 
-            Viewport tableVp;
+            Viewport tableVp = null;
             Autodesk.Revit.DB.View tableDrafting;
-            PlacedTableMetadata meta = ResolvePlacedTableMetadataForSheet(doc, sheet, out tableVp, out tableDrafting);
+            PlacedTableMetadata meta = null;
+            List<KeyValuePair<Viewport, PlacedTableMetadata>> tables = new List<KeyValuePair<Viewport, PlacedTableMetadata>>();
+            foreach (ElementId vid in sheet.GetAllViewports())
+            {
+                Viewport v = doc.GetElement(vid) as Viewport;
+                Autodesk.Revit.DB.View tv = v == null ? null : doc.GetElement(v.ViewId) as Autodesk.Revit.DB.View;
+                if (tv == null || (tv.ViewType != ViewType.Legend && !(tv is ViewDrafting))) continue;
+                PlacedTableMetadata m = LoadTableMetadataFromDraftingView(doc, tv, sheet, v);
+                if (m != null && m.Items.Count > 0) tables.Add(new KeyValuePair<Viewport, PlacedTableMetadata>(v, m));
+            }
+            if (tables.Count == 0) meta = ResolvePlacedTableMetadataForSheet(doc, sheet, out tableVp, out tableDrafting);
 
-            if (meta == null || meta.Items == null || meta.Items.Count == 0 || tableVp == null)
+            if (tables.Count == 0 && (meta == null || meta.Items == null || meta.Items.Count == 0 || tableVp == null))
             {
                 resultMessage = string.Format("Không tìm thấy Bảng Khối Lượng HDTOOL nào trên Sheet '{0}' ({1}).\nVui lòng đặt bảng khối lượng lên Sheet trước khi soi sáng!",
                     sheet.SheetNumber, sheet.Name);
                 return false;
             }
-
-            List<MepFittingItem> items = meta.Items;
 
             try
             {
@@ -3108,6 +3108,19 @@ namespace HDTool
                     ObjectSnapTypes.None,
                     "HDTOOL CHECK VAR: Click vào dòng bất kỳ của bảng trên Sheet để LÀM SÁNG ĐỐI TƯỢNG..."
                 );
+                foreach (KeyValuePair<Viewport, PlacedTableMetadata> t in tables)
+                {
+                    Outline o = t.Key.GetBoxOutline();
+                    if (pickedPt.X < o.MinimumPoint.X || pickedPt.X > o.MaximumPoint.X || pickedPt.Y < o.MinimumPoint.Y || pickedPt.Y > o.MaximumPoint.Y) continue;
+                    tableVp = t.Key; meta = t.Value;
+                    break;
+                }
+                if (meta == null)
+                {
+                    resultMessage = "Điểm vừa bấm nằm ngoài bảng khối lượng. Bấm vào một dòng trong bảng.";
+                    return false;
+                }
+                List<MepFittingItem> items = meta.Items;
 
                 int rowIdx = CalculateRowIndexFromPickedPoint(pickedPt, tableVp, meta);
                 if (rowIdx == -1)

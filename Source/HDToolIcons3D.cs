@@ -26,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "mepopening", "gridhead", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "mepopening", "gridhead", "viewshot", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -102,6 +102,15 @@ namespace HDTool
                         using (Brush b = new SolidBrush(C(238, 242, 255))) using (Pen p = Pn(k, C(67, 56, 202), 1.7f)) { PointF a = k.P(2.5f, 2.5f); k.G.FillEllipse(b, a.X, a.Y, 15 * k.S, 15 * k.S); k.G.DrawEllipse(p, a.X, a.Y, 15 * k.S, 15 * k.S); }
                         using (Pen p = Pn(k, C(49, 46, 129), 1.9f)) { Ln(k, p, 10, 6.5f, 10, 13.5f); Ln(k, p, 7.9f, 8.4f, 10, 6.5f); }
                         using (Brush b = new SolidBrush(C(226, 232, 240))) using (Pen p = Pn(k, C(71, 85, 105), 1.3f)) { PointF a = k.P(21.2f, 4.4f); k.G.FillEllipse(b, a.X, a.Y, 7.6f * k.S, 7.6f * k.S); k.G.DrawEllipse(p, a.X, a.Y, 7.6f * k.S, 7.6f * k.S); }
+                        break;
+                    case "viewshot":
+                        // Máy ảnh 3D: thân hộp, ống kính, đèn chớp
+                        FillPoly(k, C(203, 213, 225), O, 2, 11, 16, 5, 30, 11, 16, 17);
+                        FillPoly(k, C(100, 116, 139), O, 2, 11, 16, 17, 16, 29, 2, 22);
+                        FillPoly(k, C(71, 85, 105), O, 30, 11, 16, 17, 16, 29, 30, 22);
+                        FillPoly(k, C(251, 191, 36), O, 10.5f, 6.5f, 16, 4, 21.5f, 6.5f, 16, 9);
+                        using (Brush b = new SolidBrush(C(30, 41, 59))) using (Brush b2 = new SolidBrush(C(129, 140, 248))) using (Brush b3 = new SolidBrush(Color.White)) using (Pen p = Pn(k, C(226, 232, 240), 1.2f))
+                        { PointF a = k.P(18.4f, 13.6f), c = k.P(20.4f, 16), d = k.P(21.4f, 17); k.G.FillEllipse(b, a.X, a.Y, 9.6f * k.S, 11.6f * k.S); k.G.DrawEllipse(p, a.X, a.Y, 9.6f * k.S, 11.6f * k.S); k.G.FillEllipse(b2, c.X, c.Y, 5.8f * k.S, 7f * k.S); k.G.FillEllipse(b3, d.X, d.Y, 1.8f * k.S, 2.2f * k.S); }
                         break;
                     case "mepopening":
                         // Khối tường 3D có lỗ, ống xuyên qua

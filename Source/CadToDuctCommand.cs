@@ -9,8 +9,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class CadToDuctCommand : IExternalCommand
     {
-        private static CadToDuctForm _instance = null;
-
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -37,7 +35,6 @@ namespace HDTool
                     return Result.Cancelled;
                 }
 
-                Document doc = uidoc.Document;
                 Autodesk.Revit.DB.View view = uidoc.ActiveView;
                 if (view == null)
                 {
@@ -45,21 +42,7 @@ namespace HDTool
                     return Result.Cancelled;
                 }
 
-                HDToolModelessHost.EnsureInitialized();
-
-                // Nếu Form đã mở -> đưa lên trước và cập nhật context
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    _instance.UpdateContext(uidoc);
-                    HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                // Mở Modeless Form 60 FPS (Người dùng thoải mái pan, zoom, click chọn trên Revit)
-                _instance = new CadToDuctForm(uidoc);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-
+                CadWebForm.Open(uidoc, uiapp.MainWindowHandle, "duct");
                 return Result.Succeeded;
             }
             catch (Exception ex)

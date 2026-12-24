@@ -1,0 +1,23 @@
+<header data-nhom="Cơ Điện" data-ten="Mở Lỗ Tường, Dầm"></header><div class="prog"><i></i></div>
+<div class="bar"><button class="btn pri" id="pick" title="Chọn sẵn ống trên Revit rồi bấm cũng được">Quét chọn ống</button><button class="btn" id="view" title="Mọi ống gió, ống nước, máng cáp thấy trong view đang mở">Lấy cả view</button><span id="scan">Chưa quét ống.</span>
+<label class="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" placeholder="Tìm size, cấu kiện" aria-label="Tìm trong bảng" spellcheck="false"></label></div>
+<div class="wrap"><aside class="ins"><h3>Độ hở mỗi bên, mm</h3>
+<div class="g2"><label>Chữ nhật, ngang<input class="in" id="ox" inputmode="decimal"></label><label>Chữ nhật, cao<input class="in" id="oy" inputmode="decimal"></label></div><label class="g1">Ống tròn, hở quanh ống<input class="in" id="or" inputmode="decimal"></label><label class="o"><input type="checkbox" id="ins"> Cộng cả lớp bảo ôn</label><p id="ex" aria-live="polite"></p>
+<h3>Tìm ở</h3><div class="g2"><label class="o"><input type="checkbox" id="wall"> Tường</label><label class="o"><input type="checkbox" id="beam"> Dầm</label></div><div id="src"></div>
+<h3>Cấu kiện nằm trong file link</h3><label class="o"><input type="radio" name="lk" value="0"> Đặt khối lỗ chờ, giữ nguyên link</label><label class="o"><input type="radio" name="lk" value="1"> Cắt lỗ vào file link</label><p id="lt"></p></aside>
+<main class="mid"><div class="pic" id="pic"><img id="im" alt="" hidden><div id="pm">Quét ống để xem trước lỗ.</div></div>
+<div class="scroll" id="sc" tabindex="0"><table id="tbl"><thead><tr><th class="ck"><input type="checkbox" id="ha" aria-label="Tích hết"></th><th style="width:17%">Ống</th><th style="width:21%">Cấu kiện</th><th class="r" style="width:66px">Hở ngang</th><th class="r" style="width:58px">Hở cao</th><th class="r" style="width:88px">Size lỗ</th><th class="r" style="width:72px">Đáy lỗ</th><th>Tình trạng</th></tr></thead><tbody id="tb"></tbody></table></div></main></div>
+<footer class="foot2"><div class="st"><div id="tot"></div><div id="st" aria-live="polite"></div></div><button class="btn pri big" id="go">Tạo lỗ</button></footer>
+<style>
+[hidden]{display:none!important}#scan{color:var(--text2);margin-right:auto}.wrap{flex:1;min-height:0;display:grid;grid-template-columns:296px minmax(0,1fr)}.mid{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ins{background:var(--surface2);border-right:1px solid var(--line);overflow:auto;padding:14px 16px}.ins h3{font-size:14px;margin:20px 0 8px}.ins h3:first-child{margin-top:0}.ins p{margin:8px 0 0;color:var(--text2)}.ins p.er{color:var(--err)}.ins p.wn{color:var(--wn)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 label:not(.o),.g1{color:var(--text2)}.g1{display:block;margin-top:10px}.in{display:block;width:100%;height:34px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-variant-numeric:tabular-nums}.in.er{border-color:var(--err)}
+.o{display:flex;gap:9px;padding:5px 0;align-items:flex-start;overflow-wrap:anywhere}.o input{margin:1px 0 0;width:16px;height:16px;accent-color:var(--pri);flex:none}.ins>.o{margin-top:4px}
+.pic{height:38%;min-height:190px;flex:none;background:#1F2430;position:relative;border-bottom:1px solid var(--line)}#im{position:absolute;inset:0;width:100%;height:100%}#pm{position:absolute;inset:0;display:grid;place-content:center;color:#A0AEC2;text-align:center;padding:16px}
+:root{--wn:#9A4B06;--wnS:#FEF3E2}.dark{--wn:#FDBA74;--wnS:#3A2508}
+#tbl{table-layout:fixed}#tbl .ck{width:44px}#tbl td{overflow-wrap:anywhere}#tbl .r{text-align:right;font-variant-numeric:tabular-nums}#tbl th{white-space:normal;line-height:1.25}#tbl td small{display:block;color:var(--text3);font-size:12px}#tbl td.e{cursor:text;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}#tbl td b{font-weight:600}
+td.warn{color:var(--wn)}tr.warn td{background:var(--wnS)}tr.warn.sel td,tbody tr.warn:hover td{background:var(--sel)}td.bad{color:var(--err)}td.ok{color:var(--ok)}td.new{color:var(--priText)}tr.blk{color:var(--text3)}
+td .ed{width:100%;height:26px;padding:0 6px;border:1px solid var(--pri);border-radius:6px;background:var(--surface);color:var(--text);outline:0;text-align:right}
+#tot{color:var(--text)}#st{min-height:19px}#st.er{color:var(--err)}.ask p{white-space:pre-line;overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+@media (max-width:1060px){.wrap{grid-template-columns:248px minmax(0,1fr)}.btn.big{height:36px;padding:0 13px;font-size:13px}}
+</style>

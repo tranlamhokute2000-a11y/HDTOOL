@@ -8,7 +8,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$revitApi = "C:\Program Files\Autodesk\Revit 2024\RevitAPI.dll"
+$revitDir = "C:\Program Files\Autodesk\Revit 2024"
+$revitApi = Join-Path $revitDir "RevitAPI.dll"
 $revitApiUI = "C:\Program Files\Autodesk\Revit 2024\RevitAPIUI.dll"
 $srcDir = $PSScriptRoot  # thu muc chua Build.ps1: chay duoc o may khac / duong dan khac
 $buildDir = Join-Path $srcDir "Build"
@@ -74,6 +75,8 @@ $args1 = @(
     "`"/out:$dllOut`"",
     "`"/r:$revitApi`"",
     "`"/r:$revitApiUI`"",
+    "`"/r:$(Join-Path $revitDir 'Microsoft.Web.WebView2.Core.dll')`"",      # DLL co san trong Revit: khong dong goi kem, bien dich theo ban thap nhat (2024)
+    "`"/r:$(Join-Path $revitDir 'Microsoft.Web.WebView2.WinForms.dll')`"",
     "/r:System.Drawing.dll",
     "/r:System.Windows.Forms.dll",
     "/r:System.Xaml.dll",
@@ -88,7 +91,13 @@ $args1 = @(
 if (Test-Path $ductCustomIcon) {
     $args1 += "`"/resource:$ductCustomIcon,cmdHDToolDuctQuantity_custom.png`""
 }
+# Trang giao dien WebView2 (Source\Web) nhung vao DLL: web.<ten file>
+Get-ChildItem -Path (Join-Path $srcDir "Source\Web") -File | ForEach-Object { $args1 += "`"/resource:$($_.FullName),web.$($_.Name)`"" }
 $args1 += $sources
+# So Version + gio build ghi vao DLL (cua so Cap Nhat Tool doc duoc ma khong can nap)
+$infoCs = Join-Path $buildDir "PhienBan.cs"
+[System.IO.File]::WriteAllText($infoCs, "[assembly: System.Reflection.AssemblyFileVersion(`"$versionNum.0.0.0`")]`r`n[assembly: System.Reflection.AssemblyInformationalVersion(`"$versionNum $((Get-Date).ToString('yyyy-MM-ddTHH:mm:ss', [Globalization.CultureInfo]::InvariantCulture))`")]`r`n")
+$args1 += "`"$infoCs`""
 
 $p1 = Start-Process -FilePath $csc -ArgumentList $args1 -NoNewWindow -Wait -PassThru
 if ($p1.ExitCode -ne 0) {

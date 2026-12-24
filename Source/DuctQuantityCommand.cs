@@ -35,9 +35,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class DuctQuantityCommand : IExternalCommand
     {
-        private static DuctQuantityForm _instance = null;
-        private static HDToolExternalEventHandler _eventHandler = null;
-        private static ExternalEvent _externalEvent = null;
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -64,63 +61,7 @@ namespace HDTool
                     return Result.Cancelled;
                 }
 
-                // Tự động kiểm tra và thêm nút Tự Động Crop View vào Ribbon nếu chưa có
-                App.EnsureAutoCropButtonDynamic(uiapp);
-
-                Document doc = uidoc.Document;
-
-                if (_eventHandler == null)
-                {
-                    _eventHandler = new HDToolExternalEventHandler();
-                }
-                if (_externalEvent == null)
-                {
-                    _externalEvent = ExternalEvent.Create(_eventHandler);
-                }
-
-                List<ElementId> currentCustomSelection = new List<ElementId>();
-                bool forceSelectionScope = false;
-
-                try
-                {
-                    ICollection<ElementId> initSel = uidoc.Selection.GetElementIds();
-                    if (initSel != null && initSel.Count > 0)
-                    {
-                        foreach (ElementId id in initSel)
-                        {
-                            Element el = doc.GetElement(id);
-                            if (el != null)
-                            {
-                                currentCustomSelection.AddRange(ExtractDuctIdsFromElement(doc, el));
-                            }
-                        }
-                        currentCustomSelection = currentCustomSelection.Distinct().ToList();
-                        if (currentCustomSelection.Count > 0)
-                        {
-                            forceSelectionScope = true;
-                        }
-                    }
-                }
-                catch { }
-
-                // Neu form da mo roi thi kich hoat lai va cap nhat View / Selection moi nhat
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    _instance.UpdateContext(doc, uidoc, currentCustomSelection, forceSelectionScope);
-                    _instance.WindowState = FormWindowState.Normal;
-                    _instance.BringToFront();
-                    _instance.Activate();
-                    return Result.Succeeded;
-                }
-
-                // Mo Form dang MODELESS gan vao cua so chinh Revit:
-                // Nguoi dung co the vua mo tool vua thao tac ban ve (Pan, Zoom, Select...) thoai mai 100%!
-                _instance = new DuctQuantityForm(doc, uidoc, _externalEvent, _eventHandler, currentCustomSelection, forceSelectionScope);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-
-                IntPtr revitHwnd = uiapp.MainWindowHandle;
-                _instance.Show(new RevitWindowWrapper(revitHwnd));
-
+                QuantityWebForm.Open(uidoc, uiapp.MainWindowHandle, true);
                 return Result.Succeeded;
             }
             catch (Exception ex)

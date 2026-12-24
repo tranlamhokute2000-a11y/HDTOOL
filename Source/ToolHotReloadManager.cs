@@ -195,14 +195,14 @@ namespace HDTool
         {
             try
             {
-                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                string addins = AddinsDir;
                 string[] targetYears = new string[] { "2025", "2024", "2026", "2027", "2023", "2022" };
 
                 foreach (string yr in targetYears)
                 {
                     try
                     {
-                        string yearDir = Path.Combine(appData, @"Autodesk\Revit\Addins", yr);
+                        string yearDir = Path.Combine(addins, yr);
                         if (Directory.Exists(yearDir))
                         {
                             string targetDir = Path.Combine(yearDir, "HDTOOL");
@@ -213,20 +213,7 @@ namespace HDTool
 
                             string targetDll = Path.Combine(targetDir, "HDTOOL.dll");
 
-                            try
-                            {
-                                File.Copy(sourcePath, targetDll, true);
-                            }
-                            catch
-                            {
-                                try
-                                {
-                                    string backupDll = Path.Combine(targetDir, "HDTOOL_old_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".dll");
-                                    File.Move(targetDll, backupDll);
-                                    File.Copy(sourcePath, targetDll, true);
-                                }
-                                catch { }
-                            }
+                            CopyDll(sourcePath, targetDll);
                         }
                     }
                     catch { }
@@ -235,19 +222,42 @@ namespace HDTool
             catch { }
         }
 
+        /// <summary>Thư mục Addins của Revit; công cụ thử ngoài Revit dùng thư mục riêng, không đè bản cài thật.</summary>
+        private static string AddinsDir
+        {
+            get
+            {
+                string test = Environment.GetEnvironmentVariable("HDTOOL_MEM_DIR");
+                return string.IsNullOrEmpty(test) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Autodesk\Revit\Addins") : Path.Combine(test, "Addins");
+            }
+        }
+
+        /// <summary>Chép đè DLL; Revit đang giữ file thì đổi tên file cũ rồi chép. Nguồn chính là đích thì bỏ qua (đổi tên sẽ làm mất DLL), chép hỏng thì trả file cũ về chỗ.</summary>
+        internal static void CopyDll(string source, string target)
+        {
+            if (string.Equals(Path.GetFullPath(source), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)) return;
+            try { File.Copy(source, target, true); return; }
+            catch { }
+            if (!File.Exists(source) || !File.Exists(target)) return;
+            string backup = Path.Combine(Path.GetDirectoryName(target), "HDTOOL_old_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".dll");
+            try { File.Move(target, backup); } catch { return; }
+            try { File.Copy(source, target, true); }
+            catch { try { if (File.Exists(target)) File.Delete(target); File.Move(backup, target); } catch { } }
+        }
+
         /// <summary>
         /// Tìm file HDTOOL.dll mới nhất trên máy tính (Build folder, Desktop, Addins 2025/2024)
         /// </summary>
         public static FileInfo FindLatestBuildDll()
         {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            string addins = AddinsDir;
             string[] searchPaths = new string[]
             {
                 @"c:\Users\Nguye\Desktop\ADDIN REVIT\Build\HDTOOL.dll",
                 Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "HDTOOL.dll"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "HDTOOL.dll"),
-                Path.Combine(appData, @"Autodesk\Revit\Addins\2025\HDTOOL\HDTOOL.dll"),
-                Path.Combine(appData, @"Autodesk\Revit\Addins\2024\HDTOOL\HDTOOL.dll")
+                Path.Combine(addins, @"2025\HDTOOL\HDTOOL.dll"),
+                Path.Combine(addins, @"2024\HDTOOL\HDTOOL.dll")
             };
 
             FileInfo newest = null;

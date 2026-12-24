@@ -9,10 +9,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class AutoCropCommand : IExternalCommand
     {
-        private static AutoCropForm _instance = null;
-        private static HDToolExternalEventHandler _eventHandler = null;
-        private static ExternalEvent _externalEvent = null;
-
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -39,44 +35,8 @@ namespace HDTool
                     return Result.Cancelled;
                 }
 
-                Document doc = uidoc.Document;
-                Autodesk.Revit.DB.View view = uidoc.ActiveView;
-                if (view == null)
-                {
-                    TaskDialog.Show("HDTOOL", "Không có khung nhìn (View) nào đang hoạt động.");
-                    return Result.Cancelled;
-                }
-
-                // Nếu Form đã mở thì kích hoạt đưa lên trên cùng
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    if (_instance.WindowState == System.Windows.Forms.FormWindowState.Minimized)
-                    {
-                        _instance.WindowState = System.Windows.Forms.FormWindowState.Normal;
-                    }
-                    _instance.Show();
-                    _instance.BringToFront();
-                    _instance.Activate();
-                    return Result.Succeeded;
-                }
-
-                // Khởi tạo Event Handler và ExternalEvent điều phối luồng Modeless
-                if (_eventHandler == null)
-                {
-                    _eventHandler = new HDToolExternalEventHandler();
-                }
-                if (_externalEvent == null)
-                {
-                    _externalEvent = ExternalEvent.Create(_eventHandler);
-                }
-
-                // Mở Form Modeless Dialog 60 FPS
-                _instance = new AutoCropForm(uidoc, _externalEvent, _eventHandler);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-
-                IntPtr hMain = uiapp.MainWindowHandle;
-                HDToolModelessHost.ShowModeless(_instance, hMain);
-
+                if (uidoc.ActiveView == null) return Result.Cancelled;
+                CropAlignWebForm.Open(uidoc, uiapp.MainWindowHandle, "crop");
                 return Result.Succeeded;
             }
             catch (Exception ex)

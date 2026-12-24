@@ -30,6 +30,6 @@ if ($ChupForm) {
   $res = & $csc /nologo /utf8output /target:winexe /platform:x64 "/out:$snap" "/r:$(Join-Path $work 'HDTOOL_KiemTra.dll')" "/r:$rv\RevitAPI.dll" "/r:$rv\RevitAPIUI.dll" /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Core.dll (Join-Path $tool "ChupForm.cs")
   $errs = @($res | Where-Object { $_ -match ': error ' })
   if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }; exit 1 }
-  $p = Start-Process -FilePath $snap -ArgumentList ('"' + (Join-Path $out "cache.txt") + '"'), ('"' + $out + '"') -Wait -PassThru
+  . (Join-Path $PSScriptRoot "..\ChayAn.ps1"); $p = Start-An $snap ('"' + (Join-Path $out "cache.txt") + '" "' + $out + '"'); $p.WaitForExit()
   Write-Host "Chup form: $out (form_full.png, form_small.png) exit $($p.ExitCode)" -ForegroundColor Green
 }

@@ -1,0 +1,48 @@
+<header data-nhom="Trình Bày Bản Vẽ" data-ten="Xuất Danh Mục Bản Vẽ"></header>
+<div class="wrap"><aside class="side"><div class="l" id="gl"></div><div class="f"><button class="btn" id="gnew">Nhóm mới</button><button class="btn" id="gauto" title="Phân nhóm theo bộ môn cho bản vẽ chưa có nhóm">Tự phân nhóm</button></div></aside>
+<div class="mid"><div class="bar"><label class="find" style="flex:1 1 210px;max-width:320px;margin-right:auto"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" placeholder="Tìm số hiệu, tên bản vẽ" aria-label="Tìm bản vẽ" spellcheck="false"></label>
+<button class="btn ic1" id="up" title="Đưa các dòng đang chọn lên" aria-label="Lên"><svg viewBox="0 0 12 12"><path d="M6 11V1.5M2 5.5l4-4 4 4"/></svg></button><button class="btn ic1" id="dn" title="Đưa các dòng đang chọn xuống" aria-label="Xuống"><svg viewBox="0 0 12 12"><path d="M6 1v9.5M2 6.5l4 4 4-4"/></svg></button>
+<button class="btn" id="setg">Đưa vào nhóm</button><button class="btn" id="batch">Đổi số hiệu hàng loạt</button><button class="btn" id="imp">Nhập tên từ Excel</button></div>
+<div class="row"><div class="scroll" id="sc" tabindex="0"><table style="min-width:840px"><thead><tr><th class="ck"><input type="checkbox" id="hck" aria-label="Tích tất cả dòng đang hiện"></th><th title="Giữ chuột ở cột này rồi kéo để đổi thứ tự hoặc thả vào nhóm">STT</th><th id="srt" style="cursor:pointer" title="Bấm để xếp lại cả bảng theo số hiệu">Số hiệu</th><th>Tên bản vẽ</th><th>Nhóm</th><th title="Rev trong Revit do bảng Revision quản lý; sửa ở đây chỉ đổi trong file xuất ra">Rev</th><th>Ngày</th><th>Người vẽ</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="draw" id="dr"></div></div></div></div>
+<footer class="foot2"><div class="st"><div id="st" aria-live="polite"></div><label><input type="checkbox" id="oa" checked> Mở file sau khi xuất</label></div>
+<button class="btn" id="undo" hidden>Bỏ phần sửa</button>
+<button class="btn big" id="copy">Chép bảng</button><button class="btn big" id="xls">Xuất Excel</button><button class="btn big" id="pdf">Xuất PDF</button><button class="btn big" id="cad">Xuất CAD</button><button class="btn pri big" id="save">Lưu vào Revit</button></footer>
+<div class="pop" id="pop"></div><div class="toast" id="toast"></div>
+<style>
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:236px 1fr}
+.side{background:var(--surface2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side .l{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.side .l button{display:flex;gap:8px;align-items:center;border:0;background:none;padding:7px 9px;border-radius:8px;text-align:left;color:var(--text2);flex:none;line-height:1.3}
+.side .l button span{flex:1;min-width:0;overflow-wrap:anywhere}
+.side .l button:hover{background:var(--hover)}.side .l button.on{background:var(--priSoft);color:var(--priText);font-weight:600}
+.side .l button.drop{outline:2px solid var(--pri);outline-offset:-2px;background:var(--priSoft)}
+.side em{font-style:normal;font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.side h4{margin:12px 9px 4px;font-size:12px;font-weight:600;color:var(--text3)}
+.side .f{padding:10px;border-top:1px solid var(--line);display:flex;gap:8px}.side .f .btn{flex:1;padding:0 6px}
+.mid{display:flex;flex-direction:column;min-width:0;min-height:0}
+.row{flex:1;display:flex;min-height:0}
+.btn.ic1{width:34px;padding:0;display:grid;place-items:center}.btn.ic1 svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2}
+.grip{width:52px;color:var(--text3);cursor:grab;font-variant-numeric:tabular-nums;white-space:nowrap}
+.no{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.nw{white-space:nowrap}.gr{color:var(--text2)}
+td.chg{color:var(--priText);font-weight:600}td.chg small{display:block;font-weight:400;color:var(--text3);text-decoration:line-through}
+td.dup{color:var(--err)}td.dup small{text-decoration:none;color:var(--err)}
+td[data-f]{cursor:text}td .ed{width:100%;min-width:70px;height:28px;padding:0 7px;border:1px solid var(--pri);border-radius:6px;background:var(--surface);outline:0;font-weight:400}
+tr.before td{box-shadow:inset 0 2px 0 var(--pri)}
+.draw{width:318px;flex:none;border-left:1px solid var(--line);background:var(--surface2);padding:16px;overflow:auto;display:none}.draw.on{display:block}
+.draw h3{margin:0 0 4px;font-size:15px}.draw p{margin:0 0 12px;color:var(--text2)}
+.draw .seg{margin-bottom:12px}.draw .seg button{flex:1;padding:5px 4px}
+.draw label.f{display:block;margin-bottom:10px;color:var(--text2)}.draw label.f input{display:block;width:100%;height:34px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.draw .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.draw .c{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:var(--text2)}
+.draw .r{display:flex;gap:8px;margin-top:14px}.draw .r .btn{flex:1}
+.foot2{flex-wrap:wrap}.foot2 .st{flex:1 1 260px}.st label{display:inline-flex;gap:7px;align-items:center;margin-top:2px}
+.pop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:4px;min-width:230px;display:none}
+.pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 11px;border-radius:6px}.pop button:hover{background:var(--priSoft);color:var(--priText)}.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:9px 16px;border-radius:8px;z-index:75;display:none;max-width:80%}
+.pvon table{min-width:560px!important}.pvon th:nth-child(n+6),.pvon td:nth-child(n+6){display:none} /* mở ngăn bên: chỉ giữ cột cần xem */
+@media (max-width:1080px){.wrap{grid-template-columns:200px 1fr}.foot2{gap:8px;padding:9px 14px}.foot2 .st{flex-basis:170px}.btn.big{height:36px;padding:0 11px;font-size:13px}.draw{width:270px}.side .f .btn{font-size:12px;padding:0 3px}.bar .btn:not(.ic1){padding:0 9px}.bar .find{flex-basis:130px!important}}
+td.er{color:var(--err)}.er small.x{display:block;color:var(--err);font-weight:400}
+.toast.bad{background:var(--err);color:var(--surface)}
+[hidden]{display:none!important}
+.xd{display:flex;gap:6px;margin-top:4px}.draw label.f .xd input{margin:0;flex:1;min-width:0}.xn{color:var(--text2);margin:0 0 10px}.xn b{color:var(--text)}
+</style>

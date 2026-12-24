@@ -9,8 +9,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class UpdateToolCommand : IExternalCommand
     {
-        private static UpdateToolForm _instance = null;
-
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
             if (ToolHotReloadManager.HasActiveHotReloadAssembly())
@@ -32,18 +30,7 @@ namespace HDTool
                 // Tự động kiểm tra và bơm các nút mới lên thanh Ribbon nếu Revit đang chạy từ trước
                 App.EnsureAutoCropButtonDynamic(commandData.Application);
                 App.EnsureFamilyPaletteButtonDynamic(commandData.Application);
-                HDToolModelessHost.EnsureInitialized();
-
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    HDToolModelessHost.ShowModeless(_instance, commandData.Application.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                _instance = new UpdateToolForm(commandData.Application);
-                _instance.FormClosed += (s, e) => { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, commandData.Application.MainWindowHandle);
-
+                UpdateToolWebForm.Open(commandData.Application, commandData.Application.MainWindowHandle, null);
                 return Result.Succeeded;
             }
             catch (Exception ex)

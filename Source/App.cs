@@ -65,6 +65,7 @@ namespace HDTool
                 AddBtn(pTb, "cmdHDToolAutoCrop", "Tự Động\nCrop View", assemblyPath, "HDTool.AutoCropCommand",
                     "[HDTOOL] Tự động tạo và căn chỉnh Crop View bao quanh toàn bộ các đối tượng có trong View vừa tạo (Sơ đồ không gian 3D, Mặt bằng, Mặt cắt, Viewport trên Sheet).", "crop");
                 AddBtn(pTb, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", assemblyPath, "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
+                AddBtn(pTb, "cmdHDToolViewShot", "Chụp Ảnh\nKhung Nhìn", assemblyPath, "HDTool.ViewShotCommand", ViewShotTooltip, "viewshot");
                 pTb.AddSeparator();
                 AddBtn(pTb, "cmdHDToolSheetList", "Xuất Danh Mục\nBản Vẽ", assemblyPath, "HDTool.ExportSheetListCommand",
                     "[HDTOOL] Xuất danh mục bản vẽ (Sheet List) ra Excel (.xls, .csv) hoặc Clipboard.", "sheetlist");
@@ -123,6 +124,7 @@ namespace HDTool
                 {
                     EnsureButtonDynamic(panels, PanelCoDien, "cmdHDToolMepOpening", "Mở Lỗ\nTường / Dầm", "HDTool.MepOpeningCommand", OpeningTooltip, "mepopening");
                     EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
+                    EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolViewShot", "Chụp Ảnh\nKhung Nhìn", "HDTool.ViewShotCommand", ViewShotTooltip, "viewshot");
                 }
                 if (panels == null || IsNewLayout(panels)) return;
 
@@ -274,6 +276,7 @@ namespace HDTool
         public const string GlassWallTooltip = "[HTOOL ART] Dựng cửa kính Mullion bằng Curtain Wall: nhập chiều dài, chiều cao, khoảng chia đố đứng / đố ngang (khoảng cách, số ô đều hoặc danh sách vị trí; bấm vào số kích thước trên mặt đứng để nhập). Bấm vào ô để đặt cửa 1 cánh / 2 cánh có sẵn trong dự án (bấm phải: đổi loại, gộp 2 ô). Đặt bằng Pick 2 điểm trên mặt bằng hoặc chọn tường có sẵn (khoét vào tường).";
         public const string OpeningTooltip = "[HDTOOL] Mở lỗ xuyên tường / dầm: quét ống gió, ống nước, máng cáp, nhập độ hở mỗi bên, tool tự tìm chỗ xuyên và cắt lỗ. Cấu kiện trong file link: đặt khối lỗ chờ hoặc cắt thật vào file link.";
 
+        public const string ViewShotTooltip = "[HDTOOL] Chụp khung nhìn đang mở ra ảnh Full HD / 2K / 4K sắc nét, quét riêng được vị trí cần chú ý. Chụp ở view 3D thì render được: có nắng, bóng đổ, phản xạ. Lưu PNG / JPG hoặc chép dán thẳng.";
         public const string GridHeadTooltip = "[HDTOOL] Chỉnh to / nhỏ đầu trục (vòng tròn tên lưới trục) riêng cho từng view, các view và sheet khác giữ nguyên. Cỡ tính theo mm trên giấy in.";
 
         /// <summary>Nút mới có sau Cập Nhật Tool: gắn vào Panel của nó (Ribbon theo đầu mục) mà không cần mở lại Revit.</summary>
@@ -639,6 +642,7 @@ namespace HDTool
 
         public Result OnShutdown(UIControlledApplication application)
         {
+            HDToolWeb.Shutdown();
             return Result.Succeeded;
         }
     }

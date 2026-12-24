@@ -138,9 +138,13 @@ Tài liệu này là quy tắc bắt buộc Antigravity phải tuân thủ trong
 
 ---
 
-## 9. GIAO DIỆN WEB PORTAL + ICON 3D KIỂU REVIT (CHUẨN HIỆN HÀNH TỪ VERSION 144 — LỆNH SẾP HỒ)
+## 9. GIAO DIỆN WEBVIEW2 KIỂU B "LIỀN KHỐI" (CHUẨN HIỆN HÀNH TỪ VERSION 190 — SẾP HỒ CHỐT)
 
-- Mẫu chốt: `PreviewStudio/HDTool_WebPortal.html`. Mọi Preview Studio / form / icon mới lấy mẫu này; không quay lại kiểu Mac Sáng 3 nút tròn hay khung Windows + header gradient.
+- Cửa sổ mới làm bằng WebView2: trang ở `Source/Web/`, dùng chung `hdtool.css` + `hdtool.js`, form kế thừa `HDToolRevitWebForm`. Mẫu chốt: `PreviewStudio/HDTool_GiaoDienWebView2.html`. Cách làm và bộ kiểm tra: `SKILL.md`, phần Cập Nhật Danh Mục. Form WinForms cũ chỉ còn là đường lui khi máy thiếu WebView2.
+- Kiểu B: nền trắng liền khối, thanh trên trắng có đường dẫn HDTOOL / Nhóm / Công cụ, ngăn phụ nền xám nhạt, màu chính chàm #4F46E5, chân cửa sổ có câu trạng thái và một nút chính. Có chế độ tối.
+- Icon vẫn là 3D kiểu Revit (dòng Icon bên dưới).
+- Các dòng dưới là chuẩn Web Portal cũ (V144), chỉ còn áp cho form WinForms và icon.
+- Mẫu cũ: `PreviewStudio/HDTool_WebPortal.html`. Không quay lại kiểu Mac Sáng 3 nút tròn hay khung Windows + header gradient.
 - Thanh trên xanh đen (logo HD, đường dẫn HDTOOL / Nhóm / Công cụ, chip ESC, Sáng | Tối, nút cửa sổ phẳng), đầu trang trắng có icon + bước dạng viên thuốc, nền xám nhạt chia thẻ trắng bo 10px, màu chính chàm #4F46E5, tab gạch chân, bảng tiêu đề xám.
 - Icon: **3D kiểu Revit** (`Source/HDToolIcons3D.cs`: khối isometric 3 mặt sáng / vừa / tối, ống tròn đổ bóng, viền xám đậm). Không dùng ô màu gradient "hoạt hình" hay nét phẳng.
 - Ô chọn dài xếp 2 tầng (nhãn trên, ô dưới) để không cắt chữ.

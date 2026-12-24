@@ -2,6 +2,7 @@ using System; using System.Drawing; using System.Drawing.Imaging; using System.R
 // Dựng CadToDrainForm ngoài Revit (bỏ constructor cần UIDocument), nạp cache DWG thoát nước mẫu, chỉ điểm cao nhất / cuối, thử các thao tác, chụp ảnh
 static class ChupThoat {
   [STAThread] static int Main(string[] a) {
+    System.Windows.Forms.Application.ThreadException += (s_, e_) => { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HDTOOL_Replay", "loi_giao_dien.txt"), System.AppDomain.CurrentDomain.FriendlyName + ": " + e_.Exception + "\r\n"); System.Environment.Exit(8); }; // loi thi ghi file va thoat ma 8, khong bat hop thoai len man hinh
     // khong ghi de cau hinh that cua Sep (%APPDATA%\HDTOOL): form doc / ghi nho vao thu muc tam
     string mem = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HDTOOL_Replay", "mem"); System.IO.Directory.CreateDirectory(mem);
     Environment.SetEnvironmentVariable("HDTOOL_MEM_DIR", mem);

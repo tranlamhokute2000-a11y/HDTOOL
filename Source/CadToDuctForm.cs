@@ -1647,7 +1647,7 @@ namespace HDTool
         private static string _zoomMarkerPath;
 
         /// <summary>Ảnh BMP dấu tròn hồng cho TemporaryGraphicsManager (tạo 1 lần ở %TEMP%\HDTOOL).</summary>
-        private static string EnsureZoomMarkerBitmap()
+        internal static string EnsureZoomMarkerBitmap()
         {
             try
             {

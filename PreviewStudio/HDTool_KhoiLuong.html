@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Preview - Nhóm Khối Lượng (kiểu B)</title>
+<!-- Khung CSS / JS chép nguyên từ Source/Web. Dữ liệu là mẫu, không đụng Revit. -->
+<style>/* HDTOOL - giao diện WebView2 dùng chung (V190, kiểu B "Liền khối", Sếp chốt 2026-12-24). Mẫu: PreviewStudio/HDTool_GiaoDienWebView2.html */
+:root{
+  --pri:#4F46E5;--priH:#4338CA;--priSoft:#EEF2FF;--priText:#3730A3;
+  --surface:#FFF;--surface2:#F8FAFC;--hover:#F1F4FA;--line:#DFE4ED;--line2:#EBEEF4;
+  --text:#0F172A;--text2:#475569;--text3:#64748B;
+  --ok:#15803D;--okSoft:#DCFCE7;--err:#B91C1C;--errSoft:#FEE2E2;--sel:#E0E7FF;
+}
+.dark{color-scheme:dark;
+  --pri:#6366F1;--priH:#7577F5;--priSoft:#232252;--priText:#C7D2FE;
+  --surface:#111827;--surface2:#0F172A;--hover:#1A2436;--line:#273449;--line2:#1C2739;
+  --text:#E5E7EB;--text2:#B3BDCE;--text3:#8E9BB1;
+  --ok:#4ADE80;--okSoft:#0A3319;--err:#F87171;--errSoft:#3F1212;--sel:#2A2A63;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--surface);color:var(--text);display:flex;flex-direction:column;user-select:none;cursor:default}
+body.bd::after{content:"";position:fixed;inset:0;border:1px solid var(--line);pointer-events:none;z-index:90}
+button,input,select{font:inherit;color:inherit}
+input,textarea{user-select:text}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+
+/* Thanh tiêu đề (hdtool.js dựng) */
+.topbar{height:50px;flex:none;color:var(--text);display:flex;align-items:center;gap:12px;padding:0 6px 0 14px;border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--pri);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.crumb{color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.crumb b{color:var(--text);font-weight:600}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--hover);flex:none}
+.seg button{border:0;background:none;padding:4px 11px;border-radius:6px;font-size:12px;color:var(--text3);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.esc{font-size:12px;color:var(--text3);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap;flex:none}
+.wc{display:flex;flex:none}
+.wc button{width:42px;height:38px;border:0;background:none;color:var(--text3);border-radius:6px;display:grid;place-items:center}
+.wc button:hover{background:var(--hover);color:var(--text)}
+.wc button.x:hover{background:#DC2626;color:#fff}
+.wc svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.4;fill:none}
+/* Mép kéo đổi cỡ cửa sổ */
+.eg{position:fixed;z-index:80}
+.eg.t,.eg.b{left:10px;right:10px;height:4px;cursor:ns-resize}.eg.l,.eg.r{top:10px;bottom:10px;width:4px;cursor:ew-resize}
+.eg.t{top:0}.eg.b{bottom:0}.eg.l{left:0}.eg.r{right:0}
+.eg.tl,.eg.tr,.eg.bl,.eg.br{width:10px;height:10px}
+.eg.tl{top:0;left:0;cursor:nwse-resize}.eg.br{bottom:0;right:0;cursor:nwse-resize}.eg.tr{top:0;right:0;cursor:nesw-resize}.eg.bl{bottom:0;left:0;cursor:nesw-resize}
+
+/* Nút, ô nhập, nhãn */
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600;white-space:nowrap;flex:none}
+.btn:hover{border-color:var(--pri);background:var(--hover)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--priH)}
+.btn.big{height:40px;padding:0 20px;font-size:14px}
+.btn:disabled{background:var(--hover);border-color:var(--line);color:var(--text3);cursor:default}
+.find{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--text3);flex:0 1 210px;min-width:120px}
+.find svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.find input{border:0;outline:0;background:none;width:100%;min-width:0;color:var(--text)}
+.find input::placeholder{color:var(--text3)}
+.find:focus-within{border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 35%,transparent)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okSoft);color:var(--ok)}.pill.er{background:var(--errSoft);color:var(--err)}.pill.pri{background:var(--priSoft);color:var(--priText)}.pill.no{background:var(--hover);color:var(--text2)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--pri);margin:0;vertical-align:middle;cursor:pointer}
+input[type=checkbox]:disabled{opacity:.35;cursor:default}
+
+/* Hàng lệnh, bảng, chân cửa sổ */
+.bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
+.tabs{display:flex;gap:4px;margin-right:auto;flex-wrap:wrap}
+.tabs button{border:0;background:none;height:34px;padding:0 11px;border-radius:8px;color:var(--text2);white-space:nowrap}
+.tabs button em{font-style:normal;color:var(--text3);margin-left:5px;font-variant-numeric:tabular-nums}
+.tabs button:hover{background:var(--hover)}
+.tabs button.on{background:var(--priSoft);color:var(--priText);font-weight:600}.tabs button.on em{color:inherit}
+.scroll{flex:1;overflow:auto;outline:0;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{position:sticky;top:0;z-index:1;background:var(--surface2);text-align:left;font-weight:600;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.ck{width:46px;text-align:center;padding:0;cursor:pointer}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:var(--sel)}
+tbody tr.cur{outline:1px solid var(--pri);outline-offset:-1px}
+.none td{height:160px;text-align:center;color:var(--text2)}
+.foot2{display:flex;align-items:center;gap:12px;padding:11px 20px;border-top:1px solid var(--line);flex:none}
+.foot2 .st{flex:1;min-width:0;color:var(--text2)}.foot2 .st b{color:var(--text)}
+.prog{height:3px;flex:none;overflow:hidden}.prog i{display:none;height:100%;width:30%;background:var(--pri)}
+.busy .prog i{display:block;animation:run 1.1s linear infinite}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+
+/* Menu chuột phải, hộp hỏi */
+.ctx{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:4px;min-width:210px;display:none}
+.ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 11px;border-radius:6px}
+.ctx button:hover{background:var(--priSoft);color:var(--priText)}
+.ask{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45);display:none;place-items:center}
+.ask.on{display:grid}
+.ask>div{background:var(--surface);border-radius:12px;padding:20px 22px;width:430px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ask h3{margin:0 0 6px;font-size:16px}.ask p{margin:0 0 18px;color:var(--text2)}.ask .r{display:flex;justify-content:flex-end;gap:10px}
+@media (max-width:820px){.esc{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html{background:#C9D0DB}body{width:1240px;max-width:100%;height:calc(100% - 64px);max-height:800px;margin:48px auto 0;box-shadow:0 14px 44px rgba(15,23,42,.35);transform:translateZ(0)}
+#mau{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 14px;font:12px "Segoe UI";background:#FEF3C7;color:#78350F}#mau button{border:1px solid #D9A441;background:none;border-radius:6px;padding:1px 9px;color:inherit}#mau button.on{background:#78350F;color:#fff;border-color:#78350F}</style></head><body>
+<header data-nhom="Cơ Điện" data-ten="Khối Lượng"></header><div class="prog"><i></i></div>
+<div class="bar"><div class="seg" id="scope" role="group" aria-label="Phạm vi"><button data-v="0">View hiện tại</button><button data-v="1"></button><button data-v="2">Toàn dự án</button></div>
+<button class="btn" id="pick" title="Trong View: kéo khung chữ nhật. Trên Sheet: bấm vào khung nhìn.">Quét vùng</button><button class="btn" id="pick2" title="Cộng thêm vùng khác vào bảng">Quét thêm</button><button class="btn" id="scan" title="Đọc lại dữ liệu từ Revit (F5)">Đọc lại</button>
+<label class="find" style="margin-left:auto"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" placeholder="Tìm tên, size, hệ thống" aria-label="Tìm trong bảng" spellcheck="false"></label></div>
+<div class="wrap"><aside class="side"><div class="gh"><div class="seg" id="by" role="group" aria-label="Nhóm theo"></div></div><div class="l" id="tree"></div></aside>
+<div class="mid"><div class="bar b2"><div class="tabs" id="kinds" role="group" aria-label="Loại hiện trong bảng"></div><div class="seg" id="sum"><button data-v="1" title="Các đoạn cùng tên, size, hệ thống, tầng vào một dòng">Gộp mét dài</button><button data-v="0" title="Đoạn dài khác nhau thì tách dòng">Từng đoạn</button></div><button class="btn sm" id="bcol">Cột</button></div>
+<div class="row"><div class="scroll" id="sc" tabindex="0"><table id="tbl"><colgroup id="cg"></colgroup><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table><div class="empty" id="em" hidden></div></div><div class="draw" id="dr"></div></div>
+<div class="act"><span>Trên bản vẽ</span><button class="btn sm" id="zoom">Phóng tới</button><button class="btn sm" id="iso">Cách ly</button><button class="btn sm" id="uniso">Bỏ cách ly</button><button class="btn sm" id="lit">Sáng hết</button><button class="btn sm" id="unlit">Tắt sáng</button><button class="btn sm" id="soi" title="Bấm vào một dòng của bảng đã đặt trên Sheet, đối tượng của dòng đó sáng lên">Soi từ Sheet</button>
+<label><input type="checkbox" id="auto"> Chọn dòng thì sáng</label><label title="Chọn ống trên Revit, bảng tính lại theo phần vừa chọn"><input type="checkbox" id="live"> Chọn trên Revit thì bóc</label></div></div></div>
+<footer class="foot2"><div class="st"><div id="tot"></div><div id="st" aria-live="polite"></div></div><button class="btn big" id="copy">Chép bảng</button><button class="btn big" id="xls">Xuất Excel</button><button class="btn pri big" id="place">Đặt vào Sheet</button></footer>
+<div class="ctx" id="menu"></div>
+<style>
+[hidden]{display:none!important}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
+.side{background:var(--surface2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.gh{padding:10px 10px 6px}.gh .seg button{flex:1;padding:4px 6px}
+.side .l{flex:1;overflow:auto;padding:4px 8px 12px}
+.nd{display:flex;align-items:center;border-radius:8px;color:var(--text2)}.nd:hover{background:var(--hover)}.nd.on{background:var(--priSoft);color:var(--priText);font-weight:600}
+.nd button{border:0;background:none;padding:6px 8px 6px 2px;text-align:left}.nd .tg{width:22px;flex:none;padding:6px 0;display:grid;place-items:center;align-self:stretch}.nd .tg svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8}.nd .tg.o svg{transform:rotate(90deg)}
+.nd .g{flex:1;min-width:0;display:flex;gap:8px;line-height:1.3}.nd .g span{flex:1;min-width:0;overflow-wrap:anywhere}.nd em{font-style:normal;font-size:12px;color:var(--text3);white-space:nowrap;font-variant-numeric:tabular-nums}.nd.on em{color:inherit}
+.mid{display:flex;flex-direction:column;min-width:0;min-height:0}.row{flex:1;display:flex;min-height:0}
+.b2{padding:7px 14px}.b2 .tabs button{height:30px;padding:0 10px}.b2 .tabs button:not(.on){text-decoration:line-through;color:var(--text3)}
+.btn.sm{height:30px;padding:0 11px}.btn.act1{background:var(--priSoft);border-color:var(--priSoft);color:var(--priText)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 14px;border-top:1px solid var(--line);color:var(--text2)}.act>span{color:var(--text3)}.act label{display:inline-flex;gap:7px;align-items:center;margin-left:6px;white-space:nowrap}
+#sc{position:relative}#tbl{table-layout:fixed}
+#tbl th{position:sticky;height:34px;padding:0 10px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#tbl th.r,#tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+#tbl th i{position:absolute;right:0;top:6px;bottom:6px;width:7px;cursor:col-resize;border-right:1px solid var(--line)}#tbl th.to{box-shadow:inset 2px 0 0 var(--pri)}#tbl th.mv{opacity:.5}
+#tbl td{height:32px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tbl tr.sp td{padding:0;border:0;height:auto}#tbl tr.sp:hover td{background:none}
+td.e{cursor:text}td.e:not(:hover){background-image:linear-gradient(var(--line),var(--line));background-size:calc(100% - 20px) 1px;background-position:10px 25px;background-repeat:no-repeat}td.mix{color:var(--text3)}
+td .ed{width:100%;height:26px;padding:0 6px;margin:0 -6px;border:1px solid var(--pri);border-radius:6px;background:var(--surface);outline:0}
+.empty{position:absolute;inset:34px 0 0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:var(--text2);padding:20px}.empty p{margin:0;max-width:420px}
+#tot{font-size:14px;color:var(--text)}#tot b{font-weight:700;font-variant-numeric:tabular-nums}#tot span{color:var(--text2);margin-right:14px;white-space:nowrap}#st{min-height:19px}#st.er{color:var(--err)}
+.foot2{flex-wrap:wrap}.foot2 .st{flex:1 1 300px}
+.draw{width:304px;flex:none;border-left:1px solid var(--line);background:var(--surface2);display:none;flex-direction:column;min-height:0}.draw.on{display:flex}
+.draw .in{flex:1;overflow:auto;padding:14px 16px}.draw .r{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}.draw .r .btn{flex:1}
+.draw h3{margin:0 0 10px;font-size:15px}.draw h4{margin:16px 0 6px;font-size:13px}.draw p{margin:0 0 10px;color:var(--text2)}.draw .er{color:var(--err)}
+.draw input[type=text],.draw select{width:100%;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.draw textarea{display:block;width:100%;resize:none;padding:7px 10px;line-height:1.35;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}.draw .o{display:flex;gap:9px;padding:5px 0;align-items:flex-start;line-height:1.35}.draw .o input{margin:1px 0 0;width:16px;height:16px;accent-color:var(--pri);flex:none}.draw .o small{display:block;color:var(--text3);font-size:12px}
+.cl{list-style:none;margin:0;padding:0}.cl li{display:flex;align-items:center;gap:8px;min-height:30px;border-radius:6px;padding:0 4px}.cl li:hover{background:var(--hover)}.cl li.mv{background:var(--priSoft)}.cl label{flex:1;display:flex;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.gp{cursor:grab;color:var(--text3);border:0;background:none;padding:4px}.gp svg{width:10px;height:14px;fill:currentColor;display:block}.lk{border:0;background:none;color:var(--priText);padding:4px 6px;border-radius:6px;font-weight:600}.lk:hover{background:var(--priSoft)}.lk.d{color:var(--err)}
+.ls{border:1px solid var(--line);border-radius:8px;background:var(--surface);max-height:190px;overflow:auto;margin-top:6px;padding:4px}.ls button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;line-height:1.3}.ls button:hover{background:var(--hover)}.ls button.on{background:var(--priSoft);color:var(--priText);font-weight:600}.ls p{padding:8px;margin:0}
+.ctx hr{border:0;border-top:1px solid var(--line);margin:4px 0}.ctx button:disabled{color:var(--text3);background:none}
+@media (max-width:1040px){.wrap{grid-template-columns:196px minmax(0,1fr)}.btn.big{height:36px;padding:0 12px;font-size:13px}.draw{width:264px}}
+</style>
+<script>window.chrome=window.chrome||{};chrome.webview={addEventListener(n,f){this.f=f;setTimeout(()=>f({data:{t:'frame',dark:false,mem:{}}}))},postMessage(m){if(window.gia)gia(m)}};</script>
+<script>/* HDTOOL - mã dùng chung của mọi trang WebView2 (V190). Trang dùng: HD.on, HD.send, HD.ask, HD.grid, HD.flat, HD.esc. */
+'use strict';
+const $=i=>document.getElementById(i);
+const HD=(()=>{
+ const host=window.chrome&&chrome.webview,fn={};
+ const send=(t,o)=>{if(t=='close'&&fn.close)fn.close(); /* trang kịp gửi phần đang sửa */if(host)host.postMessage(Object.assign({t},o))};
+ const on=(t,f)=>{fn[t]=f};
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const flat=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+ window.onerror=(m,u,l,c)=>send('error',{m:m+' ('+l+':'+c+')'});
+ window.onunhandledrejection=e=>send('error',{m:String(e.reason)});
+
+ /* Khung: thanh tiêu đề lấy từ <header data-nhom data-ten>, mép kéo, Sáng / Tối */
+ const h=document.querySelector('header');h.className='topbar';
+ h.innerHTML=`<div class="logo">HD</div><div class="crumb"><b>HDTOOL</b> / ${h.dataset.nhom?esc(h.dataset.nhom)+' / ':''}<b>${esc(h.dataset.ten)}</b></div>${h.innerHTML}<div class="seg" id="hdTheme"><button data-d="0">Sáng</button><button data-d="1">Tối</button></div><span class="esc">ESC để đóng</span><div class="wc"><button data-w="min" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button><button data-w="max" aria-label="Phóng to"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></button><button class="x" data-w="close" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>`;
+ h.addEventListener('mousedown',e=>{if(e.button==0&&!e.target.closest('button,input,select,label'))send('drag')});
+ for(const[c,v]of Object.entries({t:12,b:15,l:10,r:11,tl:13,tr:14,bl:16,br:17})){const d=document.createElement('div');d.className='eg '+c;d.onmousedown=e=>{if(e.button==0){e.preventDefault();send('size',{h:v})}};document.body.append(d)}
+ const theme=d=>{document.documentElement.classList.toggle('dark',d);h.querySelectorAll('#hdTheme button').forEach(b=>b.classList.toggle('on',(b.dataset.d=='1')==d))};
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)send(b.dataset.w);if(b.dataset.d){theme(b.dataset.d=='1');send('dark',{v:+b.dataset.d})}});
+
+ /* Hộp hỏi: HD.ask(tiêu đề, nội dung, nút đồng ý, hàm) */
+ const box=document.createElement('div');box.className='ask';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ box.innerHTML='<div><h3></h3><p></p><div class="r"><button class="btn">Để sau</button><button class="btn pri"></button></div></div>';document.body.append(box);
+ let back=null;const[no,yes]=box.querySelectorAll('button');
+ const shut=()=>{box.classList.remove('on');if(back)back.focus()};
+ no.onclick=shut;
+ box.addEventListener('keydown',e=>{if(e.key=='Tab'){e.preventDefault();(document.activeElement==yes?no:yes).focus()}});
+ const ask=(t,p,y,f)=>{back=document.activeElement;box.querySelector('h3').textContent=t;box.querySelector('p').textContent=p;yes.textContent=y;yes.onclick=()=>{shut();f()};box.classList.add('on');yes.focus()};
+
+ /* ESC đóng ngay cửa sổ; đang mở hộp hỏi thì chỉ đóng hộp hỏi (như MessageBox) */
+ document.addEventListener('keydown',e=>{if(e.key!='Escape')return;e.preventDefault();e.stopPropagation();if(box.classList.contains('on'))shut();else send('close')},true);
+ /* Lăn chuột không đổi giá trị ô chọn / ô số */
+ addEventListener('wheel',()=>{const a=document.activeElement;if(a&&(a.type=='number'||a.tagName=='SELECT'))a.blur()},{passive:true});
+ for(const t of['dragover','drop'])addEventListener(t,e=>e.preventDefault());
+
+ let mem={};
+ const remember=(k,v)=>{mem[k]=String(v);send('mem',{k,v:String(v)})};
+ on('theme',m=>theme(m.dark));
+ on('frame',m=>{mem=m.mem||{};theme(m.dark);document.body.classList.toggle('bd',m.border)});
+ if(host)host.addEventListener('message',e=>{const f=fn[e.data.t];if(f)f(e.data)});
+ addEventListener('DOMContentLoaded',()=>send('ready'));
+
+ /* Bảng chọn nhiều ô kiểu Excel: Shift, Ctrl, kéo chuột, Ctrl+A, tích cả vùng, phím cách, chuột phải.
+    o = {scroll, body, head, cols, row(r)->html các ô sau ô tích, can(r)->tích được?, empty(), change()}; ô tích của dòng r là r.c */
+ const grid=o=>{
+  let rows=[],sel=new Set(),cur=-1,anc=-1,drag=false,lock=false;
+  const m=document.createElement('div');m.className='ctx';m.innerHTML='<button data-a="1">Tích các dòng đang chọn</button><button data-a="0">Bỏ tích các dòng đang chọn</button><button data-a="i">Đảo tích các dòng đang chọn</button><button data-a="all">Chọn tất cả dòng (Ctrl + A)</button>';document.body.append(m);
+  const hide=()=>m.style.display='none';
+  const paint=()=>{if(rows.length)[...o.body.children].forEach((tr,i)=>{tr.classList.toggle('sel',sel.has(i));tr.classList.toggle('cur',i==cur);tr.querySelector('input').checked=!!rows[i].c});
+   const can=rows.filter(o.can),on=can.filter(r=>r.c).length;o.head.checked=can.length>0&&on==can.length;o.head.indeterminate=on>0&&on<can.length;o.head.disabled=!can.length||lock;o.change(sel.size)};
+  const rng=(a,b)=>{sel.clear();for(let i=Math.min(a,b);i<=Math.max(a,b);i++)sel.add(i)};
+  const one=i=>{sel.clear();sel.add(i);cur=anc=i};
+  const all=()=>{rows.forEach((r,i)=>sel.add(i));paint()};
+  const tick=(l,v)=>{l.forEach(i=>{const r=rows[i];if(r&&o.can(r))r.c=v=='i'?!r.c:v});paint()};
+  const flip=l=>{l=l.filter(i=>o.can(rows[i]));if(l.length)tick(l,!l.every(i=>rows[i].c))};
+  const at=e=>{const tr=e.target.closest('tr');return tr&&rows.length?[...o.body.children].indexOf(tr):-1};
+  o.body.addEventListener('mousedown',e=>{const i=at(e);if(i<0||lock)return;e.preventDefault();o.scroll.focus({preventScroll:true});
+   if(e.button==2){if(!sel.has(i)){one(i);paint()}return}
+   if(e.button)return;
+   if(e.target.closest('.ck')&&!e.shiftKey&&!e.ctrlKey){if(!o.can(rows[i]))return;if(!sel.has(i))one(i);cur=i;tick([...sel],!rows[i].c);return}
+   if(e.shiftKey&&anc>=0)rng(anc,i);else if(e.ctrlKey){sel.has(i)?sel.delete(i):sel.add(i);anc=i}else{one(i);drag=true}cur=i;paint()});
+  o.body.addEventListener('mouseover',e=>{if(!drag)return;if(!(e.buttons&1)){drag=false;return}const i=at(e);if(i>=0){cur=i;rng(anc,i);paint()}});
+  addEventListener('mouseup',()=>drag=false);
+  o.body.addEventListener('click',e=>{if(e.target.type=='checkbox'){e.preventDefault();setTimeout(paint)}}); // trình duyệt tự đổi dấu tích, vẽ lại theo dữ liệu
+  o.scroll.addEventListener('keydown',e=>{if(lock||e.target!=o.scroll)return;
+   if(e.ctrlKey&&e.key.toLowerCase()=='a'){e.preventDefault();all()}
+   else if(e.key==' '){e.preventDefault();flip([...sel])}
+   else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(!rows.length)return;cur=Math.max(0,Math.min(rows.length-1,cur+(e.key=='ArrowDown'?1:-1)));if(e.shiftKey&&anc>=0)rng(anc,cur);else one(cur);paint();o.body.children[cur].scrollIntoView({block:'nearest'})}});
+  o.body.addEventListener('contextmenu',e=>{e.preventDefault();if(lock||!sel.size)return;m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'});
+  document.addEventListener('mousedown',e=>{if(!m.contains(e.target))hide()});
+  m.onclick=e=>{const a=e.target.dataset.a;if(!a)return;hide();if(a=='all')all();else tick([...sel],a=='i'?'i':a=='1');o.scroll.focus()};
+  o.head.onclick=()=>{flip(rows.map((r,i)=>i));setTimeout(paint)};
+  /* keep: giữ vùng chọn theo dòng dữ liệu khi vẽ lại */
+  const show=(l,keep)=>{const old=keep?new Set([...sel].map(i=>rows[i])):null;rows=l;sel.clear();cur=anc=-1;if(old)rows.forEach((r,i)=>{if(old.has(r))sel.add(i)});
+   o.body.innerHTML=rows.map(r=>`<tr class="${o.cls?o.cls(r):''}"><td class="ck"><input type="checkbox" tabindex="-1"${o.can(r)?'':' disabled'} aria-label="Tích dòng"></td>${o.row(r)}</tr>`).join('')||`<tr class="none"><td colspan="${o.cols}">${esc(o.empty())}</td></tr>`;paint()};
+  return{show,paint,lock(v){lock=v;paint()}}};
+ return{send,on,esc,flat,ask,grid,remember,mem:(k,d)=>k in mem?mem[k]:d}
+})();
+</script><script>/* Trang Khối Lượng dùng chung cho ống nước và ống gió. C# gửi: cfg, data, say, busy, params. Bảng chỉ vẽ dòng đang thấy nên dự án nhiều nghìn đoạn vẫn cuộn mượt. */
+const RH=32,nf=(v,d)=>Number(v||0).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}),col=new Intl.Collator('vi',{numeric:true,sensitivity:'base'}).compare,none=v=>!v||v=='-'?'Chưa ghi':v;
+let C,all=[],rows=[],cols=[],off=new Set(),pickN=new Set(),open=new Set(),by,sel=new Set(),cur=-1,anc=-1,sort=null,scope=0,sum=1,n1=0,busy=false,panel='',P={all:[],sch:null},pl={},drag=null;
+const ids=l=>l.map(r=>r.id),vis=()=>cols.filter(c=>c.on),chosen=()=>rows.filter(r=>sel.has(r)),val=(r,c)=>c.cust?(r.p||{})[c.k]:r[c.k];
+const show=(r,c)=>{const v=val(r,c);if(c.k=='q')return nf(v)+(r.u?' '+r.u:'');if(c.d!=null)return v>0?nf(v,c.d):'';return v==null||v=='-'?'':String(v)};
+const say=(m,er)=>{$('st').textContent=m||'';$('st').classList.toggle('er',!!er)};
+const keep=()=>HD.remember('kl_cot_'+C.id,JSON.stringify(cols.map(c=>[c.k,c.on?1:0,c.w0||0,c.cust?1:0])));
+const inKind=r=>!off.has(r.k),path=(r,n)=>dims().slice(0,n).map(d=>none(r[d])).join('\u0001');
+const dims=()=>[by,...C.dims.map(d=>d.k).filter(k=>k!=by)];
+
+/* Cây nhóm bên trái: bấm = lọc, Ctrl + bấm = thêm nhóm */
+const amount=l=>{const s=l.reduce((a,r)=>a+(r[C.tot.k]||0),0);return s>0?nf(s,1)+' '+C.tot.u:nf(l.reduce((a,r)=>a+r.q,0))+' cái'};
+function tree(){
+ const base=all.filter(inKind),D=dims();let h=`<div class="nd${pickN.size?'':' on'}"><span class="tg"></span><button class="g" data-n=""><span>Tất cả</span><em>${amount(base)}</em></button></div>`;
+ const go=(l,n)=>{const m=new Map();l.forEach(r=>{const p=path(r,n+1);(m.get(p)||m.set(p,[]).get(p)).push(r)});
+  [...m].sort((a,b)=>col(a[0],b[0])).forEach(([p,g])=>{const more=n+1<D.length,o=open.has(p);
+   h+=`<div class="nd${pickN.has(p)?' on':''}" style="padding-left:${n*14}px">${more?`<button class="tg${o?' o':''}" data-o="${HD.esc(p)}" aria-label="${o?'Thu gọn':'Mở'}" aria-expanded="${o}"><svg viewBox="0 0 10 10"><path d="M3 1l4 4-4 4"/></svg></button>`:'<span class="tg"></span>'}<button class="g" data-n="${HD.esc(p)}"><span>${HD.esc(p.split('\u0001').pop())}</span><em>${amount(g)}</em></button></div>`;
+   if(more&&o)go(g,n+1)})};
+ go(base,0);$('tree').innerHTML=h;
+ $('by').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==by))}
+$('tree').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.o!=null){const p=b.dataset.o;open.has(p)?open.delete(p):open.add(p);tree();return}
+ const p=b.dataset.n;if(!p)pickN.clear();else if(e.ctrlKey)pickN.has(p)?pickN.delete(p):pickN.add(p);else{const only=pickN.size==1&&pickN.has(p);pickN.clear();if(!only)pickN.add(p)}tree();filter()};
+$('by').onclick=e=>{const v=e.target.dataset.v;if(!v||v==by)return;by=v;pickN.clear();open.clear();HD.remember('kl_nhom_'+C.id,by);tree();filter()};
+
+/* Lọc, sắp xếp */
+function filter(keepSel){
+ const q=HD.flat($('q').value).trim().split(/\s+/).filter(Boolean),N=[...pickN].map(p=>[p,p.split('\u0001').length]);
+ rows=all.filter(r=>inKind(r)&&(!N.length||N.some(([p,n])=>path(r,n)==p))&&(!q.length||q.every(w=>(r._f=r._f||HD.flat([r.n,r.s,r.sy,r.lv,r.ar,r.t,r.pn].join(' '))).includes(w))));
+ if(sort){const c=cols.find(x=>x.k==sort.k);if(c)rows=rows.map((r,i)=>[r,i]).sort((a,b)=>{const x=val(a[0],c),y=val(b[0],c);return((c.d!=null||c.k=='q')?(x||0)-(y||0):col(x||'',y||''))*sort.v||a[1]-b[1]}).map(x=>x[0])}
+ if(keepSel)sel=new Set(rows.filter(r=>sel.has(r)));else sel.clear();cur=anc=-1;if(!keepSel)$('sc').scrollTop=0;head();body(true);info()}
+const mc=document.createElement('canvas').getContext('2d');
+function fit(c){if(c.w0)return c.w0;if(c.w)return c.w;mc.font='600 13px "Segoe UI"';let w=mc.measureText(c.h).width+30;mc.font='13px "Segoe UI"';const step=Math.max(1,Math.floor(all.length/400));for(let i=0;i<all.length;i+=step)w=Math.max(w,mc.measureText(show(all[i],c)).width+24);return c.w=Math.ceil(Math.min(420,Math.max(c.cust||c.ed?96:54,w)))}
+function head(){const v=vis();$('cg').innerHTML='<col style="width:52px">'+v.map(c=>`<col${c.k=='n'&&!c.w0?'':` style="width:${fit(c)}px"`}>`).join('');$('tbl').style.minWidth=52+v.reduce((a,c)=>a+fit(c),0)+'px';
+ $('hd').innerHTML='<th class="r">STT</th>'+v.map(c=>`<th data-k="${HD.esc(c.k)}" class="${c.d!=null||c.k=='q'?'r':''}" title="Bấm để sắp xếp, kéo để đổi chỗ" aria-sort="${sort&&sort.k==c.k?(sort.v>0?'ascending':'descending'):'none'}">${HD.esc(c.h)}${sort&&sort.k==c.k?(sort.v>0?' ▲':' ▼'):''}<i title="Kéo để đổi độ rộng, bấm đúp để vừa chữ"></i></th>`).join('')}
+let a0=-1,b0=-1;
+function body(force){const s=$('sc'),a=Math.max(0,Math.floor(s.scrollTop/RH)-8),b=Math.min(rows.length,a+Math.ceil(s.clientHeight/RH)+18);if(!force&&a==a0&&b==b0)return;a0=a;b0=b;const v=vis();
+ $('tb').innerHTML=(a?`<tr class="sp"><td colspan="${v.length+1}" style="height:${a*RH}px"></td></tr>`:'')+rows.slice(a,b).map((r,i)=>`<tr data-i="${a+i}" class="${sel.has(r)?'sel':''}${a+i==cur?' cur':''}"><td class="r">${a+i+1}</td>${v.map(c=>{const mx=(r.mx||[]).includes(c.k),t=mx?'Nhiều giá trị':show(r,c);return`<td data-k="${HD.esc(c.k)}" class="${c.d!=null||c.k=='q'?'r':''}${c.ed?' e':''}${mx?' mix':''}" title="${HD.esc(t)}">${HD.esc(t)}</td>`}).join('')}</tr>`).join('')+(b<rows.length?`<tr class="sp"><td colspan="${v.length+1}" style="height:${(rows.length-b)*RH}px"></td></tr>`:'');
+ const em=$('em');em.hidden=rows.length>0||busy;if(!em.hidden){em.innerHTML=all.length?'<p>Không có dòng nào khớp phần đang lọc.</p><button class="btn" data-x="clear">Bỏ lọc</button>':`<p>${scope==1?'Chưa quét vùng nào.':'Phạm vi này chưa có '+C.what+'.'} Bấm Quét vùng rồi kéo khung trên bản vẽ. Đang mở Sheet thì bấm vào khung nhìn cần bóc.</p><button class="btn pri" data-x="pick">Quét vùng</button>`}}
+const paint=()=>{$('tb').querySelectorAll('tr[data-i]').forEach(t=>{const i=+t.dataset.i;t.classList.toggle('sel',sel.has(rows[i]));t.classList.toggle('cur',i==cur)});info()};
+$('sc').onscroll=()=>{if(!document.querySelector('.ed'))body()};new ResizeObserver(()=>body()).observe($('sc'));
+$('em').onclick=e=>{const x=e.target.dataset.x;if(x=='pick')$('pick').click();if(x=='clear'){$('q').value='';pickN.clear();off.clear();kinds();tree();filter()}};
+function info(){const l=sel.size>1?chosen():rows;$('tot').innerHTML=(sel.size>1?'<span>Đang chọn</span> ':'')+C.sums.map(s=>{const g=l.filter(r=>!s.of||s.of.includes(r.k));return`<span><b>${nf(g.reduce((a,r)=>a+(r[s.k]||0),0),s.d)}</b> ${s.u}</span>`}).join(' ')+` <span>${nf(l.length)} dòng</span>`;
+ const z=!sel.size;for(const b of['zoom','iso'])$(b).disabled=z||busy;for(const b of['lit','copy','xls','place'])$(b).disabled=!rows.length||busy;
+ for(const b of['pick','pick2','scan'])$(b).disabled=busy;if(panel=='place')plNote()}
+let ts=0;const picked=()=>{paint();clearTimeout(ts);ts=setTimeout(()=>{if($('auto').checked)HD.send('sel',{ids:ids(chosen())})},140)};
+const rng=(a,b)=>{sel.clear();for(let i=Math.min(a,b);i<=Math.max(a,b);i++)sel.add(rows[i])},one=i=>{sel.clear();sel.add(rows[i]);cur=anc=i};
+const seen=i=>{const s=$('sc'),y=i*RH;if(y<s.scrollTop)s.scrollTop=y;else if(y+RH+34>s.scrollTop+s.clientHeight)s.scrollTop=y+RH+34-s.clientHeight;body()};
+const at=e=>{const t=e.target.closest('tr[data-i]');return t?+t.dataset.i:-1};
+let dr=false,kc=null;
+$('tb').addEventListener('mousedown',e=>{if(e.target.className=='ed')return;const i=at(e);if(i<0)return;e.preventDefault();$('sc').focus({preventScroll:true});kc=(e.target.closest('td')||{dataset:{}}).dataset.k;
+ if(e.button==2){if(!sel.has(rows[i])){one(i);picked()}return}if(e.button)return;
+ if(e.shiftKey&&anc>=0)rng(anc,i);else if(e.ctrlKey){sel.has(rows[i])?sel.delete(rows[i]):sel.add(rows[i]);anc=i}else{one(i);dr=true}cur=i;picked()});
+$('tb').addEventListener('mouseover',e=>{if(!dr)return;if(!(e.buttons&1)){dr=false;return}const i=at(e);if(i>=0&&i!=cur){cur=i;rng(anc,i);picked()}});
+addEventListener('mouseup',()=>dr=false);
+$('tb').addEventListener('dblclick',e=>{const td=e.target.closest('td.e');if(td)edit(td);else if(at(e)>=0)$('zoom').click()});
+$('sc').addEventListener('keydown',e=>{if(e.target!=$('sc'))return;const k=e.key.toLowerCase(),pg=Math.floor(($('sc').clientHeight-34)/RH);let t={arrowdown:cur+1,arrowup:cur-1,pagedown:cur+pg,pageup:cur-pg,home:0,end:rows.length-1}[k];
+ if(e.ctrlKey&&k=='a'){e.preventDefault();sel=new Set(rows);picked()}
+ else if(e.ctrlKey&&k=='c'){e.preventDefault();if(sel.size)out('copy',chosen())}
+ else if(k=='f2'){e.preventDefault();const c=vis().find(c=>c.ed&&c.k==kc)||vis().find(c=>c.ed);if(cur>=0&&c){seen(cur);edit($('tb').querySelector(`tr[data-i="${cur}"] td[data-k="${CSS.escape(c.k)}"]`))}}
+ else if(t!=null){e.preventDefault();if(!rows.length)return;t=Math.max(0,Math.min(rows.length-1,t));if(e.shiftKey&&anc>=0)rng(anc,t);else one(t);cur=t;seen(t);picked()}});
+
+/* Sửa ô: ghi thẳng vào Revit cho mọi đối tượng của dòng. Gán cả vùng dùng menu chuột phải. */
+function edit(td){if(!td)return;const r=rows[+td.parentNode.dataset.i],c=cols.find(c=>c.k==td.dataset.k),mx=(r.mx||[]).includes(c.k),o=mx?'':show(r,c);td.innerHTML='<input class="ed" spellcheck="false">';const x=td.firstChild;x.value=o;x.setAttribute('aria-label',c.h);if(mx)x.placeholder='Nhiều giá trị';x.focus();x.select();let done=false;
+ const end=ok=>{if(done)return;done=true;const v=x.value.trim();if(ok&&v!=o)put([r],c,v);else body(true)};
+ x.onblur=()=>end(true);x.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'){end(true);$('sc').focus()}}}
+function put(l,c,v){l.forEach(r=>{if(c.cust)(r.p=r.p||{})[c.k]=v;else r[c.k]=v;r.mx=(r.mx||[]).filter(k=>k!=c.k);r._f=null});c.w=0;HD.send('edit',{ids:ids(l),k:c.k,v});if(C.dims.some(d=>d.k==c.k))tree();head();body(true)}
+const out=(t,l)=>HD.send(t,{ids:ids(l||rows),cols:vis().map(c=>c.k)});
+
+/* Tiêu đề cột: bấm = sắp xếp, kéo = đổi chỗ, kéo mép = đổi độ rộng */
+$('hd').addEventListener('mousedown',e=>{const th=e.target.closest('th[data-k]');if(!th||e.button)return;e.preventDefault();const c=cols.find(c=>c.k==th.dataset.k),x0=e.clientX,w=th.offsetWidth,rs=e.target.tagName=='I';let mv=false,to=null;
+ const m=v=>{if(rs){c.w0=Math.max(48,w+v.clientX-x0);head();return}if(!mv&&Math.abs(v.clientX-x0)<6)return;mv=true;$('hd').querySelectorAll('th').forEach(t=>t.classList.remove('to'));th.classList.add('mv');to=(document.elementFromPoint(v.clientX,th.getBoundingClientRect().top+9)||th).closest('th[data-k]');if(to)to.classList.add('to')};
+ const u=()=>{removeEventListener('mousemove',m);removeEventListener('mouseup',u);if(rs){body(true);keep();return}
+  if(mv){if(to&&to!=th)move(c.k,to.dataset.k);head();return}
+  sort=!sort||sort.k!=c.k?{k:c.k,v:1}:sort.v>0?{k:c.k,v:-1}:null;filter(true)};
+ addEventListener('mousemove',m);addEventListener('mouseup',u)});
+$('hd').addEventListener('dblclick',e=>{if(e.target.tagName!='I')return;const c=cols.find(c=>c.k==e.target.parentNode.dataset.k);c.w0=c.w=0;c.w0=fit(c);head();keep()});
+function move(k,to){const i=cols.findIndex(c=>c.k==k),c=cols[i],j=cols.findIndex(c=>c.k==to);cols.splice(i,1);cols.splice(j,0,c);keep();head();body(true);if(panel=='col')colList()}
+
+/* Menu chuột phải */
+const M=$('menu'),shut=()=>M.style.display='none';
+const pop=(e,h)=>{e.preventDefault();M.innerHTML=h;M.style.display='block';M.style.left=Math.min(e.clientX,innerWidth-M.offsetWidth-8)+'px';M.style.top=Math.min(e.clientY,innerHeight-M.offsetHeight-8)+'px'};
+$('tb').addEventListener('contextmenu',e=>{if(at(e)<0){e.preventDefault();return}const n=sel.size,E=vis().some(c=>c.ed);pop(e,`<button data-a="zoom">Phóng tới</button><button data-a="iso">Cách ly</button><hr>${E?`<button data-a="set">Gán giá trị cho ${n} dòng</button>`:''}<button data-a="copy">Chép ${n} dòng đang chọn (Ctrl + C)</button><button data-a="all">Chọn tất cả dòng (Ctrl + A)</button>`)});
+$('hd').addEventListener('contextmenu',e=>{const th=e.target.closest('th[data-k]');if(!th){e.preventDefault();return}const c=cols.find(c=>c.k==th.dataset.k);pop(e,`${c.k=='n'?'':`<button data-a="hide" data-k="${HD.esc(c.k)}">Ẩn cột ${HD.esc(c.h)}</button>`}${c.cust?`<button data-a="del" data-k="${HD.esc(c.k)}">Bỏ cột ${HD.esc(c.h)} khỏi bảng</button>`:''}<button data-a="col">Quản lý cột</button>`)});
+document.addEventListener('mousedown',e=>{if(!M.contains(e.target))shut()});addEventListener('blur',shut);
+M.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;shut();if(a=='zoom'||a=='iso')$(a).click();if(a=='copy')out('copy',chosen());if(a=='all'){sel=new Set(rows);picked()}if(a=='hide'){cols.find(c=>c.k==b.dataset.k).on=false;after()}if(a=='del')drop(b.dataset.k);if(a=='col')draw('col');if(a=='set')draw('set')};
+const after=()=>{keep();head();body(true);if(panel=='col')colList()},drop=k=>{cols=cols.filter(c=>c.k!=k);HD.send('delcol',{k});after()};
+
+/* Ngăn bên phải: cột, đặt vào Sheet, gán giá trị */
+function draw(p){panel=panel==p&&p!='set'?'':p;const d=$('dr');d.classList.toggle('on',!!panel);$('bcol').classList.toggle('act1',panel=='col');if(panel=='col')drCol(d);if(panel=='place')drPlace(d);if(panel=='set')drSet(d)}
+const grip='<svg viewBox="0 0 10 14"><circle cx="2.5" cy="2.5" r="1.3"/><circle cx="7.5" cy="2.5" r="1.3"/><circle cx="2.5" cy="7" r="1.3"/><circle cx="7.5" cy="7" r="1.3"/><circle cx="2.5" cy="11.5" r="1.3"/><circle cx="7.5" cy="11.5" r="1.3"/></svg>';
+let src='sch';
+function drCol(d){d.innerHTML=`<div class="in"><h3>Cột của bảng</h3><ul class="cl" id="cl"></ul><h4>Thêm cột từ tham số Revit</h4>${C.sch?'<div class="seg" id="src" style="margin-bottom:6px"><button data-v="sch" style="flex:1">Có trong Schedule</button><button data-v="all" style="flex:1">Tất cả</button></div>':''}<input type="text" id="pq" placeholder="Tìm tham số" aria-label="Tìm tham số" spellcheck="false"><div class="ls" id="pl"></div>${C.sch?'<h4>Theo bảng Schedule có sẵn</h4><p id="schn"></p><button class="btn sm" id="msch">Lấy cột giống Schedule</button><h4>Tên phụ kiện gộp</h4><p>Ghi tên đã gộp vào tham số HD_Tên Phụ Kiện để Schedule của Revit dùng chung tên.</p><button class="btn sm" id="uni">Ghi tên gộp vào Revit</button>':''}</div><div class="r"><button class="btn" id="dx">Xong</button></div>`;
+ $('dx').onclick=()=>draw('col');colList();$('pq').oninput=parList;
+ if(C.sch){$('src').onclick=e=>{if(e.target.dataset.v){src=e.target.dataset.v;parList()}};$('schn').textContent=P.sch?'Đang có: '+P.sch.n:'Dự án chưa có Schedule ống nước.';$('msch').disabled=!P.sch;$('msch').onclick=()=>HD.send('msch');$('uni').onclick=()=>HD.ask('Ghi tên gộp vào Revit?',`Tham số HD_Tên Phụ Kiện của ${nf(all.reduce((a,r)=>a+r.e,0))} đối tượng trong phạm vi đang bóc sẽ được ghi lại.`,'Ghi vào Revit',()=>HD.send('uni'))}
+ parList();HD.send('params')}
+function colList(){$('cl').innerHTML=cols.map(c=>`<li data-k="${HD.esc(c.k)}"><button class="gp" aria-label="Kéo để đổi chỗ cột ${HD.esc(c.h)}" title="Kéo để đổi chỗ">${grip}</button><label><input type="checkbox"${c.on?' checked':''}${c.k=='n'?' disabled':''}>${HD.esc(c.h)}</label>${c.cust?'<button class="lk d">Bỏ</button>':''}</li>`).join('')}
+$('dr').addEventListener('change',e=>{const li=e.target.closest('.cl li');if(li){cols.find(c=>c.k==li.dataset.k).on=e.target.checked;after()}});
+$('dr').addEventListener('click',e=>{if(e.target.matches('.cl .d'))drop(e.target.closest('li').dataset.k)});
+$('dr').addEventListener('mousedown',e=>{const g=e.target.closest('.gp');if(!g)return;e.preventDefault();g.focus();const li=g.closest('li'),ul=li.parentNode;li.classList.add('mv');
+ const m=v=>{const t=[...ul.children].find(x=>x!=li&&v.clientY<x.getBoundingClientRect().top+x.offsetHeight/2);ul.insertBefore(li,t||null)},u=()=>{removeEventListener('mousemove',m);removeEventListener('mouseup',u);li.classList.remove('mv');const o=[...ul.children].map(x=>x.dataset.k);cols.sort((a,b)=>o.indexOf(a.k)-o.indexOf(b.k));keep();head();body(true)};addEventListener('mousemove',m);addEventListener('mouseup',u)});
+$('dr').addEventListener('keydown',e=>{const g=e.target.closest('.gp');if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const k=g.closest('li').dataset.k,i=cols.findIndex(c=>c.k==k),j=i+(e.key=='ArrowUp'?-1:1);if(j<0||j>=cols.length)return;[cols[i],cols[j]]=[cols[j],cols[i]];after();[...$('cl').children][j].querySelector('.gp').focus()});
+function parList(){if(C.sch)$('src').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==src));const q=HD.flat($('pq').value),l=(C.sch&&src=='sch'?(P.sch?P.sch.f:[]):P.all).filter(x=>!cols.some(c=>c.h==x||c.k==x)&&HD.flat(x).includes(q));
+ $('pl').innerHTML=l.map(x=>`<button data-p="${HD.esc(x)}">${HD.esc(x)}</button>`).join('')||'<p>Không còn tham số nào để thêm.</p>';$('pl').onclick=e=>{const k=e.target.dataset.p;if(k)HD.send('addcol',{k})}}
+function drPlace(d){const n=pl.n=pl.n||C.name,sh=pl.sh;pl.w=pl.w||'corner';pl.f=pl.f||'grid';
+ d.innerHTML=`<div class="in"><h3>Đặt vào Sheet</h3><h4 style="margin-top:0">Tên bảng</h4><textarea id="pn" rows="3" aria-label="Tên bảng" spellcheck="false"></textarea>${C.sch?`<h4>Kiểu bảng</h4><label class="o"><input type="radio" name="f" value="grid"><span>Bảng kẻ khung<small>Đúng các cột và dòng đang xem</small></span></label><label class="o"><input type="radio" name="f" value="sch"><span>Schedule của Revit<small>Chỉ chứa được một loại: ống, phụ kiện hoặc van</small></span></label>`:''}
+<h4>Vị trí</h4><label class="o"><input type="radio" name="w" value="corner"><span>Tự đặt ở góc trên bên phải</span></label><label class="o" id="wp"><input type="radio" name="w" value="point"><span>Bấm điểm trên Sheet</span></label><label class="o"><input type="radio" name="w" value="none"><span>Chỉ tạo bảng<small>Tự kéo từ Project Browser vào Sheet</small></span></label>
+<div id="ps"><h4>Sheet</h4><input type="text" id="sq" placeholder="Tìm số hiệu, tên Sheet" aria-label="Tìm Sheet" spellcheck="false"><div class="ls" id="sl"></div></div><p id="pp" style="margin-top:12px"></p></div><div class="r"><button class="btn" id="dx">Đóng</button><button class="btn pri" id="pgo"></button></div>`;
+ $('pn').value=n;$('pn').onkeydown=e=>{if(e.key=='Enter')e.preventDefault()};$('pn').oninput=()=>{pl.n=$('pn').value.replace(/\s*\n\s*/g,' ');plNote()};$('sq').oninput=shList;$('dx').onclick=()=>draw('place');
+ d.querySelectorAll('input[type=radio]').forEach(x=>{x.checked=pl[x.name]==x.value;x.onchange=()=>{pl[x.name]=x.value;plNote()}});
+ $('sl').onclick=e=>{const b=e.target.closest('button');if(b){pl.sh=b.dataset.s;shList();plNote()}};
+ $('pgo').onclick=()=>{HD.remember('kl_dat_'+C.id,JSON.stringify({w:pl.w,f:pl.f,sh:pl.sh}));HD.send('place',{n:pl.n.trim(),w:pl.w,f:C.sch?pl.f:'grid',sh:pl.sh,ids:ids(rows),cols:vis().map(c=>c.k)})};shList();plNote()}
+function shList(){const q=HD.flat($('sq').value);$('sl').innerHTML=(C.sheets||[]).filter(s=>HD.flat(s.no+' '+s.n).includes(q)).map(s=>`<button data-s="${HD.esc(s.id)}" class="${s.id==pl.sh?'on':''}">${HD.esc(s.no)} - ${HD.esc(s.n)}</button>`).join('')||'<p>Không có Sheet nào khớp.</p>';const o=$('sl').querySelector('.on');if(o)o.scrollIntoView({block:'nearest'})}
+function plNote(){const sch=C.sch&&pl.f=='sch',K=new Set(rows.map(r=>r.k)),dai=rows.length*7/1000;if(sch&&pl.w=='point'){pl.w='corner';$('dr').querySelector('[value=corner]').checked=true}$('wp').hidden=sch;$('ps').hidden=pl.w=='none';
+ const er=!(pl.n||'').trim()?'Bảng chưa có tên.':sch&&K.size>1?'Bảng đang có nhiều loại. Bấm đúp vào Ống, Phụ kiện hoặc Van ở hàng trên bảng để chỉ hiện một loại rồi đặt.':'';
+ $('pp').className=er?'er':'';$('pp').textContent=er||`${nf(rows.length)} dòng, ${vis().length+1} cột. Trùng tên với bảng đã có thì bảng đó được cập nhật.${!sch&&dai>1?` Bảng cao khoảng ${nf(dai,1)} m trên giấy, nên lọc bớt.`:''}`;$('pgo').textContent=pl.w=='none'?'Tạo bảng':'Đặt bảng';$('pgo').disabled=!!er||busy||!rows.length||(pl.w!='none'&&!pl.sh)}
+function drSet(d){const E=cols.filter(c=>c.ed);d.innerHTML=`<div class="in"><h3>Gán giá trị</h3><p id="sn"></p><h4>Cột</h4><select id="sk" aria-label="Cột cần gán">${E.map(c=>`<option value="${HD.esc(c.k)}">${HD.esc(c.h)}</option>`).join('')}</select><h4>Giá trị mới</h4><input type="text" id="sv" aria-label="Giá trị mới" spellcheck="false"></div><div class="r"><button class="btn" id="dx">Đóng</button><button class="btn pri" id="sgo">Gán</button></div>`;
+ if(E.some(c=>c.k==kc))$('sk').value=kc;$('sn').textContent='Ghi vào Revit cho các dòng đang chọn trong bảng.';$('dx').onclick=()=>{panel='set';draw('');};$('sv').onkeydown=e=>{if(e.key=='Enter')$('sgo').click()};
+ $('sgo').onclick=()=>{const l=chosen();if(!l.length){say('Chọn dòng cần gán trước.',1);return}put(l,cols.find(c=>c.k==$('sk').value),$('sv').value.trim())};$('sv').focus()}
+
+/* Thanh lệnh */
+function kinds(){$('kinds').innerHTML=C.kinds.map(k=>{const n=all.filter(r=>r.k==k.k).reduce((a,r)=>a+r.q,0);return`<button data-k="${HD.esc(k.k)}" class="${off.has(k.k)?'':'on'}" aria-pressed="${!off.has(k.k)}" title="Bấm để ẩn / hiện, bấm đúp để chỉ xem loại này">${HD.esc(k.h)}<em>${nf(n)}</em></button>`}).join('')}
+const kindDone=()=>{HD.remember('kl_loai_'+C.id,[...off].join('|'));kinds();tree();filter()};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b||e.detail>1)return;const k=b.dataset.k;off.has(k)?off.delete(k):off.add(k);kindDone()};
+$('kinds').ondblclick=e=>{const b=e.target.closest('button');if(!b)return;off=new Set(C.kinds.map(k=>k.k).filter(k=>k!=b.dataset.k));kindDone()};
+const segs=()=>{$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v==scope));$('scope').children[1].textContent=n1?`Vùng đã quét (${nf(n1)})`:'Vùng đã quét';$('sum').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v==sum))};
+$('scope').onclick=e=>{const v=e.target.dataset.v;if(v==null||busy||+v==scope)return;HD.send('scan',{scope:+v})};
+$('sum').onclick=e=>{const v=e.target.dataset.v;if(v==null||busy||+v==sum)return;HD.send('scan',{sum:+v})};
+$('scan').onclick=()=>HD.send('scan',{});$('pick').onclick=()=>HD.send('pick',{add:0});$('pick2').onclick=()=>HD.send('pick',{add:1});
+addEventListener('keydown',e=>{if(e.key=='F5'){e.preventDefault();if(!busy)$('scan').click()}});
+let tq=0;$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>filter(),120)};
+$('bcol').onclick=()=>draw('col');$('place').onclick=()=>draw('place');$('copy').onclick=()=>out('copy');$('xls').onclick=()=>out('xls');
+for(const b of['zoom','iso'])$(b).onclick=()=>HD.send(b,{ids:ids(chosen())});$('uniso').onclick=()=>HD.send('uniso');$('unlit').onclick=()=>HD.send('unlit');$('lit').onclick=()=>HD.send('lit',{ids:ids(rows)});$('soi').onclick=()=>HD.send('soi');
+for(const b of['auto','live'])$(b).onchange=()=>{HD.remember('kl_'+b+'_'+C.id,$(b).checked?1:0);HD.send(b,{v:$(b).checked?1:0})};
+
+HD.on('cfg',m=>{C=m;document.querySelector('.crumb b:last-child').textContent=C.ten;document.title=C.ten;const old=JSON.parse(HD.mem('kl_cot_'+C.id,'[]')),by0=HD.mem('kl_nhom_'+C.id,C.dims[0].k);
+ cols=C.cols.map(c=>Object.assign({on:true},c));old.forEach(o=>{if(o[3]&&!cols.some(c=>c.k==o[0]))cols.push({k:o[0],h:o[0],cust:1,ed:1,on:true})});
+ old.forEach(o=>{const c=cols.find(c=>c.k==o[0]);if(c){c.on=!!o[1]||c.k=='n';c.w0=o[2]}});if(old.length){const o=old.map(x=>x[0]);cols.sort((a,b)=>(o.indexOf(a.k)+1||99)-(o.indexOf(b.k)+1||99))}
+ by=C.dims.some(d=>d.k==by0)?by0:C.dims[0].k;off=new Set(HD.mem('kl_loai_'+C.id,'').split('|').filter(k=>C.kinds.some(x=>x.k==k)));if(off.size>=C.kinds.length)off.clear();pl=JSON.parse(HD.mem('kl_dat_'+C.id,'{}'));if(!C.sheets.some(s=>s.id==pl.sh))pl.sh=null;if(C.sheet)pl.sh=C.sheet;
+ $('auto').checked=HD.mem('kl_auto_'+C.id,'1')=='1';$('live').checked=HD.mem('kl_live_'+C.id,'0')=='1';$('sum').hidden=!C.sum;$('by').innerHTML=C.dims.map(d=>`<button data-v="${d.k}">${d.h}</button>`).join('');
+ pickN.clear();open.clear();sel.clear();sort=null;$('q').value='';all=[];if(panel){panel='';$('dr').classList.remove('on');$('bcol').classList.remove('act1')}});
+HD.on('data',m=>{const x=document.querySelector('.ed');if(x)x.onblur=null;if(m.name){if(pl.n==C.name)pl.n=m.name;C.name=m.name}if(m.sheets)C.sheets=m.sheets;if(m.sheet)pl.sh=m.sheet;const o=new Map([...sel].map(r=>[r.id,1]));busy=false;document.body.classList.remove('busy');all=m.rows;scope=m.scope;sum=m.sum;n1=m.n1;cols.forEach(c=>c.w=0);all.forEach(r=>{if(o.has(r.id))sel.add(r)});
+ const P0=new Set();for(let n=1;n<=C.dims.length;n++)all.forEach(r=>P0.add(path(r,n)));pickN=new Set([...pickN].filter(p=>P0.has(p)));segs();kinds();tree();filter(true);say(m.m)});
+HD.on('busy',m=>{busy=!!m.v;document.body.classList.toggle('busy',busy);say(m.m);body(true);info()});
+HD.on('say',m=>say(m.m,m.er));
+HD.on('params',m=>{P=m;if(panel=='col')drCol0()});
+const drCol0=()=>{if(C.sch){$('schn').textContent=P.sch?'Đang có: '+P.sch.n:'Dự án chưa có Schedule ống nước.';$('msch').disabled=!P.sch}parList()};
+HD.on('col',m=>{(m.add||[]).forEach(a=>{let c=cols.find(c=>c.k==a.k);if(!c)cols.push(c={k:a.k,h:a.k,cust:1,ed:1,on:true});c.on=true;c.w=0;all.forEach(r=>{const v=a.v[r.id];if(v!=null)(r.p=r.p||{})[a.k]=v;r.mx=(r.mx||[]).filter(k=>k!=a.k);if((a.mx||[]).includes(r.id))r.mx.push(a.k)})});(m.off||[]).forEach(k=>{const c=cols.find(c=>c.k==k);if(c&&c.cust)cols=cols.filter(x=>x!=c);else if(c)c.on=false});after();if(panel=='col')parList();say(m.m)});
+</script><script>/* Dữ liệu mẫu, không đụng Revit */
+let sd=7;const rd=n=>(sd=(sd*48271)%2147483647)%n,pk=a=>a[rd(a.length)];
+const SH=[['101','M-101','MẶT BẰNG CẤP NƯỚC TẦNG 5'],['102','M-102','MẶT BẰNG THOÁT NƯỚC TẦNG 5'],['103','M-103','MẶT BẰNG CẤP NƯỚC TẦNG 6'],['201','M-201','MẶT BẰNG ỐNG GIÓ TẦNG 5'],['202','M-202','MẶT BẰNG ỐNG GIÓ TẦNG 6'],['301','M-301','BẢNG THỐNG KÊ KHỐI LƯỢNG']].map(x=>({id:x[0],no:x[1],n:x[2]}));
+const W={id:'nuoc',ten:'Thống Kê Ống Nước',what:'ống nước',name:'KL ONG & PK THOAT NUOC T5',sch:1,sum:1,pipe:'Đường Ống',sheets:SH,tot:{k:'l',u:'m'},
+ dims:[{k:'lv',h:'Tầng'},{k:'sy',h:'Hệ thống'},{k:'ar',h:'Khu vực'}],kinds:[{k:'Đường Ống',h:'Ống'},{k:'Phụ Kiện Ống',h:'Phụ kiện'},{k:'Phụ Kiện Van',h:'Van'}],
+ sums:[{k:'l',d:2,u:'m ống',of:['Đường Ống']},{k:'q',d:0,u:'đoạn',of:['Đường Ống']},{k:'q',d:0,u:'phụ kiện, van',of:['Phụ Kiện Ống','Phụ Kiện Van']}],
+ cols:[{k:'n',h:'Tên phụ kiện / đường ống',w:0},{k:'k',h:'Phân loại'},{k:'s',h:'Size'},{k:'q',h:'Số lượng'},{k:'l',h:'Chiều dài (m)',d:2},{k:'t',h:'Type'},{k:'ar',h:'Location by Area',ed:1},{k:'pn',h:'PN',ed:1},{k:'lv',h:'Location by Level',ed:1},{k:'sy',h:'Hệ thống',on:false},{k:'src',h:'Tham số nguồn',on:false}]};
+const G={id:'gio',ten:'Khối Lượng Ống Gió',what:'ống gió',name:'BẢNG THỐNG KÊ KHỐI LƯỢNG ỐNG GIÓ & PHỤ KIỆN HVAC',sheets:SH,tot:{k:'a',u:'m²'},
+ dims:[{k:'lv',h:'Tầng'},{k:'sy',h:'Hệ thống'}],kinds:[['Ống Gió Thẳng','Ống thẳng'],['Phụ Kiện Ống Gió','Cút, côn, tê, lượn'],['Van Gió','Van gió'],['Miệng Gió','Miệng gió'],['Ống Gió Mềm','Ống mềm']].map(x=>({k:x[0],h:x[1]})),
+ sums:[{k:'a',d:2,u:'m² tôn'},{k:'l',d:2,u:'m ống'},{k:'q',d:0,u:'đoạn',of:['Ống Gió Thẳng']},{k:'q',d:0,u:'phụ kiện, van, miệng',of:['Phụ Kiện Ống Gió','Van Gió','Miệng Gió','Ống Gió Mềm']}],
+ cols:[{k:'n',h:'Tên cấu kiện'},{k:'s',h:'Quy cách'},{k:'l',h:'Chiều dài (m)',d:2},{k:'q',h:'Số lượng'},{k:'a',h:'Diện tích (m²)',d:2},{k:'sy',h:'Hệ thống'},{k:'th',h:'Độ dày tôn'},{k:'lv',h:'Tầng'},{k:'k',h:'Chủng loại'}]};
+let id=0;const R=o=>Object.assign({id:'r'+(++id),e:o.q},o);
+const water=n=>{const l=[];for(let i=0;i<n;i++){const sy=pk(['Thoát Nước Mưa','Thoát Nước Thải','Cấp Nước Lạnh','Cấp Nước Nóng']),d=pk([34,48,60,90,110]),lv=pk(['T3','T4','T5','T6','T13']),ar=pk(['TM-DL8','TM-DL9','-']),x=rd(10),o={sy,lv,ar,pn:pk(['PN9','PN10','']),t:'Standard'};
+ const hot=sy=='Cấp Nước Nóng';if(x<5){const q=1+rd(6),m=(40+rd(560))/100;l.push(R(Object.assign(o,{n:(hot?'Ống PPR D':'Ống uPVC D')+d,k:'Đường Ống',s:'Ø'+d,q,u:'',l:+(m*q).toFixed(2),src:'Pipe Type'})))}
+ else if(x<9)l.push(R(Object.assign(o,{n:pk(['Co 90°','Co 45°','Tê đều','Tê giảm','Y 45°','Côn thu','Nối thẳng'])+(hot?' PPR':' uPVC'),k:'Phụ Kiện Ống',s:d+'ø-'+d+'ø',q:1+rd(14),src:'Tên phụ kiện'})));
+ else l.push(R(Object.assign(o,{n:pk(['Van cổng','Van một chiều','Van bi tay gạt']),k:'Phụ Kiện Van',s:d+'ø-'+d+'ø',q:1+rd(4),src:'Family'})))}if(l[2])l[2].mx=['ar'];return l};
+const air=n=>{const l=[];for(let i=0;i<n;i++){const w=pk([200,300,400,500,650,800]),h=pk([150,200,250,300]),x=rd(12),o={sy:pk(['Supply Air','Return Air','Exhaust Air','Fresh Air']),lv:pk(['Tầng 5','Tầng 6','Tầng 7']),th:pk(['0.60 mm','0.75 mm','0.95 mm'])},s=w+'x'+h;
+ if(x<5){const q=1+rd(9),m=q*(60+rd(60))/50;l.push(R(Object.assign(o,{n:'Ống Gió Thẳng Chữ Nhật',k:'Ống Gió Thẳng',s,q,u:'đoạn',l:m,a:m*2*(w+h)/1000})))}
+ else if(x<9)l.push(R(Object.assign(o,{n:pk(['Cút 90° Tôn Mạ Kẽm (R150)','Cút 45° Tôn Mạ Kẽm (R150)','Cút 90° Có Cánh Hướng Dòng (R150)','Côn Thu Chuyển Tiết Diện','Lượn Ống Gió Chữ Z','Tê Đều Ống Gió']),k:'Phụ Kiện Ống Gió',s,q:1+rd(5),u:'cái',a:(30+rd(200))/100})));
+ else if(x<10)l.push(R(Object.assign(o,{n:pk(['Van Điều Chỉnh Lưu Lượng VCD','Van Chặn Lửa FD']),k:'Van Gió',s,q:1+rd(4),u:'cái',th:'-'})));
+ else if(x<11)l.push(R(Object.assign(o,{n:pk(['Miệng Gió Khuếch Tán 4 Hướng','Miệng Gió Hồi Lá Sách']),k:'Miệng Gió',s:'600x600',q:2+rd(12),u:'cái',th:'-'})));
+ else l.push(R(Object.assign(o,{n:'Ống Gió Mềm (Flex Duct)',k:'Ống Gió Mềm',s:'Ø'+pk([200,250,300]),q:1+rd(6),u:'đoạn',l:(100+rd(900))/100,th:'-'})))}return l};
+const T=(t,o)=>chrome.webview.f({data:Object.assign({t},o)});let kd='nuoc',S={},mem={};
+const send=m=>T('data',{rows:JSON.parse(JSON.stringify(S.rows)),scope:S.scope,sum:S.sum,n1:S.n1,m});
+const PR={all:['Comments','Mark','Loại Bảo Ôn','Độ dày bảo ôn','Mã vật tư','Nhà thầu','Ngày lắp đặt','Zone','Phase Created','Workset'],sch:{n:'KL ONG THOAT NUOC T5',f:['Comments','Mã vật tư','Zone']}};
+window.gia=m=>setTimeout(()=>{const n=(m.ids||[]).length,ob=l=>S.rows.filter(r=>l.includes(r.id)).reduce((a,r)=>a+r.e,0);
+ if(m.t=='mem')mem[m.k]=m.v;
+ if(m.t=='scan'){const w=Object.assign({},S);if(m.scope!=null)w.scope=m.scope;if(m.sum!=null)w.sum=m.sum;T('busy',{v:1,m:'Đang đọc dữ liệu từ Revit'});setTimeout(()=>{S=w;S.rows=S.scope==1&&!S.n1?[]:make(S.scope==2?1200:S.sum==0?96:64);send('Đã đọc '+S.rows.length+' dòng.')},700)}
+ if(m.t=='pick'){T('busy',{v:1,m:'Kéo khung trên bản vẽ, ESC để thôi'});setTimeout(()=>{const l=make(18);S.rows=m.add&&S.scope==1?S.rows.concat(l):l;S.scope=1;S.n1=S.rows.reduce((a,r)=>a+r.e,0);send('Đã quét '+S.n1+' đối tượng.')},900)}
+ if(m.t=='sel'&&n)T('say',{m:'Đang sáng '+ob(m.ids)+' đối tượng trên bản vẽ.'});
+ if(m.t=='lit')T('say',{m:'Đang sáng cả '+ob(m.ids)+' đối tượng trong bảng.'});if(m.t=='unlit')T('say',{m:'Đã tắt sáng.'});
+ if(m.t=='zoom')T('say',{m:'Đã phóng tới '+ob(m.ids)+' đối tượng.'});if(m.t=='iso')T('say',{m:'Đang cách ly '+ob(m.ids)+' đối tượng.'});if(m.t=='uniso')T('say',{m:'Đã bỏ cách ly.'});
+ if(m.t=='soi')T('say',{m:'Mở Sheet có bảng khối lượng rồi bấm vào dòng cần soi.'});
+ if(m.t=='edit')T('say',{m:'Đã ghi '+(m.v?'"'+m.v+'"':'giá trị trống')+' vào '+ob(m.ids)+' đối tượng.'});
+ if(m.t=='params')T('params',PR);if(m.t=='addcol'){const v={};S.rows.forEach((r,i)=>v[r.id]=i%3?'':m.k=='Zone'?'Z'+(i%4+1):'');T('col',{add:[{k:m.k,v}],m:'Đã thêm cột '+m.k+'.'})}
+ if(m.t=='msch')T('col',{add:PR.sch.f.map(k=>({k,v:{}})),off:['pn'],m:'Đã lấy cột theo Schedule '+PR.sch.n+'.'});if(m.t=='uni')T('say',{m:'Đã ghi tên gộp vào Revit.'});
+ if(m.t=='copy')T('say',{m:'Đã chép '+n+' dòng, dán vào Excel bằng Ctrl + V.'});if(m.t=='xls')T('say',{m:'Đã xuất '+n+' dòng ra Excel.'});
+ if(m.t=='place')T('say',{m:m.w=='none'?'Đã tạo bảng '+m.n+'.':m.w=='point'?'Bấm điểm đặt bảng trên Sheet.':'Đã đặt bảng '+n+' dòng vào Sheet '+SH.find(s=>s.id==m.sh).no+'.'});
+},30);
+const make=n=>(kd=='nuoc'?water:air)(n),bar=document.createElement('div');bar.id='mau';
+const B=[['nuoc','Thống Kê Ống Nước'],['gio','Khối Lượng Ống Gió']],Q=[['64','Có dữ liệu'],['0','Chưa có dữ liệu'],['6000','Dự án 6.000 dòng']];let qi='64';
+bar.innerHTML='<span>Preview, cửa sổ:</span>'+B.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join('')+'<span style="margin-left:10px">Tình huống:</span>'+Q.map(b=>`<button data-q="${b[0]}">${b[1]}</button>`).join('');document.documentElement.append(bar);
+const go=()=>{bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b==kd||b.dataset.q==qi));T('frame',{dark:document.documentElement.classList.contains('dark'),mem});T('cfg',JSON.parse(JSON.stringify(kd=='nuoc'?W:G)));S={scope:+qi>99?2:0,sum:1,n1:0,rows:make(+qi)};send('')};
+bar.onclick=e=>{const d=e.target.dataset;if(d.b)kd=d.b;if(d.q)qi=d.q;if(d.b||d.q)go()};setTimeout(go,60);
+</script></body></html>

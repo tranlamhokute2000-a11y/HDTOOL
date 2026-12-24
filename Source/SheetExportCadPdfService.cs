@@ -588,7 +588,8 @@ namespace HDTool
 
                 // 5d. Zoom Extents và Lưu ra file DWG hoàn chỉnh chuẩn AutoCAD 2018
                 sb.AppendLine("ZOOM E");
-                string targetForward = targetDwgPath.Replace('\\', '/');
+                string gopTemp = Path.Combine(tempFolder, "HD_GOP.dwg"); // file lệnh chỉ có chữ ASCII: lưu ở thư mục tạm rồi chép, thư mục đích có dấu tiếng Việt vẫn được
+                string targetForward = gopTemp.Replace('\\', '/');
                 sb.AppendLine(string.Format("SAVEAS 2018 \"{0}\"", targetForward));
                 sb.AppendLine("QUIT Y");
 
@@ -608,6 +609,8 @@ namespace HDTool
                 {
                     if (proc != null)
                     {
+                        proc.OutputDataReceived += delegate { }; proc.ErrorDataReceived += delegate { };
+                        proc.BeginOutputReadLine(); proc.BeginErrorReadLine(); // không đọc thì AutoCAD kẹt khi in đầy bộ đệm
                         // Chờ tối đa 120 giây
                         bool finished = proc.WaitForExit(120000);
                         if (!finished)
@@ -617,6 +620,7 @@ namespace HDTool
                     }
                 }
 
+                if (File.Exists(gopTemp)) File.Copy(gopTemp, targetDwgPath, true);
                 // 7. Kiểm tra kết quả file gộp
                 if (File.Exists(targetDwgPath) && new FileInfo(targetDwgPath).Length > 0)
                 {

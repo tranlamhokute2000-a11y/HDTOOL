@@ -3414,6 +3414,7 @@ namespace HDTool
         {
             try
             {
+                HDToolWeb.Prewarm(); // nạp ngầm trong lúc người dùng chọn file
                 OpenFileDialog ofd = new OpenFileDialog();
                 ofd.Title = "Chọn File Excel hoặc CSV Đã Đổi Tên Bản Vẽ";
                 ofd.Filter = "Tất cả file bảng tính (*.xls;*.xlsx;*.csv)|*.xls;*.xlsx;*.csv|" +
@@ -3440,15 +3441,14 @@ namespace HDTool
                     return;
                 }
 
-                UpdateSheetListPreviewForm preview = new UpdateSheetListPreviewForm(_doc, items);
-                preview.UpdatesApplied += delegate(int updatedCount)
+                System.Windows.Forms.Form preview = SheetSyncWebForm.Create(_doc, items, delegate(int updatedCount)
                 {
                     if (updatedCount > 0 && !this.IsDisposed)
                     {
                         _allSheets = ExportSheetListService.GetSheetsFromDocument(_doc);
                         ApplyFilter();
                     }
-                };
+                });
                 preview.Show(this);
             }
             catch (Exception ex)
@@ -3482,15 +3482,14 @@ namespace HDTool
                     return;
                 }
 
-                UpdateSheetListPreviewForm preview = new UpdateSheetListPreviewForm(_doc, items);
-                preview.UpdatesApplied += delegate(int updatedCount)
+                System.Windows.Forms.Form preview = SheetSyncWebForm.Create(_doc, items, delegate(int updatedCount)
                 {
                     if (updatedCount > 0 && !this.IsDisposed)
                     {
                         _allSheets = ExportSheetListService.GetSheetsFromDocument(_doc);
                         ApplyFilter();
                     }
-                };
+                });
                 preview.Show(this);
             }
             catch (Exception ex)

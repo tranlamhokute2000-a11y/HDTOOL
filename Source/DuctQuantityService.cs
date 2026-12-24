@@ -44,6 +44,7 @@ namespace HDTool
             if (doc == null) return result;
 
             List<Element> elementsToProcess = new List<Element>();
+            HashSet<ElementId> seenIds = new HashSet<ElementId>();
 
             // 1. Lọc theo phạm vi
             if (scopeOption == 1 && customElementIds != null && customElementIds.Count > 0)
@@ -59,7 +60,7 @@ namespace HDTool
                             foreach (ElementId subId in extracted)
                             {
                                 Element subEl = doc.GetElement(subId);
-                                if (subEl != null && !elementsToProcess.Contains(subEl))
+                                if (subEl != null && seenIds.Add(subEl.Id))
                                 {
                                     elementsToProcess.Add(subEl);
                                 }
@@ -67,7 +68,7 @@ namespace HDTool
                         }
                         else
                         {
-                            if (!elementsToProcess.Contains(el)) elementsToProcess.Add(el);
+                            if (seenIds.Add(el.Id)) elementsToProcess.Add(el);
                         }
                     }
                 }
@@ -1502,42 +1503,8 @@ namespace HDTool
         public static void HighlightElements(UIDocument uidoc, ICollection<ElementId> targetIds, Autodesk.Revit.DB.Color color = null, int lineWeight = 6, bool zoom = false)
         {
             if (uidoc == null || targetIds == null || targetIds.Count == 0) return;
-            Document doc = uidoc.Document;
-            Autodesk.Revit.DB.View activeV = uidoc.ActiveView;
-            if (activeV == null) return;
-
-            if (color == null)
-            {
-                color = new Autodesk.Revit.DB.Color(245, 158, 11); // Amber / Orange nổi bật
-            }
-
-            try
-            {
-                using (Transaction t = new Transaction(doc, "HDTOOL - Highlight Khối Lượng Ống Gió"))
-                {
-                    t.Start();
-                    OverrideGraphicSettings ogs = new OverrideGraphicSettings();
-                    ogs.SetProjectionLineColor(color);
-                    ogs.SetProjectionLineWeight(lineWeight);
-
-                    foreach (ElementId id in targetIds)
-                    {
-                        try
-                        {
-                            activeV.SetElementOverrides(id, ogs);
-                        }
-                        catch { }
-                    }
-                    t.Commit();
-                }
-
-                if (zoom)
-                {
-                    uidoc.Selection.SetElementIds(targetIds.ToList());
-                    uidoc.ShowElements(targetIds.ToList());
-                }
-            }
-            catch { }
+            MepHighlightManager.HighlightElements(uidoc, targetIds, color ?? new Autodesk.Revit.DB.Color(245, 158, 11), lineWeight, false);
+            if (zoom) try { uidoc.ShowElements(targetIds.ToList()); } catch { }
         }
 
         /// <summary>
@@ -1545,29 +1512,7 @@ namespace HDTool
         /// </summary>
         public static void ClearHighlight(UIDocument uidoc, ICollection<ElementId> targetIds)
         {
-            if (uidoc == null || targetIds == null || targetIds.Count == 0) return;
-            Document doc = uidoc.Document;
-            Autodesk.Revit.DB.View activeV = uidoc.ActiveView;
-            if (activeV == null) return;
-
-            try
-            {
-                using (Transaction t = new Transaction(doc, "HDTOOL - Clear Highlight Ống Gió"))
-                {
-                    t.Start();
-                    OverrideGraphicSettings emptyOgs = new OverrideGraphicSettings();
-                    foreach (ElementId id in targetIds)
-                    {
-                        try
-                        {
-                            activeV.SetElementOverrides(id, emptyOgs);
-                        }
-                        catch { }
-                    }
-                    t.Commit();
-                }
-            }
-            catch { }
+            if (uidoc != null) MepHighlightManager.ClearHighlights(uidoc.Document);
         }
 
         /// <summary>

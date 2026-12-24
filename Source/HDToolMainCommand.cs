@@ -9,7 +9,7 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class HDToolMainCommand : IExternalCommand
     {
-        private static HDToolMainForm _instance = null;
+        private static System.Windows.Forms.Form _instance = null;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -47,7 +47,7 @@ namespace HDTool
                     return Result.Succeeded;
                 }
 
-                _instance = new HDToolMainForm(uidoc);
+                _instance = HDToolMenuWebForm.Create(uidoc); // WebView2; thiếu Runtime thì Menu cũ
                 _instance.FormClosed += (s, e) => { _instance = null; };
                 HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
 

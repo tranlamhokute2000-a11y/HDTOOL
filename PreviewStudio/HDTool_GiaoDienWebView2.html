@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HDTOOL - Preview Studio · Giao diện WebView2</title>
+<style>
+/* ===== 1. BIẾN MÀU DÙNG CHUNG (sẽ tách thành hdtool.css nhúng vào DLL) ===== */
+:root{
+  --pri:#4F46E5;--priH:#4338CA;--priSoft:#EEF2FF;--priText:#3730A3;
+  --bg:#F4F6FB;--surface:#FFF;--surface2:#F8FAFC;--hover:#F1F4FA;--line:#DFE4ED;--line2:#EBEEF4;
+  --text:#0F172A;--text2:#475569;--text3:#64748B;
+  --top:#0F172A;--topText:#E2E8F0;--topSub:#A3AFC2;--topHover:#1E293B;--topLine:#334155;
+  --ok:#15803D;--okSoft:#DCFCE7;--warn:#B45309;--warnSoft:#FEF3C7;--err:#B91C1C;--errSoft:#FEE2E2;
+  --sel:#E0E7FF;--del:#B91C1C;--r:10px;--shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.05);
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+.dark{color-scheme:dark;
+  --pri:#6366F1;--priH:#7577F5;--priSoft:#232252;--priText:#C7D2FE;
+  --bg:#0B1120;--surface:#111827;--surface2:#0F172A;--hover:#1A2436;--line:#273449;--line2:#1C2739;
+  --text:#E5E7EB;--text2:#B3BDCE;--text3:#8E9BB1;
+  --top:#020617;--topText:#E2E8F0;--topSub:#94A3B8;--topHover:#1E293B;--topLine:#273449;
+  --ok:#4ADE80;--okSoft:#0A3319;--warn:#FBBF24;--warnSoft:#3A2605;--err:#F87171;--errSoft:#3F1212;
+  --sel:#2A2A63;--del:#F87171;--shadow:none;
+}
+/* Kiểu B: thanh tiêu đề cùng màu nền trang */
+.kB{--top:var(--surface);--topText:var(--text);--topSub:var(--text3);--topHover:var(--hover);--topLine:var(--line);--bg:var(--surface);--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 var(--font);background:#D5DBE5;color:#0F172A}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+
+/* ===== 2. KHUNG CỬA SỔ ===== */
+.win{width:1180px;height:720px;max-width:100%;min-width:760px;min-height:480px;background:var(--bg);color:var(--text);border-radius:10px;overflow:hidden;resize:both;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,.28),0 0 0 1px rgba(15,23,42,.16);container-type:inline-size;position:relative}
+.topbar{height:50px;flex:none;background:var(--top);color:var(--topText);display:flex;align-items:center;gap:12px;padding:0 6px 0 14px;user-select:none}
+.logo{width:28px;height:28px;border-radius:7px;background:var(--pri);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}
+.crumb{color:var(--topSub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.crumb b{color:var(--topText);font-weight:600}
+.find{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:1px solid var(--topLine);background:var(--topHover);border-radius:8px;color:var(--topSub);width:270px;flex:0 1 270px;min-width:120px}
+.find svg{flex:none}
+.find input{border:0;outline:0;background:none;width:100%;min-width:0;color:var(--topText)}
+.find input::placeholder{color:var(--topSub)}
+.find:focus-within{border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 35%,transparent)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--topHover);flex:none}
+.seg button{border:0;background:none;padding:4px 11px;border-radius:6px;font-size:12px;color:var(--topSub);white-space:nowrap}
+.seg button.on{background:var(--pri);color:#fff;font-weight:600}
+.esc{font-size:12px;color:var(--topSub);border:1px solid var(--topLine);border-radius:6px;padding:3px 8px;white-space:nowrap;flex:none}
+.wc{display:flex;flex:none}
+.wc button{width:42px;height:38px;border:0;background:none;color:var(--topSub);border-radius:6px;display:grid;place-items:center}
+.wc button:hover{background:var(--topHover);color:var(--topText)}
+.wc button.x:hover{background:#DC2626;color:#fff}
+.wc svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.4;fill:none}
+.kB .topbar{border-bottom:1px solid var(--line)}
+.kB .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600;white-space:nowrap;flex:none}
+.btn:hover{border-color:var(--pri);background:var(--hover)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--priH)}
+.btn.big{height:40px;padding:0 20px;font-size:14px}
+.btn:disabled{background:var(--hover);border-color:var(--line);color:var(--text3);cursor:default}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okSoft);color:var(--ok)}.pill.er{background:var(--errSoft);color:var(--err)}.pill.pri{background:var(--priSoft);color:var(--priText)}.pill.no{background:var(--hover);color:var(--text2)}
+.ic{display:inline-grid;place-items:center;flex:none}
+.ic svg{width:100%;height:100%;fill:none;stroke:none;overflow:visible}
+.s20{width:20px;height:20px}.s32{width:32px;height:32px}
+.s40{width:42px;height:42px;padding:6px;background:var(--surface2);border:1px solid var(--line);border-radius:8px}
+.dark .s40{background:#E8ECF3;border-color:#E8ECF3}
+
+/* ===== 3. MENU HDTOOL ===== */
+.menu{flex:1;min-height:0;display:grid;grid-template-columns:214px 1fr}
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.kB .nav{background:var(--surface2)}
+.nav button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left;color:var(--text2)}
+.nav button span:last-child{margin-left:auto;color:var(--text3);font-size:12px;font-variant-numeric:tabular-nums}
+.nav button:hover{background:var(--hover)}
+.nav button.on{background:var(--priSoft);color:var(--priText);font-weight:600}
+.nav .foot{margin-top:auto;padding:12px 10px 2px;color:var(--text3);font-size:12px}
+.nav .foot b{color:var(--text)}
+.dark .nav .ic{filter:brightness(1.15)}
+.main{overflow:auto;padding:20px 24px 24px;scrollbar-gutter:stable}
+.main h2{font-size:21px;line-height:1.25;margin:0;letter-spacing:-.01em}
+.main .sub{margin:3px 0 4px;color:var(--text2)}
+.main h3{font-size:14px;margin:20px 0 10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
+.tool{display:grid;grid-template-columns:42px 1fr;gap:4px 12px;align-items:center;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);transition:border-color .12s,background .12s}
+.tool:hover{border-color:var(--pri)}
+.tool b{font-size:13.5px;line-height:1.3}
+.tool small{grid-column:1/-1;font-size:12.5px;color:var(--text2);margin-top:4px;align-self:start}
+.tool i{grid-column:1/-1;font-style:normal;font-weight:600;color:var(--priText);font-size:12.5px;margin-top:4px;align-self:end}
+.kB .main{padding:16px 20px 20px}
+.kB .main h3{margin:14px 0 4px;color:var(--text3);font-size:12.5px;font-weight:600}
+.kB .grid{gap:2px 10px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.kB .tool{border-color:transparent;padding:7px 9px;gap:0 12px;border-radius:8px}
+.kB .tool .ic{grid-row:1/3;width:36px;height:36px;padding:3px;background:none;border:0}
+.kB.dark .tool .ic{background:#E8ECF3}
+.kB .tool small{grid-column:2;margin:0;font-size:12px;color:var(--text3)}
+.kB .tool i{display:none}
+.kB .tool:hover{background:var(--hover);border-color:transparent}
+.kB .tool:hover b{color:var(--priText)}
+.empty{padding:50px 20px;text-align:center;color:var(--text2)}
+@container (max-width:900px){.menu{grid-template-columns:188px 1fr}.esc{display:none}}
+
+/* ===== 4. CỬA SỔ CÔNG CỤ CÓ BẢNG ===== */
+.tooly{flex:1;min-height:0;display:flex;flex-direction:column}
+.head{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.head h2{margin:0;font-size:18px;line-height:1.3}.head p{margin:1px 0 0;color:var(--text2)}
+.kB .head{display:none}
+.box{flex:1;min-height:0;display:flex;flex-direction:column;margin:14px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.kB .box{margin:0;border:0;border-radius:0}
+.bar{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;margin-right:auto;flex-wrap:wrap}
+.tabs button{border:0;background:none;height:34px;padding:0 11px;border-radius:8px;color:var(--text2);white-space:nowrap}
+.tabs button em{font-style:normal;color:var(--text3);margin-left:5px;font-variant-numeric:tabular-nums}
+.tabs button:hover{background:var(--hover)}
+.tabs button.on{background:var(--priSoft);color:var(--priText);font-weight:600}.tabs button.on em{color:inherit}
+.bar .find{background:var(--surface);border-color:var(--line);color:var(--text3);flex-basis:210px;height:34px}
+.bar .find input{color:var(--text)}.bar .find input::placeholder{color:var(--text3)}
+.scroll{flex:1;overflow:auto;outline:0;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;user-select:none}
+th{position:sticky;top:0;z-index:1;background:var(--surface2);text-align:left;font-weight:600;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+th:first-child,td:first-child{width:46px;text-align:center;padding:0}
+td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+td:nth-child(5),td:nth-child(6){white-space:nowrap}
+tbody tr:hover td{background:var(--hover)}
+tbody tr.sel td{background:var(--sel)}
+tbody tr.cur{outline:1px solid var(--pri);outline-offset:-1px}
+tr.nf td{color:var(--text3)}
+del{color:var(--del);text-decoration-thickness:1px}ins{color:var(--ok);text-decoration:none;font-weight:600}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--pri);margin:0;vertical-align:middle;cursor:pointer}
+input[type=checkbox]:disabled{opacity:.35;cursor:default}
+td:first-child,th:first-child{cursor:pointer}
+.foot2{display:flex;align-items:center;gap:12px;padding:11px 20px;background:var(--surface);border-top:1px solid var(--line)}
+.foot2 .st{flex:1;min-width:0;color:var(--text2)}
+.foot2 .st b{color:var(--text)}
+.prog{height:3px;background:transparent;flex:none}.prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .15s linear}
+.ctx{position:fixed;z-index:60;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(15,23,42,.25);padding:4px;min-width:210px;display:none}
+.ctx button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 11px;border-radius:6px}
+.ctx button:hover{background:var(--priSoft);color:var(--priText)}
+.ask{position:absolute;inset:0;z-index:20;background:rgba(15,23,42,.45);display:none;place-items:center}
+.ask>div{background:var(--surface);border-radius:12px;padding:20px 22px;width:430px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ask h3{margin:0 0 6px;font-size:16px}.ask p{margin:0 0 18px;color:var(--text2)}.ask .r{display:flex;justify-content:flex-end;gap:10px}
+.gone{position:absolute;inset:0;z-index:30;background:#D5DBE5;color:#334155;display:none;place-content:center;justify-items:center;gap:12px;text-align:center}
+
+/* ===== 5. THANH PREVIEW STUDIO (không có trong add-in) ===== */
+.studio{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #C4CCD9;padding:10px 18px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.studio .g{display:flex;align-items:center;gap:8px;color:#475569}
+.studio .seg{background:#EBEEF4}.studio .seg button{color:#334155;font-size:13px}.studio .seg button.on{background:#0F172A;color:#fff}
+.studio .chot{margin-left:auto;border:0;border-radius:8px;background:#15803D;color:#fff;font-weight:700;padding:9px 16px;white-space:nowrap}
+.hint{max-width:1180px;margin:14px auto 0;padding:0 4px;color:#334155}
+.stage{padding:14px 18px 40px;display:flex;justify-content:center}
+.view{display:none}.view.on{display:block;max-width:100%}
+#out{display:none;width:min(1180px,calc(100% - 36px));margin:14px auto 0;height:170px;font:12px/1.5 Consolas,monospace;padding:10px;border:1px solid #15803D;border-radius:8px}
+.old{width:560px;max-width:100%;background:#F0F0F0;border:1px solid #6B7280;box-shadow:0 12px 40px rgba(0,0,0,.25);color:#111;font-family:"Segoe UI",sans-serif}
+.old .t{background:#fff;padding:8px 12px;display:flex;justify-content:space-between}.old .b{background:#fff;padding:18px 20px}.old .b h3{margin:0 0 8px;font-size:15px;color:#1E3A8A}.old .b p{margin:0 0 8px}
+.old .f{padding:12px 20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.old .f button{padding:6px 14px;border:1px solid #8A8F98;background:#FDFDFD;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="studio">
+  <div class="g">Cửa sổ <div class="seg" id="tab"><button data-v="v1" class="on">Menu HDTOOL</button><button data-v="v2">Cập Nhật Danh Mục</button><button data-v="v3">Máy thiếu WebView2</button></div></div>
+  <div class="g">Kiểu dáng <div class="seg" id="kieu"><button data-k="A">A · Web Portal hiện nay</button><button data-k="B" class="on">B · Liền khối mới</button></div></div>
+  <div class="g">Tỷ lệ Windows <div class="seg" id="dpi"><button data-z="1" class="on">100%</button><button data-z="1.25">125%</button><button data-z="1.5">150%</button></div></div>
+  <button class="chot" id="chot">CHỐT &amp; XUẤT CẤU HÌNH</button>
+</div>
+<textarea id="out" readonly aria-label="Cấu hình đã chốt"></textarea>
+<div class="hint" id="hint"></div>
+<div class="stage">
+
+<section class="view on" id="v1"><div class="win kB" data-win="Menu HDTOOL">
+  <header class="topbar"><div class="logo">HD</div><div class="crumb"><b>HDTOOL</b> / Menu</div>
+    <label class="find"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" placeholder="Tìm công cụ, không cần gõ dấu" aria-label="Tìm công cụ"></label>
+    </header>
+  <div class="menu"><nav class="nav" id="nav"></nav><main class="main" id="pm"></main></div>
+</div></section>
+
+<section class="view" id="v2"><div class="win kB" data-win="Cập Nhật Danh Mục">
+  <header class="topbar"><div class="logo">HD</div><div class="crumb"><b>HDTOOL</b> / Trình Bày Bản Vẽ / <b>Cập Nhật Danh Mục Từ Excel</b></div></header>
+  <div class="tooly">
+    <div class="head"><span class="ic s40" data-i="sheetsync"></span><div><h2>Cập Nhật Danh Mục Từ Excel</h2><p>Kiểm tra tên mới lấy từ Excel, tích bản vẽ cần đổi rồi ghi vào Revit.</p></div></div>
+    <div class="box">
+      <div class="bar"><div class="tabs" id="ft"></div>
+        <label class="find"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q2" placeholder="Tìm số hiệu, tên bản vẽ" aria-label="Tìm bản vẽ"></label>
+        <button class="btn" id="all">Tích hết thay đổi</button><button class="btn" id="none">Bỏ tích hết</button></div>
+      <div class="scroll" id="sc" tabindex="0"><table><thead><tr><th><input type="checkbox" id="hck" aria-label="Tích tất cả dòng đang hiện"></th><th>Số hiệu</th><th>Tên trong Revit</th><th>Tên mới từ Excel</th><th>Rev</th><th>Trạng thái</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+    <div class="prog"><i id="pg"></i></div>
+    <footer class="foot2"><div class="st" id="st" aria-live="polite"></div><button class="btn big" data-c="x">Đóng</button><button class="btn pri big" id="go"></button></footer>
+  </div>
+  <div class="ask" id="ask" role="dialog" aria-modal="true"><div><h3 id="askh"></h3><p>Tên bản vẽ trong Revit sẽ đổi theo cột "Tên mới từ Excel". Hoàn tác được bằng Ctrl + Z trong Revit.</p><div class="r"><button class="btn" id="no">Để sau</button><button class="btn pri" id="yes">Cập nhật</button></div></div></div>
+</div></section>
+
+<section class="view" id="v3"><div class="old"><div class="t"><span>HDTOOL</span><span>✕</span></div><div class="b"><h3>Máy này chưa có WebView2 Runtime</h3><p>Giao diện mới của HDTOOL cần thành phần này của Microsoft. Revit và dự án không bị ảnh hưởng.</p><p>Bấm "Mở giao diện cũ" để dùng công cụ ngay bây giờ, hoặc cài WebView2 rồi mở lại công cụ.</p></div><div class="f"><button>Mở trang tải của Microsoft</button><button style="border-color:#2563EB">Mở giao diện cũ</button><button>Đóng</button></div></div></section>
+</div>
+<div class="ctx" id="ctx"><button data-a="1">Tích các dòng đang chọn</button><button data-a="0">Bỏ tích các dòng đang chọn</button><button data-a="i">Đảo tích các dòng đang chọn</button><button data-a="all">Chọn tất cả dòng (Ctrl + A)</button></div>
+<script>
+const O='#334155', N=v=>(+v).toFixed(2);
+const poly=(pts,fill)=>`<polygon points="${pts.map(p=>N(p[0])+','+N(p[1])).join(' ')}" fill="${fill}" stroke="${O}" stroke-width=".6" stroke-linejoin="round"/>`;
+// khối hộp: đỉnh đáy trước (cx,cy), a = cạnh sang trái-sau, b = cạnh sang phải-sau, h = cao, c = [nóc, mặt trái, mặt phải]
+function box(cx,cy,a,b,h,c){const L=[-.866*a,-.5*a],R=[.866*b,-.5*b],p0=[cx,cy],pL=[cx+L[0],cy+L[1]],pR=[cx+R[0],cy+R[1]],pLR=[pL[0]+R[0],pL[1]+R[1]],u=p=>[p[0],p[1]-h];
+  return poly([p0,pL,u(pL),u(p0)],c[1])+poly([p0,pR,u(pR),u(p0)],c[2])+poly([u(p0),u(pL),u(pLR),u(pR)],c[0]);}
+// ống tròn theo đường bất kỳ: viền + 3 lớp tối / vừa / sáng
+function tube(d,c,w){const sw=(col,k,t)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${N(k)}" stroke-linejoin="round"${t?` transform="translate(${N(-w*.1)},${N(-w*.14)})"`:''}/>`;return sw(O,w+1.1)+sw(c[0],w)+sw(c[1],w*.62)+sw(c[2],w*.22,1);}
+const WAT=['#1C5D93','#3D97D6','#D4EEFD'], GAS=['#7C2D12','#D9733A','#FDDCC2'], BLU=['#1E40AF','#3B82F6','#DBEAFE'];
+const DUCT=['#EEF5F8','#BFD5DE','#86A7B5'], ORG=['#FDE7C7','#F4B860','#C9822A'], PUR=['#EDE4FF','#A78BFA','#6D28D9'];
+const paper=(x,y,w,h,inner)=>`<path d="M${x+1.2} ${y+1.2}h${w}v${h}h-${w}z" fill="#94A3B8" opacity=".35"/><path d="M${x} ${y}h${w-3}l3 3v${h-3}h-${w}z" fill="#fff" stroke="#64748B" stroke-width=".7"/><path d="M${x+w-3} ${y}v3h3" fill="#E2E8F0" stroke="#64748B" stroke-width=".6"/>`+(inner||'');
+const badge=(x,y,s,col,t,fs)=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2" fill="${col}" stroke="${O}" stroke-width=".5"/><rect x="${x+.8}" y="${y+.8}" width="${s-1.6}" height="${s/2-.8}" rx="1.4" fill="#fff" opacity=".18"/><text x="${x+s/2}" y="${y+s/2+fs*.36}" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="${fs}" fill="#fff">${t}</text>`;
+const arrow=(d,hx,hy,ang)=>`<path d="${d}" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round"/><polygon points="0,-2.6 4.2,0 0,2.6" fill="#2563EB" transform="translate(${hx},${hy}) rotate(${ang})"/>`;
+const cadLines=(x,y)=>`<path d="M${x+2} ${y+4}h7M${x+2} ${y+7}h7M${x+2} ${y+10}h4" stroke="#EF4444" stroke-width=".9"/>`;
+const wheel=(x,y)=>`<path d="M${x} ${y+5}v-5" stroke="#475569" stroke-width="1.2"/><ellipse cx="${x}" cy="${y}" rx="3.6" ry="1.5" fill="#DC2626" stroke="#7F1D1D" stroke-width=".6"/><ellipse cx="${x}" cy="${y-.4}" rx="2" ry=".6" fill="#FCA5A5"/>`;
+const IC={
+ grid:`<path d="M9 12.5V30M21 12.5V30" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 1.6"/><circle cx="9" cy="7" r="5.3" fill="url(#gBub)" stroke="#1D4ED8"/><circle cx="21" cy="7" r="5.3" fill="url(#gBub)" stroke="#1D4ED8"/><text x="9" y="9.6" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="7.5" fill="#1E3A8A">A</text><text x="21" y="9.6" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="7.5" fill="#1E3A8A">1</text><path d="M2 23h22" stroke="#475569" stroke-width="1.4"/>`+poly([[24,23],[30,19.5],[30,26.5]],'#F59E0B'),
+ crop:box(16,25.5,7.5,7.5,10,['#E0F2FE','#93C5FD','#3B82F6'])+`<rect x="3" y="3" width="26" height="26" fill="none" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="4 2"/><path d="M2 2h4v1.6H3.6V6H2zM30 2h-4v1.6h2.4V6H30zM2 30h4v-1.6H3.6V26H2zM30 30h-4v-1.6h2.4V26H30z" fill="#2563EB"/>`,
+ pipe:tube('M2 9H11Q18 9 18 16V31',WAT,6)+`<rect x="9.5" y="5" width="2.6" height="8" fill="#1C5D93" stroke="${O}" stroke-width=".5"/>`+badge(20,1,11,'#2563EB','Σ',8),
+ duct:box(13,30,14,6,8,DUCT)+`<path d="M3 31.5h10" stroke="#475569" stroke-width=".8"/>`+badge(20,1,11,'#2563EB','Σ',8),
+ cad2duct:paper(2,2,13,15,cadLines(2,2))+box(23,31,10,6,7,DUCT)+arrow('M9 19Q9 25 13.5 25',15,25,0),
+ cad2gas:paper(2,2,13,15,cadLines(2,2))+tube('M9 26H17',GAS,3.6)+tube('M17 26L22 21H31',GAS,3)+tube('M17 26L22 31H31',GAS,3)+`<rect x="15.5" y="23.5" width="4" height="5" rx=".8" fill="#9A3412" stroke="${O}" stroke-width=".5"/>`+arrow('M5 18.5Q5 23 8 24.5',8.5,24.8,25),
+ cad2water:paper(2,2,11,13,cadLines(1,1))+tube('M10 19H20Q24 19 24 23V25Q24 29 28 29H31',WAT,4.6)+`<rect x="13.4" y="16" width="5" height="6" rx=".8" fill="#475569" stroke="${O}" stroke-width=".5"/>`+wheel(15.9,11.5)+arrow('M4 16.5Q4 19 6.5 19.5',7.5,19.6,8),
+ sheetlist:`<rect x="9" y="1.5" width="18" height="23" fill="#E2E8F0" stroke="#64748B" stroke-width=".7"/>`+paper(4,4,18,25,`<path d="M7 9h10M7 12h10M7 15h7" stroke="#94A3B8" stroke-width="1"/><rect x="4" y="22.5" width="18" height="6.5" fill="#DBEAFE" stroke="#64748B" stroke-width=".6"/><path d="M15 22.5v6.5" stroke="#64748B" stroke-width=".6"/>`)+badge(20,19,11,'#16A34A','X',8),
+ sheetsync:badge(2,4,14,'#16A34A','X',10)+paper(15,9,14,19,`<path d="M18 14h8M18 17h8M18 20h5" stroke="#94A3B8" stroke-width="1"/><rect x="15" y="23" width="14" height="5" fill="#DBEAFE" stroke="#64748B" stroke-width=".6"/>`)+arrow('M7 20Q7 28 13 28',14.5,28,0)+arrow('M22 6.5Q22 2.5 17.5 2.5',16.2,2.5,180),
+ layers:box(16,31,12,12,2.6,['#FCA5A5','#EF4444','#B91C1C'])+box(16,25,12,12,2.6,['#FDE68A','#F59E0B','#B45309'])+box(16,19,12,12,2.6,['#A5F3FC','#06B6D4','#0E7490']),
+ family:box(13,30.5,8.5,8.5,9,ORG)+box(25,24,4.5,4.5,10,PUR),
+ update:tube('M22 7.3A10 10 0 1 0 25.9 17.7',BLU,3.4)+poly([[22.3,17.4],[29.6,17.4],[25.9,11.8]],'#1D4ED8')+poly([[14,10],[18,10],[18,15],[21,15],[16,21],[11,15],[14,15]],'#16A34A'),
+ menu:[['#3B82F6','#1D4ED8',3,3],['#06B6D4','#0E7490',17,3],['#F59E0B','#B45309',3,17],['#A78BFA','#6D28D9',17,17]].map(c=>`<rect x="${c[2]}" y="${c[3]}" width="12" height="12" rx="2.5" fill="${c[1]}" stroke="${O}" stroke-width=".6"/><rect x="${c[2]}" y="${c[3]}" width="12" height="10" rx="2.5" fill="${c[0]}"/><rect x="${c[2]+1.5}" y="${c[3]+1.2}" width="9" height="3.2" rx="1.5" fill="#fff" opacity=".35"/>`).join(''),
+ hash:tube('M2 17H30',WAT,6)+`<rect x="9" y="12.5" width="3" height="9" fill="#1C5D93" stroke="${O}" stroke-width=".5"/><rect x="20" y="12.5" width="3" height="9" fill="#1C5D93" stroke="${O}" stroke-width=".5"/>`,
+ ruler:box(19,27,21,5,4,['#FEF3C7','#FBBF24','#B45309'])+`<path d="M4 18.5l1.6.9M7.5 16.5l1.6.9M11 14.5l1.6.9M14.5 12.5l1.6.9" stroke="#78350F" stroke-width=".8"/>`,
+ valve:tube('M2 22H30',WAT,5.5)+`<rect x="12.5" y="18" width="7" height="8" rx="1" fill="#475569" stroke="${O}" stroke-width=".5"/>`+wheel(16,12),
+ warn:`<path d="M16 3L30 28H2z" fill="url(#gWarn)" stroke="#7F1D1D" stroke-width=".8" stroke-linejoin="round"/><path d="M16 11v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23.5" r="1.6" fill="#fff"/>`
+};
+const ACC={};
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="gBub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#BFDBFE"/></radialGradient><linearGradient id="gWarn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F87171"/><stop offset="1" stop-color="#B91C1C"/></linearGradient></defs></svg>');
+const DRN=['#4B5563','#9CA3AF','#E5E7EB'];
+const pg=(c,...p)=>{let a=[];for(let i=0;i<p.length;i+=2)a.push([p[i],p[i+1]]);return poly(a,c)};
+const bub=(x,y,r,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gBub)" stroke="#1D4ED8"/>`+(t?`<text x="${x}" y="${y+2.4}" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="7" fill="#1E3A8A">${t}</text>`:'');
+Object.assign(IC,{
+ cad2grid:paper(2,2,11,13,cadLines(1,1))+`<path d="M17 21h14M24 14v17" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 1.6"/>`+bub(24,9,5,'1')+bub(11.5,21.5,5,'A'),
+ gridhead:`<path d="M10 17v14M25 12v19M3 25h28" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 1.6"/>`+bub(10,10,7.4,'1')+bub(25,8.4,3.8),
+ cad2drain:paper(2,2,11,13,cadLines(1,1))+tube('M8 18L22 23.5Q26 25 26 29V31',DRN,4.8),
+ mepopening:pg('#CBD5E1',5,9,15,3,21,6,11,12)+pg('#94A3B8',5,9,11,12,11,31,5,28)+pg('#E2E8F0',11,12,21,6,21,25,11,31)+pg('#1E293B',13,16.5,19,13,19,21,13,24.5)+tube('M16 18.8L29 26',WAT,5),
+ glasswall:pg('#BFE3F5',4,27,4,8,20,3,20,22)+pg('#7FB6D3',20,3,27,7,27,26,20,22)+pg('#64748B',4,27,20,22,27,26,11,31)+`<path d="M9.3 25.4v-19M14.6 23.7v-19M4 17.5l16-5" stroke="#475569" stroke-width="1.5"/>`,
+ viewshot:pg('#CBD5E1',2,11,16,5,30,11,16,17)+pg('#64748B',2,11,16,17,16,29,2,22)+pg('#475569',30,11,16,17,16,29,30,22)+pg('#FBBF24',10.5,6.5,16,4,21.5,6.5,16,9)+`<ellipse cx="23.2" cy="19.6" rx="4.8" ry="5.8" fill="#1E293B" stroke="#E2E8F0"/><circle cx="23.2" cy="19.6" r="2.6" fill="#818CF8"/>`});
+const $=i=>document.getElementById(i),ic=(i,s)=>`<span class="ic ${s}"><svg viewBox="0 0 32 32">${IC[i]}</svg></span>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=`<svg viewBox="0 0 32 32">${IC[e.dataset.i]}</svg>`);
+const mem={get(k,d){try{return localStorage.getItem('hdwv.'+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem('hdwv.'+k,v)}catch(e){}}};
+const flat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+
+/* ---- Khung chung: Sáng/Tối, ESC, nút cửa sổ ---- */
+document.querySelectorAll('.topbar').forEach(t=>t.insertAdjacentHTML('beforeend',`<div class="seg th"><button data-d="0">Sáng</button><button data-d="1">Tối</button></div><span class="esc">ESC để đóng</span><div class="wc"><button data-c="min" aria-label="Thu nhỏ"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></button><button data-c="max" aria-label="Phóng to"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9"/></svg></button><button class="x" data-c="x" aria-label="Đóng"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>`));
+document.querySelectorAll('.win').forEach(w=>w.insertAdjacentHTML('beforeend',`<div class="gone"><b>${w.dataset.win} đã đóng.</b><button class="btn" style="background:#fff;color:#0F172A">Mở lại</button></div>`));
+const wins=[...document.querySelectorAll('.win')];
+let dark=mem.get('dark','0')=='1',kieu=mem.get('kieu','B'),dpi=1,view='v1';
+function look(){wins.forEach(w=>{w.classList.toggle('dark',dark);w.classList.toggle('kB',kieu=='B')});
+ $('ctx').classList.toggle('dark',dark);
+ document.querySelectorAll('.th button').forEach(b=>b.classList.toggle('on',(b.dataset.d=='1')==dark));
+ document.querySelectorAll('#kieu button').forEach(b=>b.classList.toggle('on',b.dataset.k==kieu));
+ mem.set('dark',dark?'1':'0');mem.set('kieu',kieu)}
+const closeWin=w=>{$('ctx').style.display='none';w.querySelector('.gone').style.display='grid';w.querySelector('.gone button').focus()};
+const curWin=()=>document.querySelector('.view.on .win');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.target.closest('.ctx'))$('ctx').style.display='none';if(!b)return;
+ if(b.dataset.d){dark=b.dataset.d=='1';look()}
+ if(b.dataset.c=='x')closeWin(b.closest('.win'));
+ if(b.dataset.c=='max'){const w=b.closest('.win');if(w.style.width=='100%'){w.style.width=w.style.height=''}else{w.style.width='100%';w.style.height='86vh'}}
+ if(b.closest('.gone'))b.closest('.gone').style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key!='Escape')return;e.preventDefault();
+ if($('ask').style.display=='grid'){$('ask').style.display='none';$('sc').focus();return} // hộp hỏi đóng trước, như MessageBox hiện nay
+ const w=curWin();if(w)closeWin(w)},true);
+
+/* ---- Menu ---- */
+const G=['Xây Dựng','HTOOL ART','Cơ Điện','Trình Bày Bản Vẽ','Hệ Thống'],GI=['cad2grid','glasswall','duct','sheetlist','update'];
+const T=[[0,'cad2grid','Dựng Lưới Trục Từ CAD','Tên trong vòng tròn và nét dài, dựng một lần bấm'],[0,'family','Tổng Hợp Family 3D','Xem trước 3D, tìm nhanh, đặt vào bản vẽ'],
+[1,'glasswall','Dựng Cửa Kính Mullion','Chia đố đứng, ngang; cửa 1 cánh, 2 cánh có sẵn'],
+[2,'cad2duct','Dựng Ống Gió Từ CAD','Nhận diện tuyến, size WxH, dựng mô hình 3D'],[2,'cad2gas','Dựng Ống Gas Từ CAD','Ống gas VRV 1 nét, size theo ghi chú, Refnet DAIKIN'],[2,'cad2water','Dựng Ống Cấp Nước Từ CAD','Lạnh, nóng theo layer; cút, tê, côn, van'],[2,'cad2drain','Dựng Ống Thoát Nước Từ CAD','Phân, thải, mưa, thông hơi; độ dốc và ống đứng'],[2,'mepopening','Mở Lỗ Tường / Dầm','Quét ống, nhập độ hở, cắt lỗ cả file link'],[2,'pipe','Thống Kê Ống Nước','Ống và phụ kiện, soi sáng mô hình, đưa vào Sheet'],[2,'duct','Khối Lượng Ống Gió','m² tôn theo TCVN 5687:2010, cút, côn, van'],
+[3,'align','Tự Nhận Theo View','Mặt bằng chỉnh Grids, mặt cắt chỉnh Level'],[3,'grid','Căn Chỉnh Grids','Căn đầu trục theo mm tới mép Crop hoặc Sheet'],[3,'level','Căn Chỉnh Level','Căn hai đầu cao độ trên mặt cắt, mặt đứng'],[3,'gridhead','Cỡ Đầu Trục Theo View','Vòng tên trục to, nhỏ riêng từng view'],[3,'viewshot','Chụp Ảnh Khung Nhìn','Full HD, 2K, 4K; render có nắng và bóng đổ'],[3,'crop','Tự Động Crop View','Khung Crop ôm khít đối tượng'],[3,'sheetlist','Xuất Danh Mục Bản Vẽ','Excel, CSV; sửa số hiệu và tên trực tiếp'],[3,'sheetsync','Cập Nhật Danh Mục','Đối chiếu Excel rồi cập nhật Sheet trong Revit'],[3,'layers','Xuất CAD Quy Đổi Layer','DWG, layer và màu ACI theo hệ thống MEP'],
+[4,'update','Cập Nhật Tool','Nạp phiên bản mới, không cần tắt Revit']];
+IC.align=IC.grid;IC.level=`<path d="M2 9h20M2 23h20" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="4 1.6"/>`+pg('#3B82F6',22,9,30,9,26,15)+pg('#F59E0B',22,23,30,23,26,29);
+let g=-1;
+function menu(){const q=flat($('q').value.trim());
+ $('nav').innerHTML=`<button data-g="-1" class="${g<0?'on':''}">${ic('menu','s20')}<span>Tất cả công cụ</span><span>${T.length}</span></button>`+G.map((n,i)=>`<button data-g="${i}" class="${g==i?'on':''}">${ic(GI[i],'s20')}<span>${n}</span><span>${T.filter(t=>t[0]==i).length}</span></button>`).join('')+'<div class="foot"><b>Version 189</b><br>Cửa sổ mở không khóa Revit</div>';
+ let h=`<h2>${g<0?'Tất cả công cụ':G[g]}</h2><p class="sub">Đang mở: Mặt bằng tầng 3, tỷ lệ 1:100</p>`,n=0;
+ G.forEach((gn,i)=>{if(g>=0&&g!=i)return;const l=T.filter(t=>t[0]==i&&(!q||flat(t[2]+' '+t[3]+' '+gn).includes(q)));if(!l.length)return;n+=l.length;
+  h+=(g<0?`<h3>${gn}</h3>`:'<div style="height:12px"></div>')+'<div class="grid">'+l.map(t=>`<button class="tool" data-t="${t[1]}">${ic(t[1],'s40')}<b>${t[2]}</b><small>${t[3]}</small><i>Mở công cụ</i></button>`).join('')+'</div>'});
+ $('pm').innerHTML=n?h:'<div class="empty"><b>Không có công cụ nào khớp.</b><br>Thử từ khác, ví dụ "ống" hoặc "danh mục".</div>'}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){g=+b.dataset.g;menu();$('pm').scrollTop=0}};$('q').oninput=menu;
+$('pm').onclick=e=>{const b=e.target.closest('.tool');if(b&&b.dataset.t=='sheetsync')show('v2')};
+
+/* ---- Bảng chọn nhiều ô kiểu Excel (dùng chung mọi bảng) ---- */
+const R=[];[['M','ỐNG GIÓ','CẤP GIÓ TƯƠI'],['E','CHIẾU SÁNG','CHIẾU SÁNG VÀ SỰ CỐ'],['P','CẤP NƯỚC','CẤP NƯỚC LẠNH'],['D','THOÁT NƯỚC','THOÁT NƯỚC THẢI']].forEach((s,k)=>{for(let f=1;f<=14;f++){const n=`${s[0]}-${100+f}`,o=`MẶT BẰNG ${s[1]} TẦNG ${f}`,m=(f+k)%7;
+ if(m==3)R.push({n,o:'',w:`MẶT BẰNG ${s[2]} TẦNG ${f}`,s:2,r:'',c:false});else if(m%2)R.push({n,o,w:`MẶT BẰNG ${s[2]} TẦNG ${f}`,s:0,r:m==1?'A → B':'A',c:true});else R.push({n,o,w:o,s:1,r:'A',c:false})}});
+const ST=['Có thay đổi','Giữ nguyên','Không tìm thấy','Đã cập nhật'],SC=['pri','no','er','ok'],esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let f=mem.get('loc','0'),rows=[],sel=new Set(),cur=-1,anc=-1,busy=false;
+function diff(a,b){const x=a.split(' '),y=b.split(' ');let i=0,j=0;while(i<x.length&&i<y.length&&x[i]==y[i])i++;while(j<x.length-i&&j<y.length-i&&x[x.length-1-j]==y[y.length-1-j])j++;
+ const m=(w,t)=>{const c=w.slice(i,w.length-j).join(' ');return esc(w.slice(0,i).join(' '))+(c?` <${t}>${esc(c)}</${t}> `:' ')+esc(w.slice(w.length-j).join(' '))};return[m(x,'del'),m(y,'ins')]}
+function table(){const q=flat($('q2').value.trim());rows=R.filter(r=>(f=='all'||r.s==+f||(f=='0'&&r.s==3))&&(!q||flat(r.n+' '+r.o+' '+r.w).includes(q)));sel.clear();cur=anc=-1;
+ $('tb').innerHTML=rows.map((r,i)=>{const d=r.s==0?diff(r.o,r.w):[esc(r.o||'(chưa có trong Revit)'),esc(r.w)];return`<tr data-i="${i}" class="${r.s==2?'nf':''}"><td><input type="checkbox" tabindex="-1" ${r.s!=0?'disabled':''} aria-label="Tích ${r.n}"></td><td>${r.n}</td><td>${d[0]}</td><td>${d[1]}</td><td>${r.r}</td><td><span class="pill ${SC[r.s]}">${ST[r.s]}</span></td></tr>`}).join('')||'<tr><td colspan="6" style="height:160px;text-align:center;color:var(--text2)">Không có bản vẽ nào khớp bộ lọc.</td></tr>';paint()}
+function paint(){[...$('tb').children].forEach((tr,i)=>{if(!rows[i])return;tr.classList.toggle('sel',sel.has(i));tr.classList.toggle('cur',i==cur);tr.querySelector('input').checked=rows[i].c});
+ const c=k=>R.filter(r=>r.s==k).length,n=R.filter(r=>r.c&&r.s==0).length,can=rows.filter(r=>r.s==0),on=can.filter(r=>r.c).length;
+ $('ft').innerHTML=[['0','Có thay đổi',c(0)],['1','Giữ nguyên',c(1)],['2','Không tìm thấy',c(2)],['all','Tất cả',R.length]].map(t=>`<button data-f="${t[0]}" class="${f==t[0]?'on':''}">${t[1]}<em>${t[2]}</em></button>`).join('');
+ $('hck').checked=can.length>0&&on==can.length;$('hck').indeterminate=on>0&&on<can.length;$('hck').disabled=!can.length;
+ if(!busy)$('st').innerHTML=`Đã tích <b>${n}</b> trên ${c(0)} bản vẽ có thay đổi`+(sel.size>1?`, đang chọn <b>${sel.size}</b> dòng`:'');
+ $('go').textContent=n?`Cập nhật ${n} bản vẽ vào Revit`:'Tích ít nhất 1 bản vẽ';$('go').disabled=!n||busy}
+const rng=(a,b)=>{sel.clear();for(let i=Math.min(a,b);i<=Math.max(a,b);i++)sel.add(i)};
+const tick=(l,v)=>{l.forEach(i=>{const r=rows[i];if(r&&r.s==0)r.c=v=='i'?!r.c:v});paint()};
+let drag=false;
+$('tb').onmousedown=e=>{const tr=e.target.closest('tr');if(!tr||!rows[+tr.dataset.i]||busy)return;const i=+tr.dataset.i,box=!!e.target.closest('td:first-child');e.preventDefault();$('sc').focus({preventScroll:true});
+ if(e.button==2){if(!sel.has(i)){sel.clear();sel.add(i);cur=anc=i;paint()}return}
+ if(e.button)return;
+ if(box&&!e.shiftKey&&!e.ctrlKey){if(rows[i].s!=0)return;if(!sel.has(i)){sel.clear();sel.add(i);anc=i}cur=i;tick([...sel],!rows[i].c);return} // tích trong vùng chọn = tích cả vùng
+ if(e.shiftKey&&anc>=0)rng(anc,i);else if(e.ctrlKey){sel.has(i)?sel.delete(i):sel.add(i);anc=i}else{sel.clear();sel.add(i);anc=i;drag=true}cur=i;paint()};
+$('tb').onmouseover=e=>{if(!drag)return;const tr=e.target.closest('tr');if(tr){cur=+tr.dataset.i;rng(anc,cur);paint()}};
+addEventListener('mouseup',()=>drag=false);
+$('tb').onclick=e=>{if(e.target.type=='checkbox')e.preventDefault();setTimeout(paint)};
+$('sc').onkeydown=e=>{if(busy)return;if(e.ctrlKey&&e.key.toLowerCase()=='a'){e.preventDefault();rows.forEach((r,i)=>sel.add(i));paint()}
+ else if(e.key==' '&&e.target==$('sc')){e.preventDefault();const l=[...sel].filter(i=>rows[i].s==0);if(l.length)tick(l,!l.every(i=>rows[i].c))}
+ else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(!rows.length)return;cur=Math.max(0,Math.min(rows.length-1,cur+(e.key=='ArrowDown'?1:-1)));if(e.shiftKey&&anc>=0)rng(anc,cur);else{sel.clear();sel.add(cur);anc=cur}paint();$('tb').children[cur].scrollIntoView({block:'nearest'})}};
+$('tb').oncontextmenu=e=>{e.preventDefault();if(busy||!sel.size)return;const m=$('ctx');m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'};
+$('ctx').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=='all'){rows.forEach((r,i)=>sel.add(i));paint()}else tick([...sel],a=='i'?'i':a=='1');$('ctx').style.display='none';$('sc').focus()};
+$('hck').onclick=()=>{const l=rows.map((r,i)=>i).filter(i=>rows[i].s==0);tick(l,!l.every(i=>rows[i].c));setTimeout(paint)};
+$('ft').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){f=b.dataset.f;mem.set('loc',f);table()}};$('q2').oninput=table;
+$('all').onclick=()=>{if(busy)return;R.forEach(r=>{if(r.s==0)r.c=true});paint()};$('none').onclick=()=>{if(busy)return;R.forEach(r=>r.c=false);paint()};
+$('go').onclick=()=>{$('askh').textContent=$('go').textContent+'?';$('ask').style.display='grid';$('yes').focus()};$('no').onclick=()=>{$('ask').style.display='none';$('sc').focus()};
+$('yes').onclick=()=>{$('ask').style.display='none';const l=R.filter(r=>r.c&&r.s==0);let i=0;busy=true;paint();const t=setInterval(()=>{const r=l[i++];r.s=3;r.o=r.w;r.r=r.r.replace('A → ','');r.c=false;$('pg').style.width=100*i/l.length+'%';$('st').textContent=`Đang ghi ${i} trên ${l.length} bản vẽ`;if(i==l.length){clearInterval(t);busy=false;table();$('st').innerHTML=`<b>Đã cập nhật ${l.length} bản vẽ vào Revit.</b>`;setTimeout(()=>$('pg').style.width=0,700)}},60)};
+addEventListener('wheel',e=>{const a=document.activeElement;if(a&&(a.type=='number'||a.tagName=='SELECT'))a.blur()},{passive:true}); // lăn chuột không đổi ô chọn
+
+/* ---- Preview Studio ---- */
+const H={v1:'Gõ thử vào ô tìm, bấm nhóm bên trái, bấm "Cập Nhật Danh Mục" để mở cửa sổ có bảng. Kéo góc dưới phải để đổi cỡ, ấn ESC để đóng.',v2:'Bấm dòng rồi Shift, Ctrl hoặc kéo chuột để chọn nhiều; bấm ô tích trong vùng chọn là tích cả vùng; phím cách, Ctrl + A và chuột phải đều dùng được. Số liệu là mẫu.',v3:'Máy không có WebView2 Runtime thì hiện hộp thoại Windows này, Revit không bị văng.'};
+function show(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==v));document.querySelectorAll('#tab button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));$('hint').textContent=H[v];if(v=='v2')$('sc').focus({preventScroll:true})}
+$('tab').onclick=e=>e.target.dataset.v&&show(e.target.dataset.v);
+$('kieu').onclick=e=>{if(e.target.dataset.k){kieu=e.target.dataset.k;look()}};
+$('dpi').onclick=e=>{const z=e.target.dataset.z;if(!z)return;dpi=+z;document.querySelectorAll('.view').forEach(v=>v.style.zoom=z);document.querySelectorAll('#dpi button').forEach(b=>b.classList.toggle('on',b.dataset.z==z))};
+$('chot').onclick=()=>{const o=$('out');o.style.display='block';o.value=JSON.stringify({giaoDien:'WebView2',kieuDang:kieu=='B'?'B - Liền khối mới':'A - Web Portal hiện nay',macDinh:dark?'Tối':'Sáng',thiDiem:'Cập Nhật Danh Mục',thieuWebView2:'Báo rõ và mở giao diện cũ'},null,2);o.select()};
+look();menu();table();show('v1');
+</script>
+</body>
+</html>

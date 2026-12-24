@@ -9,7 +9,6 @@ namespace HDTool
     [Regeneration(RegenerationOption.Manual)]
     public class FamilyPaletteCommand : IExternalCommand
     {
-        private static FamilyPaletteForm _instance = null;
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -46,19 +45,7 @@ namespace HDTool
 
                 HDToolModelessHost.EnsureInitialized();
 
-                // Nếu Form đã mở -> đưa lên trước và cập nhật context
-                if (_instance != null && !_instance.IsDisposed)
-                {
-                    _instance.UpdateContext(uidoc);
-                    HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-                    return Result.Succeeded;
-                }
-
-                // Mở Modeless Form 100% (Kỹ sư thoải mái pan, zoom, vẽ và đặt Family trên Revit)
-                _instance = new FamilyPaletteForm(uidoc);
-                _instance.FormClosed += delegate { _instance = null; };
-                HDToolModelessHost.ShowModeless(_instance, uiapp.MainWindowHandle);
-
+                FamilyWebForm.Open(uidoc, uiapp.MainWindowHandle);
                 return Result.Succeeded;
             }
             catch (Exception ex)

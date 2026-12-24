@@ -190,6 +190,8 @@ namespace HDTool
         public bool OpenFolderAfter { get; set; }
         public string PresetName { get; set; }
         public List<CadLayerMappingItem> LayerMappings { get; set; }
+        /// <summary>Tên file: 0 = Số hiệu - Tên bản vẽ, 1 = Mã dự án_Số hiệu, 2 = Chỉ tên bản vẽ.</summary>
+        public int NamingRule { get; set; }
 
         public CadExportMepSettings()
         {
@@ -354,60 +356,29 @@ namespace HDTool
                 string combName = ExtractJsonString(json, "CombinedFileName");
                 settings.CombinedFileName = combName != null ? combName : "HoSoBanVe_MEP.dwg";
 
-                // Phân tích mảng LayerMappings
-                int arrStart = json.IndexOf("\"LayerMappings\"", StringComparison.OrdinalIgnoreCase);
-                if (arrStart >= 0)
+                // Mảng LayerMappings: đọc bằng HDToolJson, tên hệ thống có dấu " hoặc } vẫn đúng
+                Dictionary<string, object> root = HDToolJson.Read(json) as Dictionary<string, object>;
+                object arr;
+                List<object> rows = root != null && root.TryGetValue("LayerMappings", out arr) ? arr as List<object> : null;
+                if (rows != null)
                 {
-                    int openBracket = json.IndexOf('[', arrStart);
-                    int closeBracket = json.LastIndexOf(']');
-                    if (openBracket >= 0 && closeBracket > openBracket)
+                    foreach (object x in rows)
                     {
-                        string arrayBody = json.Substring(openBracket + 1, closeBracket - openBracket - 1);
-                        string[] itemBlocks = arrayBody.Split(new string[] { "}," }, StringSplitOptions.RemoveEmptyEntries);
-
-                        for (int i = 0; i < itemBlocks.Length; i++)
-                        {
-                            string b = itemBlocks[i];
-                            CadLayerMappingItem item = new CadLayerMappingItem();
-
-                            string enabledStr = ExtractJsonToken(b, "IsEnabled");
-                            if (!string.IsNullOrEmpty(enabledStr)) item.IsEnabled = enabledStr.Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
-
-                            string groupStr = ExtractJsonString(b, "CategoryGroup");
-                            if (!string.IsNullOrEmpty(groupStr))
-                            {
-                                try { item.CategoryGroup = (MepCategoryGroup)Enum.Parse(typeof(MepCategoryGroup), groupStr, true); } catch { }
-                            }
-
-                            string catName = ExtractJsonString(b, "CategoryName");
-                            item.CategoryName = catName != null ? catName : string.Empty;
-
-                            string catStr = ExtractJsonString(b, "BuiltInCat");
-                            if (!string.IsNullOrEmpty(catStr))
-                            {
-                                try { item.BuiltInCat = (BuiltInCategory)Enum.Parse(typeof(BuiltInCategory), catStr, true); } catch { }
-                            }
-
-                            string sysName = ExtractJsonString(b, "RevitSystemName");
-                            item.RevitSystemName = sysName != null ? sysName : "*";
-                            string sysClass = ExtractJsonString(b, "SystemClassification");
-                            item.SystemClassification = sysClass != null ? sysClass : string.Empty;
-                            string targetLay = ExtractJsonString(b, "TargetCadLayerName");
-                            item.TargetCadLayerName = targetLay != null ? targetLay : string.Empty;
-
-                            string colStr = ExtractJsonToken(b, "ColorNumber");
-                            int colVal;
-                            if (int.TryParse(colStr, out colVal)) item.ColorNumber = colVal;
-
-                            string ltStr = ExtractJsonString(b, "Linetype");
-                            item.Linetype = ltStr != null ? ltStr : "Continuous";
-
-                            string lwStr = ExtractJsonToken(b, "Lineweight");
-                            int lwVal;
-                            if (int.TryParse(lwStr, out lwVal)) item.Lineweight = lwVal;
-
-                            settings.LayerMappings.Add(item);
-                        }
+                        Dictionary<string, object> b = x as Dictionary<string, object>;
+                        if (b == null) continue;
+                        CadLayerMappingItem item = new CadLayerMappingItem();
+                        object v;
+                        if (b.TryGetValue("IsEnabled", out v) && v is bool) item.IsEnabled = (bool)v;
+                        try { item.CategoryGroup = (MepCategoryGroup)Enum.Parse(typeof(MepCategoryGroup), JsonText(b, "CategoryGroup", "All"), true); } catch { }
+                        try { item.BuiltInCat = (BuiltInCategory)Enum.Parse(typeof(BuiltInCategory), JsonText(b, "BuiltInCat", "INVALID"), true); } catch { }
+                        item.CategoryName = JsonText(b, "CategoryName", "");
+                        item.RevitSystemName = JsonText(b, "RevitSystemName", "*");
+                        item.SystemClassification = JsonText(b, "SystemClassification", "");
+                        item.TargetCadLayerName = JsonText(b, "TargetCadLayerName", "");
+                        item.Linetype = JsonText(b, "Linetype", "Continuous");
+                        if (b.TryGetValue("ColorNumber", out v) && v is double) item.ColorNumber = (int)(double)v;
+                        if (b.TryGetValue("Lineweight", out v) && v is double) item.Lineweight = (int)(double)v;
+                        settings.LayerMappings.Add(item);
                     }
                 }
 
@@ -419,6 +390,8 @@ namespace HDTool
                 return settings;
             }
         }
+
+        private static string JsonText(Dictionary<string, object> o, string key, string def) { object v; return o.TryGetValue(key, out v) && v is string ? (string)v : def; }
 
         private static string EscapeJson(string s)
         {
