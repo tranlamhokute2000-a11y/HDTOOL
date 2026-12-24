@@ -1,9 +1,16 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-24
-- **Phiên bản hiện tại**: **Version 198** (`HDTOOL_Setup_Version_198.exe`, gồm cả tab HTOOL ART)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_197.exe` và `HDTOOL_Setup_Version_198.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 199** (`HDTOOL_Setup_Version_199.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_198.exe` và `HDTOOL_Setup_Version_199.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0. VỪA LÀM — Công cụ mới Dựng Cầu Thang Bộ (2026-12-24, Version 199, CHỜ SẾP THỬ TRONG REVIT 2025, ĐÃ PUSH 2026-12-24)
+
+- Sếp đã chốt `PreviewStudio/HDTool_CauThang.html`. File mới: `SourceArt/StairCommand.cs`, `StairWebForm.cs`, `StairPlan.cs`, `StairBuilder.cs`, `Source/Web/stair.html`, `stair.js`, `webview-replay/KiemTraThang.cs`. Sửa: `App.cs`, `HDToolMenuLauncher.cs`, `HDToolIcons3D.cs`, `HDToolTheme.cs`, `icons.js`, `ChayLaiWeb.ps1`, `KiemTraWeb.cs`. Chi tiết ở `SKILL.md`.
+- Kiểm tra ngoài Revit: 40 lượt web 1097 đúng 0 SAI (4 lượt mới của cầu thang, gồm 96 trường hợp hình học ở mỗi bản .NET); gridhead 25, opening 14, viewshot 26 đúng, 0 sai. `Build.ps1` 0 lỗi. Khi Revit đang tính nặng (CPU 100%), bộ web báo "het gio" giả: đợi máy rảnh rồi chạy lại.
+- CHƯA THỬ TRONG REVIT: bấm 3 điểm, dựng vế và chiếu nghỉ thật, nhân bản loại thang, lan can (chọn đúng cạnh trong), khoét sàn, mũi tên, thay thang cũ, chọn thang vừa dựng. Lỗi thì xem `%LOCALAPPDATA%\HDTOOL\Logs`.
+- Ngưỡng cảnh báo bậc 180 / 250 / 18 là số tự đặt, chưa đối chiếu tiêu chuẩn.
 
 ## 0. VỪA LÀM — 5 cửa sổ cuối sang WebView2 (2026-12-24, Version 198, CHỜ SẾP THỬ TRONG REVIT 2025, CHƯA COMMIT)
 

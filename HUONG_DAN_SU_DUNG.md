@@ -244,6 +244,20 @@ Mở bằng tab Ribbon **HTOOL ART > Cửa & Vách Kính > Dựng Cửa Kính Mu
 
 Lựa chọn và các ô cửa được nhớ cho lần mở sau.
 
+## Dựng cầu thang bộ (Version 199)
+
+Mở bằng tab Ribbon **HTOOL ART > Cầu Thang > Dựng Cầu Thang Bộ** hoặc trong Menu HDTOOL. Nút trên Ribbon chỉ hiện sau khi mở lại Revit.
+
+1. **Khoảng bậc**: nhập mặt bậc và cao bậc lớn nhất. Tool tự chia số bậc theo cao từng tầng, cao bậc thật không vượt số đã nhập.
+2. **Chiếu nghỉ**: nhập chiều sâu, hoặc tích **Kéo chiếu nghỉ tới hết lồng thang**.
+3. **Bảng tầng**: tích các Level thang dừng. Mỗi cặp Level liền nhau là một tầng, cao khác nhau vẫn tự khớp. Chọn dòng để sửa riêng số bậc hoặc số vế của tầng đó.
+4. **Vị trí đặt**: mở mặt bằng, bấm **Bấm 3 điểm trên mặt bằng**: góc mép sàn chỗ bậc đầu tiên, cuối lồng thang theo hướng đi lên, cạnh bên kia lồng thang. Lồng thang xiên góc cũng bấm như vậy.
+5. **Đổi bên vế đầu**, **Đổi đầu thang** nếu thang quay chưa đúng ý. Xem lại ở Mặt bằng, Mặt cắt, 3D.
+6. Cột **Ghi chú** báo bậc cao, bậc hẹp, thiếu chỗ. Dòng đỏ là chưa dựng được, dòng cam là cảnh báo.
+7. Bấm **Dựng cầu thang**. Bấm lần nữa khi chưa đổi vị trí thì tool hỏi rồi thay thang cũ bằng bản mới.
+
+**Tùy chọn thêm** có bề rộng vế, khe giữa 2 vế, bề dày, loại thang, lan can, khoét sàn, mũi tên hướng lên. Khoét sàn mặc định tắt. Muốn bỏ thang vừa dựng: bấm **Chọn thang vừa dựng** rồi xóa.
+
 ## Nhóm Dựng Từ CAD, giao diện mới (Version 197)
 
 Năm công cụ dùng chung một kiểu cửa sổ: **Lưới Trục, Ống Gió, Ống Gas, Ống Cấp Nước, Ống Thoát Nước**. Mở như cũ ở Ribbon hoặc Menu.

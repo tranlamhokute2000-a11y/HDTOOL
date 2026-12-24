@@ -24,7 +24,8 @@ namespace HDTool
                 new string[] { "family", "Tổng Hợp Family 3D", "Xem trước 3D, tìm nhanh, đặt vào bản vẽ", "family thu vien 3d dat xay dung" }
             }),
             new HDToolMenuGroup("HTOOL ART", "glasswall", "Kiến trúc", new string[][] {
-                new string[] { "glasswall", "Dựng Cửa Kính Mullion", "Chia đố đứng, ngang; cửa 1 cánh, 2 cánh có sẵn", "vach kinh cua di curtain wall mullion do cua kinh 2 canh htool art kien truc" }
+                new string[] { "glasswall", "Dựng Cửa Kính Mullion", "Chia đố đứng, ngang; cửa 1 cánh, 2 cánh có sẵn", "vach kinh cua di curtain wall mullion do cua kinh 2 canh htool art kien truc" },
+                new string[] { "stair", "Dựng Cầu Thang Bộ", "Nhập khoảng bậc, chiếu nghỉ; tự nối các tầng", "cau thang bo bac chieu nghi ve thang lan can nhieu tang stair htool art kien truc" }
             }),
             new HDToolMenuGroup("Cơ Điện", "duct", "Cơ điện", new string[][] {
                 new string[] { "cad2duct", "Dựng Ống Gió Từ CAD", "Nhận diện tuyến, size WxH, dựng mô hình 3D", "cad dwg dung ong gio link co dien mep" },
@@ -87,6 +88,7 @@ namespace HDTool
             _actions["layers"] = BtnExportCad_Click;
             _actions["family"] = delegate { OpenTool(FamilyWebForm.Open); };
             _actions["glasswall"] = delegate { OpenTool(GlassWallWebForm.Open); };
+            _actions["stair"] = delegate { OpenTool(StairWebForm.Open); };
             _actions["update"] = BtnReloadTool_Click;
         }
 

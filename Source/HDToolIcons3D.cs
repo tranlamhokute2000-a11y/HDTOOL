@@ -26,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "mepopening", "gridhead", "viewshot", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "stair", "mepopening", "gridhead", "viewshot", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -128,6 +128,21 @@ namespace HDTool
                         using (Pen p = Pn(k, C(71, 85, 105), 1.5f)) { Ln(k, p, 9.3f, 25.4f, 9.3f, 6.4f); Ln(k, p, 14.6f, 23.7f, 14.6f, 4.7f); Ln(k, p, 4, 17.5f, 20, 12.5f); }
                         using (Pen p = Pn(k, C(217, 119, 6), 1f)) { p.DashPattern = new float[] { 2f, 1.4f }; k.G.DrawLines(p, new PointF[] { k.P(14.6f, 13.5f), k.P(9.8f, 19), k.P(14.6f, 23.2f) }); }
                         using (Pen p = Pn(k, Color.White, .9f)) { Ln(k, p, 5.5f, 12.5f, 8, 9.5f); Ln(k, p, 10.8f, 10.8f, 13.2f, 8); }
+                        break;
+                    case "stair":
+                        // Bậc thang 3D: 4 khối cao dần về phía sau, mặt bậc vàng nhạt
+                        FillPoly(k, C(148, 163, 184), O, 8.1f, 24.8f, 4.8f, 22.9f, 4.8f, 8.1f, 8.1f, 10);
+                        FillPoly(k, C(203, 213, 225), O, 8.1f, 24.8f, 17.7f, 19.3f, 17.7f, 4.5f, 8.1f, 10);
+                        FillPoly(k, C(253, 230, 138), O, 8.1f, 10, 4.8f, 8.1f, 14.4f, 2.6f, 17.7f, 4.5f);
+                        FillPoly(k, C(148, 163, 184), O, 11.4f, 26.7f, 8.1f, 24.8f, 8.1f, 13.7f, 11.4f, 15.6f);
+                        FillPoly(k, C(203, 213, 225), O, 11.4f, 26.7f, 20.9f, 21.2f, 20.9f, 10.1f, 11.4f, 15.6f);
+                        FillPoly(k, C(253, 230, 138), O, 11.4f, 15.6f, 8.1f, 13.7f, 17.7f, 8.2f, 20.9f, 10.1f);
+                        FillPoly(k, C(148, 163, 184), O, 14.7f, 28.6f, 11.4f, 26.7f, 11.4f, 19.3f, 14.7f, 21.2f);
+                        FillPoly(k, C(203, 213, 225), O, 14.7f, 28.6f, 24.2f, 23.1f, 24.2f, 15.7f, 14.7f, 21.2f);
+                        FillPoly(k, C(253, 230, 138), O, 14.7f, 21.2f, 11.4f, 19.3f, 20.9f, 13.8f, 24.2f, 15.7f);
+                        FillPoly(k, C(148, 163, 184), O, 18, 30.5f, 14.7f, 28.6f, 14.7f, 24.9f, 18, 26.8f);
+                        FillPoly(k, C(203, 213, 225), O, 18, 30.5f, 27.5f, 25, 27.5f, 21.3f, 18, 26.8f);
+                        FillPoly(k, C(253, 230, 138), O, 18, 26.8f, 14.7f, 24.9f, 24.2f, 19.4f, 27.5f, 21.3f);
                         break;
                     case "cad2drain":
                         Paper(k, 2, 2, 11, 13); CadLines(k, 1, 1);
