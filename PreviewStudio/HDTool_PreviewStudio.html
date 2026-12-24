@@ -301,8 +301,8 @@
       </span>
     </div>
     <div class="flex items-center gap-2">
-      <a href="HDTool_GiaoDienMoi.html" class="bg-blue-600 hover:bg-blue-500 text-white border border-blue-400 px-3 py-1.5 rounded text-xs font-semibold" style="text-decoration:none">
-        GIAO DIỆN MỚI v2
+      <a href="HDTool_GiaoDienWebView2.html" class="bg-blue-600 hover:bg-blue-500 text-white border border-blue-400 px-3 py-1.5 rounded text-xs font-semibold" style="text-decoration:none">
+        GIAO DIỆN WEBVIEW2
       </a>
       <button class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-3 py-1.5 rounded text-xs font-semibold" onclick="toggleTheme()">
         🌓 Chuyển Theme Sáng/Tối
@@ -1726,7 +1726,7 @@
       }
       // 5b. FORM DỰNG ỐNG GAS / ỐNG CẤP NƯỚC TỪ CAD (xem trang preview riêng)
       else if (id === 'cmdHDToolCadToGas' || id === 'cmdHDToolCadToWater') {
-        const page = id === 'cmdHDToolCadToGas' ? 'HDTool_CadGas_GiaoDienMoi.html' : 'HDTool_CadNuoc_GiaoDienMoi.html';
+        const page = 'HDTool_TuCAD.html';
         viewport.innerHTML = `<iframe src="${page}" style="width:100%;height:1000px;border:0;border-radius:12px;background:#fff"></iframe>`;
       }
       // 5. FORM DỰNG ỐNG GIÓ TỪ CAD LINK (CẬP NHẬT VERSION 83 - QUẦN ỐNG GIÓ + CHÂN RẼ ĐÚNG CHIỀU CAD + LỌC MŨI TÊN RỖNG)

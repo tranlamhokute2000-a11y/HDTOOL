@@ -90,6 +90,11 @@ Tài liệu này là quy tắc bắt buộc Antigravity phải tuân thủ trong
   - CHỈ ĐƯỢC PHÉP ĐẨY LÊN GITHUB KHI SẾP HỒ CÓ LỆNH RÕ RÀNG (ví dụ: *"đẩy lên github"*, *"push github"*, *"publish"*, hoặc trả lời *"đồng ý"* khi được nhắc vào 16h50).
   - **KHI SẾP CHƯA ĐỒNG Ý THÌ TUYỆT ĐỐI KHÔNG PUSH**: Tuyệt đối không tự tiện chạy `git push`.
 
+- **DỌN ĐỒ CŨ MỖI LẦN PUSH (LỆNH SẾP HỒ 2026-12-24)**:
+  - Trước khi commit để push: xóa khỏi repo những file đã có bản thay thế và không còn nơi nào dùng (mẫu Preview cũ, ảnh so sánh, script tạm), sửa luôn chỗ nhắc tới chúng, rồi báo Sếp danh sách đã xóa. File đã commit thì lấy lại được từ lịch sử git.
+  - Không tự xóa: bản vẽ `.dwg`, family `.rfa`, dữ liệu bộ thử, form cũ còn làm đường lui, file chưa từng commit. Muốn xóa phải hỏi Sếp.
+  - Không đưa lên: `*.bak`, `*.dwl`, `*.dwl2`, bộ cài `.exe` / `.zip`.
+
 ---
 
 ## 6. QUY TẮC THIẾT KẾ GIAO DIỆN UX/UI RÕ RÀNG, RÀNH MẠCH, KHÔNG CHE KHUẤT, KHÔNG NỬA VỜI (BẮT BUỘC THEO LỆNH SẾP HỒ)

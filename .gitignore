@@ -40,3 +40,9 @@ dist/
 
 # Net CAD mau de thu nhom Dung Tu CAD: chi de tren may, chua dua len GitHub
 .agents/tools/webview-replay/data/
+
+# File AutoCAD tu sinh va ban ve tam
+*.bak
+*.dwl
+*.dwl2
+/layer_gas.dwg
