@@ -80,7 +80,7 @@ namespace HDTool
                 AddBtn(pHt, "cmdHDToolMenu", "Menu\nHDTOOL", assemblyPath, "HDTool.HDToolMainCommand",
                     "[HDTOOL] Bảng điều khiển trung tâm: Tự do lựa chọn công cụ mong muốn.", "menu");
                 AddBtn(pHt, "cmdHDToolUpdateTool", "Cập Nhật\nTool", assemblyPath, "HDTool.UpdateToolCommand",
-                    "[HDTOOL] Nạp lại tính năng mới / Hot Reload trực tiếp không cần tắt Revit.", "update");
+                    "[HDTOOL] Nạp bản mới cho cả tab HDTOOL và HTOOL ART, không cần tắt Revit.", "update");
 
                 // ========== TAB THỨ 2 : HTOOL ART (kiến trúc, cùng HDTOOL.dll, mã ở SourceArt/) ==========
                 try { application.CreateRibbonTab(TabArt); } catch { }
@@ -127,6 +127,7 @@ namespace HDTool
                     EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
                     EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolViewShot", "Chụp Ảnh\nKhung Nhìn", "HDTool.ViewShotCommand", ViewShotTooltip, "viewshot");
                 }
+                EnsureArtDynamic(uiapp, panels);
                 if (panels == null || IsNewLayout(panels)) return;
 
                 foreach (RibbonPanel p in panels)
@@ -274,12 +275,43 @@ namespace HDTool
         public const string WaterTooltip = "[HDTOOL] Dựng hệ thống cấp nước sinh hoạt lạnh / nóng từ CAD Link theo layer (nét đơn = tim ống). Size theo ghi chú: mũi tên > chữ trên thân ống > chữ cạnh đầu ống, lan truyền thẳng / qua cút / sang nhánh tê, dừng ở côn. D·· = ống PPR (đường kính ngoài), DN·· = ống thép. Cút, tê, côn theo Routing Preferences; van tại block van; trục đứng chọn tay (khoanh vùng, cao độ, lên / xuống) + cút chân trục.";
 
         public const string DrainTooltip = "[HDTOOL] Dựng hệ thống thoát nước (phân SP, thải WP, mưa RWP, thông hơi VP) từ CAD Link theo layer (nét đơn = tim ống), size theo ghi chú. Mỗi cụm: chỉ điểm cao nhất + nhập cao độ đáy ống, chỉ điểm cuối; hướng chảy tự suy, sai thì đảo cục bộ. Độ dốc chung, sửa từng đoạn. Đầu thoát: ống đứng tim đúng đầu ống CAD, nối 2 chếch 45° + bù 50mm; Thoát sàn nối xi phông. VP dựng phẳng.";
-        public const string StairTooltip = "[HTOOL ART] Dựng cầu thang bộ nhiều tầng: nhập mặt bậc, cao bậc và chiếu nghỉ, bấm 3 điểm trên mặt bằng. Số bậc tự chia theo cao từng tầng, đầu vế trùng sàn mọi tầng, đặt được theo góc xiên. Cảnh báo khi bậc cao, bậc hẹp, thiếu chỗ.";
+        public const string StairTooltip = "[HTOOL ART] Dựng cầu thang bộ nhiều tầng: nhập bề rộng vế và mặt bậc, vẽ 1 đường theo hướng lên, vẽ hoặc pick line chiếu nghỉ. Số bậc tự chia theo cao từng tầng, đầu vế trùng sàn mọi tầng, đặt được theo góc xiên. Cảnh báo khi bậc cao, bậc hẹp, thiếu chỗ.";
         public const string GlassWallTooltip = "[HTOOL ART] Dựng cửa kính Mullion bằng Curtain Wall: nhập chiều dài, chiều cao, khoảng chia đố đứng / đố ngang (khoảng cách, số ô đều hoặc danh sách vị trí; bấm vào số kích thước trên mặt đứng để nhập). Bấm vào ô để đặt cửa 1 cánh / 2 cánh có sẵn trong dự án (bấm phải: đổi loại, gộp 2 ô). Đặt bằng Pick 2 điểm trên mặt bằng hoặc chọn tường có sẵn (khoét vào tường).";
         public const string OpeningTooltip = "[HDTOOL] Mở lỗ xuyên tường / dầm: quét ống gió, ống nước, máng cáp, nhập độ hở mỗi bên, tool tự tìm chỗ xuyên và cắt lỗ. Cấu kiện trong file link: đặt khối lỗ chờ hoặc cắt thật vào file link.";
 
         public const string ViewShotTooltip = "[HDTOOL] Chụp khung nhìn đang mở ra ảnh Full HD / 2K / 4K sắc nét, quét riêng được vị trí cần chú ý. Chụp ở view 3D thì render được: có nắng, bóng đổ, phản xạ. Lưu PNG / JPG hoặc chép dán thẳng.";
         public const string GridHeadTooltip = "[HDTOOL] Chỉnh to / nhỏ đầu trục (vòng tròn tên lưới trục) riêng cho từng view, các view và sheet khác giữ nguyên. Cỡ tính theo mm trên giấy in.";
+
+        /// <summary>Cập Nhật Tool áp cho cả tab HTOOL ART: thiếu tab, nhóm hay nút nào thì thêm nút đó, không cần mở lại Revit.</summary>
+        private static void EnsureArtDynamic(UIApplication uiapp, List<RibbonPanel> main)
+        {
+            try
+            {
+                string asm = null;
+                if (main != null) foreach (RibbonPanel p in main) foreach (RibbonItem it in p.GetItems())
+                {
+                    PushButton b = it as PushButton;
+                    if (asm == null && b != null && !string.IsNullOrEmpty(b.AssemblyName) && System.IO.File.Exists(b.AssemblyName)) asm = b.AssemblyName;
+                }
+                if (asm == null) return;
+                try { uiapp.CreateRibbonTab(TabArt); } catch { } // đã có tab thì Revit báo lỗi, bỏ qua
+                EnsureArtButton(uiapp, asm, PanelArtCuaKinh, "cmdHDToolGlassWall", "Dựng Cửa Kính\nMullion", "HDTool.GlassWallCommand", GlassWallTooltip, "glasswall");
+                EnsureArtButton(uiapp, asm, PanelArtCauThang, "cmdHDToolStair", "Dựng Cầu Thang\nBộ", "HDTool.StairCommand", StairTooltip, "stair");
+            }
+            catch (Exception ex) { HDToolWeb.Log("Thêm nút tab HTOOL ART lỗi: " + ex); }
+        }
+        private static void EnsureArtButton(UIApplication uiapp, string asm, string panel, string name, string text, string command, string tip, string icon)
+        {
+            RibbonPanel p = null;
+            foreach (RibbonPanel x in uiapp.GetRibbonPanels(TabArt))
+            {
+                if (x.Name == panel) p = x;
+                foreach (RibbonItem it in x.GetItems()) if (it.Name == name) return;
+            }
+            string cls = HDToolHotSlots.ResolveClass(command);
+            if (cls == null) { HDToolWeb.Log("Hết ô nút trống cho " + command + ", cần mở lại Revit."); return; }
+            AddBtn(p ?? uiapp.CreateRibbonPanel(TabArt, panel), name, text, asm, cls, tip, icon);
+        }
 
         /// <summary>Nút mới có sau Cập Nhật Tool: gắn vào Panel của nó (Ribbon theo đầu mục) mà không cần mở lại Revit.</summary>
         private static void EnsureButtonDynamic(List<RibbonPanel> panels, string panel, string name, string text, string command, string tip, string icon)

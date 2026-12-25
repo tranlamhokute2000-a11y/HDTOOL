@@ -11,7 +11,7 @@ if ($e) { $e | Select-Object -First 25 | ForEach-Object { $_.Line }; exit 1 }
 $e = & "$fw\csc.exe" /nologo /utf8output /optimize+ /target:winexe /platform:x64 "/out:$exe" "/r:$dll" $ref (Join-Path $PSScriptRoot "KiemTraChupAnh.cs") (Join-Path $PSScriptRoot "CanhMau.cs") | Select-String ": error "
 if ($e) { $e | Select-Object -First 25 | ForEach-Object { $_.Line }; exit 1 }
 $env:HDTOOL_MEM_DIR = Join-Path $work "mem_chupanh"; $env:PATH = "$rv;$env:PATH"
-Remove-Item "$out\*.txt", "$out\*.png", "$env:HDTOOL_MEM_DIR\ViewShot.txt" -ErrorAction SilentlyContinue
+Remove-Item "$out\*.txt", "$out\*.png", "$env:HDTOOL_MEM_DIR\ViewShot.txt", "$env:HDTOOL_MEM_DIR\KhoAnh" -Recurse -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot "..\ChayAn.ps1"); $p = Start-An $exe ('"' + $out + '"'); $p.WaitForExit()
 Get-ChildItem $out\*.txt | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
 Write-Host "Sai: $($p.ExitCode) - anh o $out"

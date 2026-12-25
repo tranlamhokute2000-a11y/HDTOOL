@@ -38,12 +38,18 @@ namespace HDTool
         }
         public static readonly int[] Widths = { 1920, 2560, 3840 };
         public static ViewShotOptions Options() { return new ViewShotOptions { W = Widths[MemInt("RES", 0, 2)], Hide = Mem("HIDE", "1") != "0", Shaded = MemInt("STYLE", 0, 1) == 1 }; }
-        /// <summary>Tên ảnh kế tiếp: giữ phần chữ của ảnh gần nhất, số tăng dần.</summary>
-        public static string NextName()
+        /// <summary>Đặt tên ảnh vừa chụp, làm ảnh nhỏ, cất vào kho của dự án.</summary>
+        public static void Add(ViewShot s)
         {
-            string b = Shots.Count > 0 ? Shots[Shots.Count - 1].Name : "Vị trí cần chú ý"; b = b.TrimEnd().TrimEnd("0123456789".ToCharArray()).TrimEnd(); if (b.Length == 0) b = "Ảnh";
-            int n = Shots.Count + 1; while (Shots.Any(x => x.Name == b + " " + n.ToString("00"))) n++;
-            return b + " " + n.ToString("00");
+            ViewShotProject p = ViewShotLib.Find(s.Prj.Length > 0 ? s.Prj : ViewShotLib.Unsaved, s.Guid, false); s.Name = NextName(p == null ? new List<ViewShot>() : p.L);
+            s.Thumb = ViewShotThumb.Make(s.Shot); Shots.Add(s); ViewShotLib.Add(s);
+        }
+        /// <summary>Tên ảnh kế tiếp: giữ phần chữ của ảnh mới nhất (đứng đầu), số tăng dần.</summary>
+        public static string NextName(List<ViewShot> l)
+        {
+            string b = l.Count > 0 ? l[0].Name : "Vị trí cần chú ý"; b = b.TrimEnd().TrimEnd("0123456789".ToCharArray()).TrimEnd(); if (b.Length == 0) b = "Ảnh";
+            int n = 0, k; foreach (ViewShot x in l) if (x.Name.StartsWith(b + " ") && int.TryParse(x.Name.Substring(b.Length + 1), out k) && k > n && k < 100000) n = k;
+            return b + " " + (n + 1).ToString("00");
         }
         /// <summary>Thư mục lưu: cạnh file Revit, chưa lưu file hoặc file trên mây thì vào Documents.</summary>
         public static string Folder(ViewShot s)

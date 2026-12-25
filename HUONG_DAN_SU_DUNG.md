@@ -244,19 +244,23 @@ Mở bằng tab Ribbon **HTOOL ART > Cửa & Vách Kính > Dựng Cửa Kính Mu
 
 Lựa chọn và các ô cửa được nhớ cho lần mở sau.
 
-## Dựng cầu thang bộ (Version 199)
+## Dựng cầu thang bộ (Version 205)
 
-Mở bằng tab Ribbon **HTOOL ART > Cầu Thang > Dựng Cầu Thang Bộ** hoặc trong Menu HDTOOL. Nút trên Ribbon chỉ hiện sau khi mở lại Revit.
+Mở bằng tab Ribbon **HTOOL ART > Cầu Thang > Dựng Cầu Thang Bộ** hoặc trong Menu HDTOOL.
 
-1. **Khoảng bậc**: nhập mặt bậc và cao bậc lớn nhất. Tool tự chia số bậc theo cao từng tầng, cao bậc thật không vượt số đã nhập.
-2. **Chiếu nghỉ**: nhập chiều sâu, hoặc tích **Kéo chiếu nghỉ tới hết lồng thang**.
-3. **Bảng tầng**: tích các Level thang dừng. Mỗi cặp Level liền nhau là một tầng, cao khác nhau vẫn tự khớp. Chọn dòng để sửa riêng số bậc hoặc số vế của tầng đó.
-4. **Vị trí đặt**: mở mặt bằng, bấm **Bấm 3 điểm trên mặt bằng**: góc mép sàn chỗ bậc đầu tiên, cuối lồng thang theo hướng đi lên, cạnh bên kia lồng thang. Lồng thang xiên góc cũng bấm như vậy.
-5. **Đổi bên vế đầu**, **Đổi đầu thang** nếu thang quay chưa đúng ý. Xem lại ở Mặt bằng, Mặt cắt, 3D.
-6. Cột **Ghi chú** báo bậc cao, bậc hẹp, thiếu chỗ. Dòng đỏ là chưa dựng được, dòng cam là cảnh báo.
-7. Bấm **Dựng cầu thang**. Bấm lần nữa khi chưa đổi vị trí thì tool hỏi rồi thay thang cũ bằng bản mới.
+1. **Kích thước thang**: nhập bề rộng 1 vế, mặt bậc, cao bậc lớn nhất, khe giữa 2 vế. Tool tự chia số bậc theo cao từng tầng, cao bậc thật không vượt số đã nhập.
+2. **Hướng lên**: mở mặt bằng, bấm **Vẽ 1 đường theo hướng lên**. Điểm 1 ở giữa bậc đầu tiên (chân mũi tên), điểm 2 theo chiều mũi tên. Đường dài hay ngắn đều được. Lệch dưới 3 độ so với tường hoặc lưới trục thì tool tự nắn thẳng. Trên bản vẽ có **mũi tên cam** chạy theo chuột, ghi góc và báo khi đã nắn.
+3. **Trái / Phải**: chọn bên rẽ khi lên tới chiếu nghỉ.
+4. **Chiếu nghỉ**: bấm **Vẽ line** (2 điểm) hoặc **Pick line** (nét CAD, line, cạnh tường) để lấy mép ngoài, chiếu nghỉ tự kéo tới line ở mọi tầng. Chưa có line thì dùng ô **Chiều sâu**. **Bỏ line** để quay lại chiều sâu. Chỉ nhận line thẳng; thang thẳng thì luôn nhập chiều sâu.
+5. **Bảng tầng**: tích các Level thang dừng. Mỗi cặp Level liền nhau là một tầng, cao khác nhau vẫn tự khớp. Chọn dòng để sửa riêng số bậc hoặc số vế của tầng đó.
+6. Cột **Ghi chú** báo bậc cao, bậc hẹp, line chiếu nghỉ quá gần. Dòng đỏ là chưa dựng được, dòng cam là cảnh báo.
+7. Bấm **Dựng cầu thang**. Bấm lần nữa khi chưa vẽ lại hướng lên thì tool hỏi rồi thay thang cũ bằng bản mới.
 
-**Tùy chọn thêm** có bề rộng vế, khe giữa 2 vế, bề dày, loại thang, lan can, khoét sàn, mũi tên hướng lên. Khoét sàn mặc định tắt. Muốn bỏ thang vừa dựng: bấm **Chọn thang vừa dựng** rồi xóa.
+**Nét nổi trên bản vẽ**: vẽ xong, mũi tên cam (hướng lên), nét xanh (mép chiếu nghỉ) và khung thang nét mảnh vẫn hiện trên mặt bằng để kiểm tra trước khi dựng. Đây chỉ là hình phủ, không ghi vào dự án, vẫn zoom / bấm chọn bình thường. Dựng xong hoặc đóng cửa sổ thì tự mất.
+
+**Hình minh họa**: mỗi thông số có mũi tên chỉ đúng chỗ đo. Gõ ô nào thì chỗ đó sáng lên; bấm vào ghi chú để nhảy tới ô nhập. Khung **Chi tiết bậc thang** phóng to bậc và đổi theo số đang gõ. Thước **Độ dễ đi** nằm trong khoảng xanh (600 đến 650) là dễ đi.
+
+**Tùy chọn thêm** có bề dày, loại thang, lan can, khoét sàn, mũi tên hướng lên. Khoét sàn mặc định tắt. Muốn bỏ thang vừa dựng: bấm **Chọn thang vừa dựng** rồi xóa.
 
 ## Nhóm Dựng Từ CAD, giao diện mới (Version 197)
 
@@ -295,6 +299,8 @@ Mở như cũ: hai nút ở Ribbon **Cơ Điện** hoặc trong Menu. Hai cửa 
 ## Cập Nhật Tool, giao diện mới (Version 195)
 
 Mở bằng nút **Cập Nhật Tool** ở Ribbon **Hệ Thống** hoặc trong Menu.
+
+Từ Version 201, một lần cập nhật áp cho cả tab **HDTOOL** và **HTOOL ART**: nút mới ở HTOOL ART tự hiện, không cần tắt Revit. Riêng lần đầu lên từ bản cũ, nếu chưa thấy nút thì bấm **Cập Nhật Tool** thêm một lần.
 
 1. Dòng trên cùng cho biết đang chạy Version nào, đã là bản mới nhất chưa.
 2. **File cập nhật** tự tìm bản mới nhất trên máy. Muốn dùng file khác thì bấm **Chọn file**, rồi bấm **Cập nhật**. Không cần tắt Revit.
@@ -337,7 +343,20 @@ Nút **Chụp Ảnh Khung Nhìn** ở Ribbon **Trình Bày Bản Vẽ**.
 - Độ phân giải Full HD, 2K, 4K: đổi xong áp dụng cho lần chụp sau.
 - Render chỉ dùng cho view 3D. Mặt bằng, mặt cắt chỉ chụp được. View phối cảnh thì chụp trọn khung camera, không quét vùng.
 - Render trong HDTOOL lấy vật liệu theo màu, chưa có vân ảnh. Cần vân thật thì chọn **Mở hộp Render của Revit**.
-- Ảnh lưu vào thư mục `Ảnh HDTOOL` cạnh file Revit, đổi được. Ảnh chưa lưu sẽ mất khi tắt Revit.
+- **Lưu ảnh** là chép thêm một bản ra thư mục `Ảnh HDTOOL` cạnh file Revit, đổi được.
+
+### Kho ảnh theo dự án (Version 200)
+
+Ảnh chụp và ảnh render tự lưu vào kho, tắt Revit vẫn còn. Mở cửa sổ ảnh lên là thấy lại ảnh của dự án đang mở, mới nhất đứng đầu.
+
+1. Đổi dự án ở ô **Dự án** phía trên dải ảnh.
+2. Bấm **Kho ảnh** trên thanh tiêu đề để xem cả kho theo ngày, tìm theo tên, lọc đã render hoặc chưa render.
+3. Chọn nhiều ảnh bằng Shift, Ctrl, Ctrl + A rồi bấm **Lưu ra thư mục** (ảnh đã render thì lưu bản render) hoặc **Xóa**. Bấm đúp để mở ảnh.
+
+- Kho nằm ở `Documents\HDTOOL\Kho ảnh`, mỗi file Revit một thư mục. Kho ở trên máy đang dùng, không tự sang máy khác.
+- Đổi tên file Revit thì ảnh mới vào thư mục mới, ảnh cũ vẫn xem được trong kho.
+- Ảnh đã xóa nằm trong Thùng rác Windows.
+- Render lại ảnh cũ được khi dự án đó đang mở. Góc nhìn theo lúc chụp, mô hình theo hiện tại.
 
 ## Cỡ đầu trục riêng từng view (Version 188)
 

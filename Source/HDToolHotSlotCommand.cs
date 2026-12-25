@@ -14,7 +14,7 @@ namespace HDTool
     /// </summary>
     public static class HDToolHotSlots
     {
-        public const int Count = 5;
+        public const int Count = 12;
 
         /// <summary>HDTOOL.dll do Revit nạp lúc khởi động (nạp từ file, có Location).</summary>
         public static Assembly StartupAssembly()
@@ -62,4 +62,11 @@ namespace HDTool
     [Transaction(TransactionMode.Manual)] public class HDToolHotSlot3Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(3, d, ref m, e); } }
     [Transaction(TransactionMode.Manual)] public class HDToolHotSlot4Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(4, d, ref m, e); } }
     [Transaction(TransactionMode.Manual)] public class HDToolHotSlot5Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(5, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot6Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(6, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot7Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(7, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot8Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(8, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot9Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(9, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot10Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(10, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot11Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(11, d, ref m, e); } }
+    [Transaction(TransactionMode.Manual)] public class HDToolHotSlot12Command : IExternalCommand { public Result Execute(ExternalCommandData d, ref string m, ElementSet e) { return HDToolHotSlots.Run(12, d, ref m, e); } }
 }

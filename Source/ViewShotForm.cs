@@ -43,7 +43,7 @@ namespace HDTool
             TextRenderer.DrawText(g, S.Name, HDToolTheme.Caption, new Rectangle(4, ih + 2, Width - 10, th), HDToolTheme.Text, TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter);
             using (Pen p = new Pen(On ? HDToolTheme.Accent : HDToolTheme.Line, 2)) g.DrawRectangle(p, 1, 1, Width - 2, Height - 2);
         }
-        public static Bitmap Make(Bitmap b) { Bitmap o = new Bitmap(320, 180); using (Graphics g = Graphics.FromImage(o)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(b, 0, 0, 320, 180); } return o; }
+        public static Bitmap Make(Bitmap b) { Bitmap o = new Bitmap(480, 270); using (Graphics g = Graphics.FromImage(o)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(b, 0, 0, 480, 270); } return o; }
     }
 
     /// <summary>Chụp Ảnh Khung Nhìn: xem ảnh đã chụp, render, lưu, chép. Modeless, ESC để đóng.</summary>
@@ -59,7 +59,7 @@ namespace HDTool
         /// <summary>Mở cửa sổ ảnh, s != null thì thêm ảnh vừa chụp vào danh sách.</summary>
         public static void Open(ViewShot s)
         {
-            if (s != null) { s.Name = ViewShotStore.NextName(); s.Thumb = ViewShotThumb.Make(s.Shot); ViewShotStore.Shots.Add(s); }
+            if (s != null) { ViewShotStore.Add(s); }
             if (_one == null || _one.IsDisposed) { _one = new ViewShotForm(); _one.FormClosed += (a, b) => { _one = null; }; }
             if (s != null || _one._cur == null) _one.Pick(s ?? ViewShotStore.Shots.LastOrDefault()); else _one.Fill();
             HDToolModelessHost.ShowModeless(_one, ViewShotStore.Main);
@@ -189,7 +189,7 @@ namespace HDTool
             foreach (ViewShot s in l) { ViewShotThumb t = new ViewShotThumb(s); t.On = s == _cur; t.Size = new Size(tw, h); t.Margin = new Padding(0, 0, 10, 0); ViewShot x = s; t.Click += (a, b) => Pick(x); strip.Controls.Add(t); if (t.On) on = t; }
             strip.ResumeLayout(true); if (on != null) strip.ScrollControlIntoView(on); lblCnt.Text = l.Count + " ảnh"; ShowPic();
         }
-        private Bitmap Shown_() { return _cur == null ? null : _tabRen && _cur.Render != null ? _cur.Render : _cur.Shot; }
+        private Bitmap Shown_() { if (_cur != null && _cur.Shot == null) _cur.Shot = ViewShotLib.Read(_cur, false); if (_cur != null && _cur.Render == null && _cur.HasRender) _cur.Render = ViewShotLib.Read(_cur, true); return _cur == null ? null : _tabRen && _cur.Render != null ? _cur.Render : _cur.Shot; }
         private Bitmap _live;
         private void ShowPic()
         {
@@ -199,7 +199,7 @@ namespace HDTool
         private void Drop()
         {
             if (_cur == null || _rtOf == _cur) return; List<ViewShot> l = ViewShotStore.Shots; int i = l.IndexOf(_cur); ViewShot d = _cur; l.Remove(d); if (_sceneOf == d) { _scene = null; _sceneOf = null; }
-            Pick(l.Count == 0 ? null : l[Math.Min(i, l.Count - 1)]); foreach (Bitmap b in new Bitmap[] { d.Shot, d.Render, d.Thumb }) if (b != null) b.Dispose();
+            Pick(l.Count == 0 ? null : l[Math.Min(i, l.Count - 1)]); foreach (Bitmap b in new Bitmap[] { d.Shot, d.Render, d.Thumb }) if (b != null) b.Dispose(); d.Shot = d.Render = d.Thumb = null;   // file vẫn còn trong kho
         }
         private void SavePic()
         {
@@ -248,7 +248,7 @@ namespace HDTool
                 Ui(() =>
                 {
                     double sec = (DateTime.Now - _t0).TotalSeconds; bool full = !rt.Stopped; End();
-                    if (b != null) { s.Render = b; s.Thumb = ViewShotThumb.Make(b); if (_cur == s) _tabRen = true; Fill(); SetStatus((full ? "Render xong sau " : "Đã dừng sau ") + sec.ToString("0") + " giây. Bấm Lưu Ảnh hoặc Chép Ảnh.", false); }
+                    if (b != null) { s.Render = b; s.Thumb = ViewShotThumb.Make(b); ViewShotLib.SaveRender(s); if (_cur == s) _tabRen = true; Fill(); SetStatus((full ? "Render xong sau " : "Đã dừng sau ") + sec.ToString("0") + " giây. Bấm Lưu Ảnh hoặc Chép Ảnh.", false); }
                     else { ShowPic(); SetStatus(ex != null ? "Render lỗi: " + ex.Message : "Đã dừng render.", ex != null); }
                 });
             };

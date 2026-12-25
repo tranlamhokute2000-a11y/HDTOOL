@@ -21,6 +21,9 @@ namespace HDTool
         /// <summary>null = không render được, lý do ở Why.</summary>
         public RtCamera Cam; public string Why = ""; public List<RtClip> Clips = new List<RtClip>();
         public bool Is3D;
+        // Kho ảnh (ViewShotLib): dự án, mã ảnh, đã ghi ra đĩa chưa
+        public string Prj = "", Guid = "", ViewUid = "", Id = ""; public ViewShotProject P; public DateTime Time = DateTime.Now; public int W, H;
+        public bool HasRender; public volatile bool ShotOk, RenderOk, Deleted;
         public Bitmap Best { get { return Render ?? Shot; } }
     }
 
@@ -124,6 +127,7 @@ namespace HDTool
         {
             Document doc = u.Document; View v = u.ActiveGraphicalView; UIView ui = FindUi(u, v); View3D v3 = v as View3D; bool persp = v3 != null && v3.IsPerspective;
             ViewShot s = new ViewShot { Doc = doc, ViewId = v.Id, ViewName = v.Name, Is3D = v3 != null, DocPath = doc.PathName ?? "", DocTitle = doc.Title ?? "" };
+            s.ViewUid = v.UniqueId ?? ""; try { ViewShotDoc w = ViewShotLib.Who(doc); s.Prj = w.Name; s.Guid = w.Guid; } catch { s.Prj = s.DocTitle; }
             if (persp) { s.Cam = CameraOf(doc, v3, o); if (s.Cam == null) s.Why = "Không đọc được góc máy của view phối cảnh này."; }
             string dir = Path.Combine(Path.GetTempPath(), "HDTOOL_Shot_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
             try
@@ -208,10 +212,13 @@ namespace HDTool
             try { if (!persp && v.CropBoxActive) l.Add(Box(v.CropBox, true)); } catch { }
         }
 
+        /// <summary>View 3D của ảnh. Ảnh lấy từ kho chỉ có UniqueId.</summary>
+        private static View3D ViewOf(ViewShot s) { return (s.ViewUid.Length > 0 ? s.Doc.GetElement(s.ViewUid) : s.ViewId == null ? null : s.Doc.GetElement(s.ViewId)) as View3D; }
+
         /// <summary>Lấy hình của view 3D thành tam giác + màu để render. Phải gọi trong API context.</summary>
         public static RtScene Scene(ViewShot s, out string log)
         {
-            View3D v = s.Doc.GetElement(s.ViewId) as View3D; if (v == null) throw new Exception("View 3D của ảnh này không còn trong dự án.");
+            View3D v = ViewOf(s); if (v == null) throw new Exception("View 3D của ảnh này không còn trong dự án.");
             SceneContext c = new SceneContext(s.Doc, v, s); System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew();
             using (CustomExporter e = new CustomExporter(s.Doc, c)) { e.IncludeGeometricObjects = false; e.ShouldStopOnError = false; e.Export(v); }
             log = "View: " + s.ViewName + "\r\nTam giác: " + c.S.Count + (c.S.Full ? " (đã đầy, bỏ bớt)" : "") + "\r\nĐối tượng: " + c.Elements + ", bỏ qua ngoài khung: " + c.Skipped + "\r\nLấy hình: " + w.ElapsedMilliseconds + " ms\r\nẢnh gốc: " + s.Note + (c.Err.Length > 0 ? "\r\nLỗi: " + c.Err : "");
@@ -223,7 +230,7 @@ namespace HDTool
         public static string OpenRevitRender(UIApplication app, ViewShot s)
         {
             UIDocument u = app.ActiveUIDocument; if (u == null || !u.Document.Equals(s.Doc)) return "Hãy chuyển về đúng dự án của ảnh này rồi bấm lại.";
-            View v = s.Doc.GetElement(s.ViewId) as View3D; if (v == null) return "View 3D của ảnh này không còn trong dự án.";
+            View v = ViewOf(s); if (v == null) return "View 3D của ảnh này không còn trong dự án.";
             if (u.ActiveView.Id != v.Id) u.ActiveView = v;
             RevitCommandId id = RevitCommandId.LookupPostableCommandId(PostableCommand.Render); if (id == null || !app.CanPostCommand(id)) return "Revit đang bận hoặc bản cài không có chức năng Render.";
             app.PostCommand(id); return null;

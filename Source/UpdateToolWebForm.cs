@@ -70,6 +70,7 @@ namespace HDTool
         public static void Open(UIApplication app, IntPtr hwnd, string note)
         {
             HDToolModelessHost.EnsureInitialized();
+            if (note != null) AddNewButtons(app); // vừa nạp bản mới: chạy bằng mã mới nên biết hết nút mới
             if (_instance != null && !_instance.IsDisposed)
             {
                 UpdateToolWebForm w = _instance as UpdateToolWebForm;
@@ -82,6 +83,12 @@ namespace HDTool
             _instance = f;
             f.FormClosed += delegate { if (_instance == f) _instance = null; };
             HDToolModelessHost.ShowModeless(f, hwnd);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AddNewButtons(UIApplication app)
+        {
+            try { App.EnsureAutoCropButtonDynamic(app); } catch (Exception ex) { HDToolWeb.Log("Thêm nút mới lỗi: " + ex); }
         }
 
         protected UpdateToolWebForm(Func<Form> old) : base("updatetool", "HDTOOL - Cập Nhật Tool", new Size(760, 560), old) { }
@@ -184,7 +191,7 @@ namespace HDTool
             ToolBuild b = ToolBuild.OfFile(_path);
             string msg = b.Error;
             if (msg != null || !ToolHotReloadManager.ReloadAssembly(_path, out msg)) { Send(); Say(System.Text.RegularExpressions.Regex.Replace(msg, @"\s*[\r\n]+\s*", " "), true); return; }
-            msg = "Đã nạp " + (b.Version == "" ? "bản build " + Time(b.Built) : "Version " + b.Version) + ". Không cần tắt Revit.";
+            msg = "Đã nạp " + (b.Version == "" ? "bản build " + Time(b.Built) : "Version " + b.Version) + " cho cả tab HDTOOL và HTOOL ART. Không cần tắt Revit.";
             Send(); Say(msg, false);
             AfterLoad(msg);
         }

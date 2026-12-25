@@ -100,16 +100,16 @@ html{background:#C9D0DB}body{width:1400px;max-width:100%;height:calc(100% - 152p
 </style></head><body>
 <!--stair.html-->
 <header data-nhom="Kiến Trúc" data-ten="Dựng Cầu Thang Bộ"></header><div class="prog"><i></i></div>
-<div class="bar"><div class="seg" id="kind" role="group" aria-label="Dạng thang"><button data-v="0">2 vế đổi chiều</button><button data-v="1">Thẳng, chiếu nghỉ giữa</button></div><button class="btn" id="fy" title="Vế đầu chuyển sang bên kia lồng thang">Đổi bên vế đầu</button><button class="btn" id="fx" title="Bậc đầu tiên chuyển sang đầu kia lồng thang">Đổi đầu thang</button><i class="sp"></i><div class="seg" id="dim" role="group" aria-label="Cách nhìn"><button data-v="0">Tổng hợp</button><button data-v="1">Mặt bằng</button><button data-v="2">Mặt cắt</button><button data-v="3">3D</button></div></div>
-<div class="wrap"><aside class="ins"><h3>Khoảng bậc, mm</h3><div class="g2"><label>Mặt bậc<input class="in" id="b" inputmode="decimal"></label><label>Cao bậc lớn nhất<input class="in" id="h" inputmode="decimal"></label></div><p id="bh"></p>
-<h3>Chiếu nghỉ, mm</h3><label class="g1 z">Chiều sâu<input class="in" id="d" inputmode="decimal"></label><label class="o" id="fullO"><input type="checkbox" id="full"> Kéo chiếu nghỉ tới hết lồng thang</label>
-<h3>Vị trí đặt</h3><button class="btn wd" id="pick">Bấm 3 điểm trên mặt bằng</button><p id="pos"></p>
+<div class="bar"><div class="seg" id="kind" role="group" aria-label="Dạng thang"><button data-v="0">2 vế đổi chiều</button><button data-v="1">Thẳng, chiếu nghỉ giữa</button></div><i class="sp"></i><div class="seg" id="dim" role="group" aria-label="Cách nhìn"><button data-v="0">Tổng hợp</button><button data-v="1">Mặt bằng</button><button data-v="2">Mặt cắt</button><button data-v="3">3D</button></div></div>
+<div class="wrap"><aside class="ins"><h3>Kích thước thang, mm</h3><div class="g2"><label>Bề rộng vế thang<input class="in" id="w" inputmode="decimal"></label><label>Mặt bậc<input class="in" id="b" inputmode="decimal"></label><label title="Số bậc tự chia theo cao tầng, cao bậc thật không vượt số này">Cao bậc lớn nhất<input class="in" id="h" inputmode="decimal"></label><label id="gapO">Khe giữa 2 vế<input class="in" id="gap" inputmode="decimal"></label></div><div id="bh" title="Mặt bậc + 2 lần cao bậc. Dễ đi khi từ 600 đến 650 mm"><span>Độ dễ đi</span><i><u></u><b></b></i><em></em></div>
+<h3>Vị trí và hướng lên</h3><button class="btn wd" id="pick">Vẽ 1 đường theo hướng lên</button><div class="kv" id="pos"></div><div id="sideO"><span>Tới chiếu nghỉ thì rẽ</span><div class="seg" id="side" role="group" aria-label="Lên tới chiếu nghỉ thì rẽ"><button data-v="0">Trái</button><button data-v="1">Phải</button></div></div>
+<h3>Chiếu nghỉ</h3><div id="lnO"><div class="g2"><button class="btn" id="lve">Vẽ line</button><button class="btn" id="lpick">Pick line</button></div><div class="kv" id="lnt"></div><button class="btn wd" id="lbo" hidden>Bỏ line, dùng chiều sâu</button></div><label class="g1 ro" id="dO"><span id="dt"></span><input class="in" id="d" inputmode="decimal"></label>
 <details id="more"><summary>Tùy chọn thêm</summary>
-<h3>Vế thang, mm</h3><div class="g2"><label>Bề rộng vế<input class="in" id="w" inputmode="decimal"></label><label id="gapO">Khe giữa 2 vế<input class="in" id="gap" inputmode="decimal"></label><label>Dày bản thang<input class="in" id="t" inputmode="decimal"></label><label>Dày chiếu nghỉ<input class="in" id="tl" inputmode="decimal"></label></div><label class="g1">Lệch so với Level<input class="in" id="off" inputmode="decimal"></label><label class="o"><input type="checkbox" id="eq"> Các vế trong tầng bằng số bậc</label>
+<h3>Bản thang, mm</h3><div class="g2"><label>Dày bản thang<input class="in" id="t" inputmode="decimal"></label><label>Dày chiếu nghỉ<input class="in" id="tl" inputmode="decimal"></label></div><label class="g1">Lệch so với Level<input class="in" id="off" inputmode="decimal"></label><label class="o"><input type="checkbox" id="eq"> Các vế trong tầng bằng số bậc</label>
 <h3>Loại trong dự án</h3><label class="g1 z">Cầu thang<select class="in" id="type"></select></label><label class="g1">Lan can<select class="in" id="rail"></select></label><label class="g1">Vị trí lan can<select class="in" id="rs"><option value="0">Không làm lan can</option><option value="1">Cạnh trong, phía khe giữa</option><option value="2">Cả hai cạnh</option></select></label>
-<h3>Làm kèm</h3><label class="o"><input type="checkbox" id="hole"> Khoét sàn các tầng theo lồng thang</label><label class="o"><input type="checkbox" id="arrow"> Mũi tên hướng lên trên mặt bằng</label>
+<h3>Làm kèm</h3><label class="o"><input type="checkbox" id="hole"> Khoét sàn các tầng theo khung thang</label><label class="o"><input type="checkbox" id="arrow"> Mũi tên hướng lên trên mặt bằng</label>
 <h3>Ngưỡng cảnh báo</h3><div class="g2"><label>Cao bậc quá, mm<input class="in" id="mh" inputmode="decimal"></label><label>Mặt bậc dưới, mm<input class="in" id="mb" inputmode="decimal"></label><label>Bậc mỗi vế quá<input class="in" id="mn" inputmode="numeric"></label></div></details></aside>
-<main class="mid" id="mid"><div class="dw" id="wp"><svg id="pl" xmlns="http://www.w3.org/2000/svg" aria-label="Mặt bằng thang"></svg></div><div class="dw" id="ws"><svg id="se" xmlns="http://www.w3.org/2000/svg" aria-label="Mặt cắt thang qua các tầng"></svg></div><div class="v3" id="v3" hidden><canvas id="cv"></canvas><span class="hint">Kéo chuột để xoay, lăn để phóng, chuột phải để dời, nhấp đúp để về ban đầu. Màu vàng nhạt là sàn, dầm có sẵn (minh họa).</span></div>
+<main class="mid" id="mid"><div class="dw" id="wp"><svg id="pl" xmlns="http://www.w3.org/2000/svg" aria-label="Mặt bằng thang"></svg></div><div id="rgt"><div class="dw" id="ws"><svg id="se" xmlns="http://www.w3.org/2000/svg" aria-label="Mặt cắt thang qua các tầng"></svg></div><div class="dw" id="wc"><svg id="ct" xmlns="http://www.w3.org/2000/svg" aria-label="Chi tiết bậc thang phóng to"></svg></div></div><div class="v3" id="v3" hidden><canvas id="cv"></canvas><span class="hint">Kéo chuột để xoay, lăn để phóng, chuột phải để dời, nhấp đúp để về ban đầu. Màu vàng nhạt là sàn, dầm có sẵn (minh họa).</span></div>
 <div class="tlb" id="tlb"><span id="dc"></span><label>Số bậc<input class="in" id="fn" inputmode="numeric" placeholder="Tự chia"></label><label>Chia vế<select class="in" id="ff"></select></label><button class="btn" id="auto">Về tự chia</button></div>
 <div class="scroll" id="sc" tabindex="0"><table id="tbl"><thead><tr><th class="ck"><input type="checkbox" id="ha" aria-label="Tích tất cả"></th><th>Level thang dừng</th><th class="n">Cao tầng</th><th class="n">Số bậc</th><th class="n">Cao bậc</th><th>Chia vế</th><th class="n">Chiếu nghỉ</th><th style="width:24%">Ghi chú</th></tr></thead><tbody id="tb"></tbody></table></div></main></div>
 <footer class="foot2"><div class="st"><div id="tot"></div><div id="st" aria-live="polite"></div></div><button class="btn big" id="selb" disabled>Chọn thang vừa dựng</button><button class="btn pri big" id="go">Dựng cầu thang</button></footer>
@@ -117,9 +117,10 @@ html{background:#C9D0DB}body{width:1400px;max-width:100%;height:calc(100% - 152p
 [hidden]{display:none!important}.bar .sp{flex:1}.wrap{flex:1;min-height:0;display:grid;grid-template-columns:286px minmax(0,1fr)}.mid{display:flex;flex-direction:column;min-width:0;min-height:0}
 .ins{background:var(--surface2);border-right:1px solid var(--line);overflow:auto;padding:14px 16px}.ins h3{font-size:14px;margin:20px 0 8px}.ins h3:first-child{margin-top:0}.ins p{margin:6px 0 0;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.g2 label,.g1{color:var(--text2)}.g1{display:block;margin-top:10px}.g1.z{margin-top:0}.in{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}.ins .in{display:block;width:100%;margin-top:4px;text-overflow:ellipsis}select.in option{background:var(--surface);color:var(--text)}.in.er{border-color:var(--err)}.wd{width:100%}
+.g2>.btn{width:100%}#lbo{margin-top:8px}#sideO{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;color:var(--text2)}
 .o{display:flex;gap:9px;padding:3px 0;align-items:flex-start}.g1+.o,.g2+.o{margin-top:8px}.o input{margin:1px 0 0;flex:none}
 details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}summary{font-weight:600;font-size:14px;cursor:pointer;color:var(--priText)}details h3{margin-top:16px}
-.mid.m0{display:grid;grid-template:minmax(0,1fr) auto 32%/minmax(0,56fr) minmax(0,44fr);grid-template-areas:"p s" "b s" "t s"}.m0 #wp{grid-area:p}.m0 #ws{grid-area:s;border-left:1px solid var(--line)}.m0 .tlb{grid-area:b}.m0 .scroll{grid-area:t}
+.mid.m0{display:grid;grid-template:minmax(0,1fr) auto 32%/minmax(0,56fr) minmax(0,44fr);grid-template-areas:"p s" "b s" "t s"}.m0 #wp{grid-area:p}.m0 #rgt{grid-area:s;border-left:1px solid var(--line)}#rgt{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}#wc{border-top:1px solid var(--line)}.m0 #ws{flex-grow:1.3}.m2 #rgt{flex-direction:row}.m2 #ws{flex-grow:1.35}.m2 #wc{border-top:0;border-left:1px solid var(--line)}.m0 .tlb{grid-area:b}.m0 .scroll{grid-area:t}
 .m0 #tbl td,.m0 #tbl th{padding-left:6px;padding-right:6px}.m0 #tbl .ck{min-width:36px}.m0 .tlb{gap:8px;padding:9px 12px}.m0 #dc{min-width:100px}.m0 #fn{width:74px}.m0 #ff{width:142px}.m0 .tlb .in{margin-left:5px}.m0 #auto{padding:0 10px}
 .dw,.v3{flex:1 1 0;min-height:0;min-width:0;position:relative;overflow:hidden;background:var(--pp)}.dw svg,.v3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Segoe UI",sans-serif}.hint{position:absolute;left:14px;bottom:10px;color:var(--text2);font-size:12px}
 :root{--pp:#FFF;--ink:#111827;--cc:#C3CAD4;--cl:#6B7688;--bf:#EDF0F4;--bs:#7C879A;--xc:#E3E6EB;--xl:#B3BAC6;--xs:#5B6677;--rlc:#475569;--wy:#4338CA}.dark{--pp:#141B28;--ink:#F1F5F9;--cc:#566276;--cl:#A3AFC2;--bf:#263145;--bs:#8391A8;--xc:#273246;--xl:#4A586F;--xs:#8996AB;--rlc:#94A3B8;--wy:#A5B4FC}
@@ -131,11 +132,22 @@ details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}summar
 .tlb{display:flex;align-items:center;gap:8px 14px;padding:9px 14px;border-block:1px solid var(--line);flex-wrap:wrap}#dc{flex:1;min-width:130px}.tlb label{color:var(--text2);white-space:nowrap}.tlb .in{margin-left:8px}#fn{width:84px}#ff{width:160px}.mid .scroll{flex:0 0 31%;min-height:130px}
 #tbl td{font-variant-numeric:tabular-nums}#tbl .n{text-align:right}#tbl .ck{min-width:44px;padding:0 10px}#tbl .nw{white-space:nowrap}#tbl td:last-child,#tbl th:last-child{padding-left:18px;padding-right:14px}tr.off td{color:var(--text3)}td.warn{color:var(--wn)}td.er{color:var(--err)}:root{--wn:#9A4B06}.dark{--wn:#FDBA74}
 #tot{color:var(--text)}#tot.wn{color:var(--wn)}#tot.er,#st.er{color:var(--err)}#st{min-height:19px}
-@media (max-width:1240px){.mid.m0{grid-template:minmax(0,1fr) auto 27%/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"p s" "b b" "t t"}}
+@media (max-width:1240px){.m2 #rgt{flex-direction:column}.m2 #wc{border-left:0;border-top:1px solid var(--line)}.m0 #ws{display:none}.m0 #wc{border-top:0}.mid.m0{grid-template:minmax(0,1fr) auto 27%/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"p s" "b b" "t t"}}
 @media (max-width:1100px){.wrap{grid-template-columns:256px minmax(0,1fr)}.btn.big{height:36px;padding:0 13px;font-size:13px}#dc{flex-basis:100%}}
 </style>
 
+
+<style>:root{--nt:#B4460B;--ntS:#FFF3E8;--lk:#0891B2}.dark{--nt:#FDBA74;--ntS:#3A2312;--lk:#22D3EE}
+.dw .ca{cursor:pointer}.dw .ca .h0{stroke:var(--pp);stroke-width:4;opacity:.8}.dw .ca .h1{stroke:var(--nt);stroke-width:1.4}.dw .ca .h2{fill:var(--nt)}.dw .ca .lb{fill:var(--pp)}.dw .ca .k{fill:var(--text2)}.dw .ca .v{fill:var(--nt);font-weight:700}.dw .ca:hover .lb{fill:var(--ntS)}.dw .ca.on .h1{stroke-width:2.6}.dw .ca.on .lb{fill:var(--nt)}.dw .ca.on .k,.dw .ca.on .v{fill:var(--pp)}
+.dw .zn{fill:var(--nt);opacity:.2}.dw .pu .lb,.dw .zn.pu{animation:pu .6s ease-out}@keyframes pu{0%{opacity:1}35%{opacity:.45}}.dw .xt{stroke:var(--nt);stroke-width:.9;opacity:.6}.dw .ga{stroke:var(--nt);stroke-width:1.6;stroke-dasharray:5 3}.dw .gb{fill:var(--nt)}.dw .gt{fill:var(--pp)}.dw .fr{stroke:var(--line);stroke-width:1}.dw .sh{fill:color-mix(in srgb,var(--sh) 28%,var(--pp));stroke:var(--sh);stroke-width:1.4;stroke-linejoin:round}.dw .so{fill:var(--sh)}:root{--sh:#64748B}.dark{--sh:#94A3B8}
+#ct .cut{fill:url(#hd)}#ct .ex{fill:url(#xd)}
+.ins h3{margin:0 0 10px;padding-top:16px;border-top:1px solid var(--line)}.ins>h3:first-child{padding-top:0;border-top:0}.ins>h3{margin-top:16px}.ins>h3:first-child{margin-top:0}details h3{border-top:0;padding-top:0}
+#bh{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--text2);white-space:nowrap}#bh i{position:relative;flex:1;height:6px;border-radius:3px;background:var(--line)}#bh u{position:absolute;left:41.7%;width:20.8%;top:0;bottom:0;background:#22A06B;border-radius:3px}#bh b{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--text);transition:left .25s}#bh em{font-style:normal;font-weight:600;color:var(--ok)}#bh.x em{color:var(--wn)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin-top:10px;color:var(--text2)}.kv:empty{display:none}.kv b{text-align:right;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}.kv p{grid-column:1/3;margin:0}.kv p.er{color:var(--err)}
+.ins .ro{display:flex;align-items:center;justify-content:space-between;gap:10px}.ins .ro .in{width:112px;margin-top:0}</style><style>.dw .lk{stroke:var(--lk);stroke-width:4;stroke-linecap:round}.dw .lk.er{stroke:var(--err)}.dw .s1{fill:var(--wy);stroke:var(--pp);stroke-width:2}.dw .up{fill:var(--wy);paint-order:stroke;stroke:var(--pp);stroke-width:4px}.dw .way{stroke-width:2.4}</style>
 <!--/stair.html-->
+<style>.mid{position:relative}#rv{position:absolute;inset:0;z-index:5;background:#222B36}#rv svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;font-family:"Segoe UI",sans-serif}#rv path{fill:none;stroke-linejoin:round}#rv .rw{fill:url(#rg);stroke:#8592A5}#rv .rb{fill:#C9CCD1}#rv .rc{stroke:#66758A;stroke-width:1}#rv .rn{fill:rgba(129,140,248,.16);stroke:#C7D2FE;stroke-width:1.5}#rv .rl{stroke:#A5B4FC;stroke-width:1}#rv .ry{stroke:#FBBF24;stroke-width:2.2}#rv .ra{fill:#FBBF24}#rv .rd{fill:#222B36;stroke:#FBBF24;stroke-width:2.2}#rv text{fill:#FBBF24}#rv .rk{stroke:#7FA8B8;stroke-width:2;stroke-dasharray:7 5}#rv .rk.on{stroke:#22D3EE;stroke-width:4;stroke-dasharray:none}#rv .rw2{stroke:#C7D2FE;stroke-width:1.6;stroke-dasharray:6 4}#rv .noi .n0{stroke:#0B1220;stroke-width:9;stroke-linecap:round}#rv .noi .n1{stroke-width:5;stroke-linecap:round}#rv .cm .n1{stroke:#FF8A00}#rv .xn .n1{stroke:#00D5FF}#rv .noi .na{stroke:#0B1220;stroke-width:2}#rv .cm .na,#rv .cm .nc,#rv .cm .nl{fill:#FF8A00}#rv .xn .na,#rv .xn .nc,#rv .xn .nl{fill:#00D5FF}#rv .nc,#rv .nl{stroke:#0B1220;stroke-width:2}#rv .noi text{fill:#0B1220}#rv .rg2{stroke:#22D3EE;stroke-width:3}#rv .rd2{fill:#222B36;stroke:#22D3EE;stroke-width:2.2}
+.rt{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}#rm{flex:1;min-width:220px;color:var(--text2)}</style>
 <div id="mau"><b>Mẫu thử:</b></div><div id="rib"><div class="tb"><span>HDTOOL</span><span class="on">HTOOL ART</span></div><div class="pn"><div><span class="bt"><i id="rb1"></i>Dựng Cửa Kính<br>Mullion</span><small>Cửa &amp; Vách Kính</small></div><div><span class="bt new"><i id="rb2"></i>Dựng Cầu Thang<br>Bộ</span><small>Cầu Thang</small></div></div></div><script>window.chrome=window.chrome||{};chrome.webview={addEventListener(n,f){this.f=f},postMessage(m){if(window.gia)gia(m)}};</script>
 <script>/* hdtool.js */
 /* HDTOOL - mã dùng chung của mọi trang WebView2 (V190). Trang dùng: HD.on, HD.send, HD.ask, HD.grid, HD.flat, HD.esc. */
@@ -306,9 +318,9 @@ const view3d=(cv,colors)=>{
 </script>
 <script>/* stair.js */
 /* Trang Dựng Cầu Thang Bộ. Chia bậc, chia vế, chiếu nghỉ tính trên trang; C# đọc Level + loại thang, lấy vị trí và dựng.
-   Tọa độ riêng của thang: x dọc lồng thang tính từ mép bậc đầu tiên (mép sàn), y ngang lồng tính từ cạnh vế đầu, z cao độ, mm. */
+   Tọa độ riêng của thang: x dọc lồng thang tính từ mép bậc đầu tiên (mép sàn), y ngang lồng tính từ cạnh vế đầu, z cao độ, mm. Vị trí = 1 đường 2 điểm: điểm 1 là giữa bậc đầu tiên, hướng 1 sang 2 là hướng lên; vế 2 nằm bên trái hoặc phải (fy). */
 let D={levels:[],types:[],rails:[]},P=null,rows=[],ST=[],cur=null,kind=0,fx=0,fy=0,view=0,busy=true,last=false,sig='';
-const TXT=['b','h','d','w','gap','t','tl','off','mh','mb','mn'],CHK=['full','eq','hole','arrow'],SEL=['type','rail','rs'];
+const TXT=['b','h','d','w','gap','t','tl','off','mh','mb','mn'],CHK=['eq','hole','arrow'],SEL=['type','rail','rs'];
 const num=s=>{s=String(s).trim().replace(',','.');return s&&isFinite(s)?+s:NaN},R=Math.round,f1=v=>String(R(v*10)/10).replace('.',','),sum=a=>a.reduce((x,y)=>x+y,0),max=a=>Math.max(...a),lev=z=>(z<0?'-':z>0?'+':'±')+(Math.abs(z)/1000).toFixed(3).replace('.',','),E=HD.esc;
 const say=(m,er)=>{$('st').textContent=m||'';$('st').classList.toggle('er',!!er)};
 const LIM={b:[150,600],h:[80,300],d:[300,20000],w:[300,10000],gap:[0,5000],t:[60,600],tl:[60,600],off:[-5000,5000],mh:[80,300],mb:[150,600],mn:[3,60]};
@@ -318,13 +330,16 @@ const split=(N,f)=>Array.from({length:f},(_,i)=>Math.floor(N/f)+(i<N%f?1:0));
 const count=(H,f,o)=>{const n=Math.max(f*2,Math.ceil(H/o.h-1e-6));return o.eq?Math.ceil(n/f)*f:n};
 const need=(ns,o)=>o.kind?sum(ns.map(n=>(n-1)*o.b))+(ns.length-1)*o.d:(max(ns)-1)*o.b+o.d; // chiều dài lồng tối thiểu
 const clear=(ns,H,o)=>{const h=H/sum(ns);return h*(ns[0]+ns[1])-h-o.t*Math.hypot(1,h/o.b)}; // thông thủy giữa vế dưới và vế ngay trên khi 1 tầng có 4 vế
-function form(r,H,o){const at=f=>split(r.n||count(H,f,o),f),fit=ns=>!P||need(ns,o)<=P.L+.5;
+function form(r,H,o){const at=f=>split(r.n||count(H,f,o),f),fit=()=>true;
  if(r.f)return at(r.f);
  if(o.kind){for(let f=1;f<9;f++){const a=at(f);if(max(a)<=o.mn)return a}return at(9)}
  const a=at(2);if(max(a)<=o.mn&&fit(a))return a;const c=at(4);return fit(c)&&max(c)<=o.mn&&clear(c,H,o)>=2000?c:a}
 /* Vế cuối đi thẳng: vế 1, vế 2 dài như tầng dưới, qua chiếu nghỉ giữa rồi đi tiếp cùng chiều */
-function through(r,H,o,typ){const N=r.n||Math.ceil(H/o.h-1e-6);let n=P?Math.floor((P.L-o.d)/o.b+1e-6)+1:typ;n=Math.max(2,Math.min(n,typ||n,o.mn,Math.floor((N-2)/2)));return[n,n,N-2*n]}
+function through(r,H,o,typ){const N=r.n||Math.ceil(H/o.h-1e-6);let n=typ;n=Math.max(2,Math.min(n,typ||n,o.mn,Math.floor((N-2)/2)));return[n,n,N-2*n]}
 
+/* ---- Line mép ngoài chiếu nghỉ: Sếp vẽ hoặc pick, thang tự kéo chiếu nghỉ tới line. K theo tọa độ bản vẽ, LN theo tọa độ riêng: x = c + m.y ---- */
+let K=null,LN=null;
+function lineAt(o){if(!K||!P||o.kind)return null;const sd=fy?-1:1,q=(x,y)=>{x-=P.x;y-=P.y;return[x*P.dx+y*P.dy,(-x*P.dy+y*P.dx)*sd+o.w/2]},a=q(K[0],K[1]),b=q(K[2],K[3]),m=(b[0]-a[0])/(b[1]-a[1]);return Math.abs(b[1]-a[1])<1||Math.abs(m)>.577?{er:1}:{c:a[0]-m*a[1],m:Math.abs(m)<1e-4?0:m}}
 /* ---- Hình của một tầng: vế, chiếu nghỉ ---- */
 function shape(s,L,o){const{ns,H}=s,h=H/sum(ns),W=o.kind?o.w:2*o.w+o.gap,m=o.w+o.gap/2,run=[],land=[];let z=0,x=0;
  ns.forEach((n,i)=>{const more=i<ns.length-1;
@@ -332,34 +347,39 @@ function shape(s,L,o){const{ns,H}=s,h=H/sum(ns),W=o.kind?o.w:2*o.w+o.gap,m=o.w+o
   const up=i%2==0;if(s.thru&&i==2)x=-o.d;else x=up?0:(n-1)*o.b;
   run.push({x,s:up&&!(s.thru&&i==2)?1:-1,lane:s.thru&&i==2?1:up?0:1,n,z});z+=n*h;if(!more)return;
   if(s.thru&&i==1)land.push({z,p:[[-o.d,o.w+o.gap],[0,o.w+o.gap],[0,W],[-o.d,W]],dep:o.d,near:1});
+  else if(up&&LN&&!LN.er){const a=(n-1)*o.b,c=(ns[i+1]-1)*o.b,e=y=>LN.c+LN.m*y,q=o.w+o.gap,dep=Math.min(e(0)-a,e(o.w)-a,e(q)-c,e(W)-c);land.push({z,p:a==c?[[a,0],[e(0),0],[e(W),W],[a,W]]:[[a,0],[e(0),0],[e(W),W],[c,W],[c,m],[a,m]],dep,end:Math.min(e(0),e(W)),ln:1})}
   else if(up){const a=(n-1)*o.b,c=(ns[i+1]-1)*o.b,e=o.full?Math.max(L,Math.max(a,c)+1):Math.max(a,c)+o.d;land.push({z,p:a==c?[[a,0],[e,0],[e,W],[a,W]]:[[a,0],[e,0],[e,W],[c,W],[c,m],[a,m]],dep:e-Math.max(a,c),end:e})}
   else land.push({z,p:[[-o.d,0],[0,0],[0,W],[-o.d,W]],dep:o.d,near:1})});
  for(const r of run)r.e=r.x+r.s*(r.n-1)*o.b;run[run.length-1].last=1; // vế cuối tựa vào dầm mép sàn
 return{h,run,land,W}}
-function notes(s,o,L){const v=[],a=(er,t)=>v.push({er,t}),n=max(s.ns),ln=need(s.thru?s.ns.slice(0,2):s.ns,o);
+function notes(s,o,L){const v=[],a=(er,t)=>v.push({er,t}),n=max(s.ns);
  if(Math.min(...s.ns)<2)a(1,'Không đủ bậc cho cách chia này');
- if(P&&ln>P.L+.5){const k=o.kind?sum(s.ns.map(x=>x-1)):n-1,q=Math.floor((P.L-(o.kind?s.ns.length-1:1)*o.d)/k/5)*5,c=split(s.r.n||count(s.H,4,o),4);a(1,`Lồng thang thiếu ${R(ln-P.L)} mm, `+(q>=o.mb?`mặt bậc ${q} thì vừa`:!o.kind&&s.ns.length==2&&need(c,o)<=P.L?'chia 4 vế thì vừa':'cần kéo dài lồng'))}
- if(P&&s.g.W>P.W+1)a(1,`Các vế rộng hơn lồng ${R(s.g.W-P.W)} mm`);
+ if(LN&&LN.er)a(1,'Line chiếu nghỉ phải nằm ngang hướng lên');const lk=s.g.land.filter(l=>l.ln).map(l=>l.dep);if(lk.length&&Math.min(...lk)<300){const q=Math.floor(((max(s.ns.slice(0,2))-1)*o.b+Math.min(...lk)-o.w)/(max(s.ns.slice(0,2))-1)/5)*5;a(1,(Math.min(...lk)<0?`Line chiếu nghỉ cắt vào phần bậc ${R(-Math.min(...lk))} mm`:`Tới line chiếu nghỉ chỉ còn ${R(Math.min(...lk))} mm`)+(q>=o.mb?`, mặt bậc ${q} thì vừa`:''))}
  if(s.g.h>o.mh+.05)a(0,`Bậc cao ${f1(s.g.h)}, quá ${o.mh}`);if(o.b<o.mb)a(0,`Mặt bậc hẹp hơn ${o.mb}`);if(n>o.mn)a(0,`Vế ${n} bậc, quá ${o.mn}`);if(Math.min(...s.ns)==2)a(0,'Có vế chỉ 2 bậc');
  if(!o.kind&&s.ns.length>2&&!s.thru&&clear(s.ns,s.H,o)<2000)a(0,`Thông thủy giữa các vế ${R(clear(s.ns,s.H,o))}, dưới 2000`);
- if(!o.kind&&Math.min(1e9,...s.g.land.map(l=>l.dep))<o.w-.5)a(0,'Chiếu nghỉ hẹp hơn vế');return v}
+ if(!o.kind&&!(lk.length&&Math.min(...lk)<300)&&Math.min(1e9,...s.g.land.map(l=>l.dep))<o.w-.5)a(0,'Chiếu nghỉ hẹp hơn vế');return v}
 function opts(){const o={kind};let ok=true;for(const k of TXT){const v=num($(k).value),bad=!(v>=LIM[k][0]&&v<=LIM[k][1]);$(k).classList.toggle('er',bad);if(bad)ok=false;o[k]=v}for(const k of CHK)o[k]=$(k).checked;o.ok=ok;return o}
 
-let O=null,Ls=0;
-function calc(){const o=O=opts();$('gapO').hidden=$('fullO').hidden=$('fy').hidden=!!kind;$('eq').parentNode.hidden=false;
- $('bh').textContent=o.b&&o.h?`Mặt + 2 lần cao = ${R(o.b+2*o.h)} mm (dễ đi: 600 đến 650).\nSố bậc tự chia theo cao tầng, cao bậc thật không vượt số nhập.`:'';
+let O=null,Ls=0,PU={};
+function calc(){const old=O,o=O=opts();if(old)for(const k of TXT)if(old[k]!=o[k])PU={k,t:Date.now()};$('gapO').hidden=$('sideO').hidden=!!kind;$('eq').parentNode.hidden=false;
+ {const v=o.b+2*o.h,b=$('bh'),k=v<600?'bước ngắn':v>650?'bước dài':'dễ đi';b.hidden=!(v>0);b.className=k=='dễ đi'?'':'x';b.querySelector('b').style.left=Math.max(0,Math.min(100,(v-500)/2.4))+'%';b.querySelector('em').textContent=v>0?R(v)+' '+k:''}
  const lv=rows.filter(r=>r.c).sort((a,b)=>a.z-b.z);for(const r of rows)r.s=null;ST=[];
  if(o.ok){ST=lv.slice(0,-1).map((r,i)=>({r,to:lv[i+1],H:lv[i+1].z-r.z,top:i==lv.length-2}));
   for(const s of ST){s.thru=!kind&&s.r.f==5&&s.top;if(!s.thru)s.ns=form(s.r.f==5?Object.assign({},s.r,{f:0}):s.r,s.H,o)}
   const typ=max([0,...ST.filter(s=>s.ns).map(s=>max(s.ns))])||o.mn;for(const s of ST)if(s.thru)s.ns=through(s.r,s.H,o,typ);
-  Ls=P?P.L:max([0,...ST.map(s=>need(s.thru?s.ns.slice(0,2):s.ns,o))]);for(const s of ST){s.g=shape(s,Ls,o);s.v=notes(s,o,Ls);s.r.s=s}}
+  Ls=max([0,...ST.map(s=>need(s.thru?s.ns.slice(0,2):s.ns,o))]);LN=lineAt(o);for(const s of ST){s.g=shape(s,Ls,o);s.v=notes(s,o,Ls);s.r.s=s}
+  if(LN&&!LN.er&&ST.length)Ls=max(ST.flatMap(s=>s.g.land.flatMap(l=>l.p.map(q=>q[0]))))}
  if(!ST.some(s=>s.r==cur))cur=ST.length?ST.reduce((a,b)=>b.H>a.H?b:a).r:null;
  table();draw();info()}
 function info(){const o=O,bad=ST.filter(s=>s.v.some(x=>x.er)),wn=ST.filter(s=>s.v.length),hs=ST.map(s=>s.g.h);let t;
  if(!o.ok)t='Có ô nhập chưa đúng, xem ô viền đỏ.';else if(!ST.length)t='Tích ít nhất 2 Level để thang đi qua.';
  else{t=`${ST.length} tầng, ${sum(ST.map(s=>sum(s.ns)))} bậc, ${sum(ST.map(s=>s.ns.length))} vế. Cao bậc ${f1(Math.min(...hs))}${f1(max(hs))==f1(Math.min(...hs))?'':' đến '+f1(max(hs))} mm.`+(bad.length?` ${bad.length} tầng chưa dựng được, xem cột Ghi chú.`:wn.length?` ${wn.length} tầng có cảnh báo.`:' Đầu vế trùng cao độ sàn ở mọi tầng.')}
  $('tot').textContent=t;$('tot').className=!o.ok||bad.length?'er':wn.length?'wn':'';
- const W=ST.length?ST[0].g.W:0;$('pos').textContent=P?`Lồng thang ${R(P.L)} x ${R(P.W)} mm, xiên ${f1(P.a)} độ. Bề rộng vế ${f1(o.w)} mm.`:`1. Mép sàn, chỗ bậc đầu tiên\n2. Cuối lồng thang, theo hướng đi lên\n3. Cạnh bên kia lồng thang\n`+(ST.length?`Lồng thang cần ít nhất ${R(Ls)} x ${R(W)} mm.`:'');$('pick').textContent=P?'Bấm lại 3 điểm':'Bấm 3 điểm trên mặt bằng';
+ const W=ST.length?ST[0].g.W:0;const kv=a=>a.map(([k,v])=>v?`<span>${E(k)}</span><b>${E(v)}</b>`:k).join('');$('pos').innerHTML=(P?kv([['Góc đặt',f1(P.a)+' độ'+(P.nan?', đã nắn':'')]]):'<p>Bấm giữa bậc đầu tiên, rồi bấm theo chiều mũi tên.</p>')+(ST.length?kv([['Cả thang chiếm',R(Ls)+' x '+R(W)]]):'');$('pick').textContent=P?'Vẽ lại đường hướng lên':'Vẽ 1 đường theo hướng lên';
+ $('lnO').hidden=!!kind;$('lbo').hidden=!K;$('lve').disabled=$('lpick').disabled=busy||!P;$('lpick').title=$('lve').title=P?'Line là mép ngoài chiếu nghỉ. Chưa có line thì dùng chiều sâu':'Cần vẽ hướng lên trước';
+ const dl=ST.flatMap(s=>s.g.land.filter(l=>l.ln).map(l=>l.dep)),nr=ST.some(s=>s.g.land.some(l=>l.near)),dr=dl.length?[R(Math.min(...dl)),R(max(dl))]:0;
+ $('lnt').innerHTML=!P?'<p>Vẽ hướng lên trước.</p>':!K?'':LN&&LN.er?'<p class="er">Line không nằm ngang hướng lên. Chọn line khác.</p>':dr&&dr[0]<300?'<p class="er">Line quá gần bậc thang.</p>':dr?kv([['Sâu tới line',dr[0]+(dr[1]!=dr[0]?' đến '+dr[1]:'')]]):'';
+ $('dO').hidden=!kind&&!!K&&!nr;$('dt').textContent=!kind&&K?'Chiều sâu phía sàn':'Chiều sâu';
  $('go').disabled=busy||!o.ok||!ST.length||bad.length>0||!P;$('go').title=P?'':'Cần bấm vị trí đặt trước';$('selb').disabled=busy||!last;$('pick').disabled=busy}
 
 /* ---- Bảng tầng ---- */
@@ -384,34 +404,57 @@ const rc=(p,a,b,c)=>`<path class="${c}" d="${path([p(a[0],a[1]),p(b[0],a[1]),p(b
 /* Đường kích thước ngang / đứng theo điểm ảnh; chỗ hẹp thì chữ đưa ra ngoài, không bỏ */
 const dimH=(a,b,y,t)=>{if(a>b)[a,b]=[b,a];let w=t.length*6.3+4;if(b-a<=w&&t.includes(' = ')){t=t.split(' = ')[1];w=t.length*6.3+4}return`<path class="dm" d="M${N(a-4)} ${N(y)}H${N(b+4)}M${N(a-4)} ${N(y+4)}l8 -8M${N(b-4)} ${N(y+4)}l8 -8"/>`+txt((a+b)/2,b-a>w?y-5:y+15,t,{c:'dt',s:11.5})};
 const dimV=(a,b,x,t,out)=>{if(a>b)[a,b]=[b,a];const w=t.length*6.3+4;return`<path class="dm" d="M${N(x)} ${N(a-4)}V${N(b+4)}M${N(x-4)} ${N(a+4)}l8 -8M${N(x-4)} ${N(b+4)}l8 -8"/>`+(b-a>w?txt(x-5,(a+b)/2,t,{c:'dt',s:11.5,r:-90}):out?txt(x+8,(a+b)/2+4,t,{c:'dt',s:11.5,a:'start'}):'')};
-function draw(){$('wp').hidden=view>1;$('ws').hidden=view!=0&&view!=2;$('v3').hidden=view!=3;$('mid').className='mid m'+view;$('tlb').hidden=$('sc').hidden=!!view;if(view==3)return solid();if(view<2)plan();if(view!=1)section()}
+function draw(){$('wp').hidden=view>1;$('rgt').hidden=view!=0&&view!=2;$('v3').hidden=view!=3;$('mid').className='mid m'+view;$('tlb').hidden=$('sc').hidden=!!view;if(view==3)return solid();if(view<2)plan();if(view!=1){section();morph()}}
+const khung=(w,h)=>`<rect class="fr" x="12" y="52" width="${w-24}" height="${Math.max(1,h-64)}" rx="10"/>`;
 const y0=(r,o)=>r.lane?o.w+o.gap:0;
 
+/* Ghi chú thông số: đặt ngay cạnh chỗ đo, mỗi thông số một mũi tên hai đầu + một dòng chữ. Đang gõ ô nào thì ghi chú và vùng đo của ô đó sáng lên; bấm ghi chú là nhảy tới ô nhập */
+const isOn=id=>document.activeElement&&document.activeElement.id==id,stt=id=>(isOn(id)?' on':'')+(PU.k==id&&Date.now()-PU.t<500?' pu':''),nw=(k,v)=>k.length*6.05+v.length*7+21;
+const zone=(id,d)=>isOn(id)?`<path class="zn${stt(id)}" d="${d}"/>`:'';
+function note(id,k,v,A,B,x,y,eb){const W=nw(k,v),len=Math.hypot(B[0]-A[0],B[1]-A[1])||1,u=[(B[0]-A[0])/len,(B[1]-A[1])/len],out=len<20,at=(p,g)=>[p[0]+u[0]*g,p[1]+u[1]*g],hd=(p,g)=>{const b=at(p,8*g);return'M'+p.map(N)+'L'+N(b[0]-u[1]*3.6)+' '+N(b[1]+u[0]*3.6)+'L'+N(b[0]+u[1]*3.6)+' '+N(b[1]-u[0]*3.6)+'z'}; // chỗ hẹp: hai mũi tên quay từ ngoài vào
+ const M=[(A[0]+B[0])/2,(A[1]+B[1])/2],bar=out?'M'+at(A,-15).map(N)+'L'+A.map(N)+'M'+B.map(N)+'L'+at(B,15).map(N):'M'+A.map(N)+'L'+B.map(N),side=M[1]>y-11&&M[1]<y+11,e=side?[M[0]<x?x:x+W,M[1]]:[Math.max(x+8,Math.min(x+W-8,M[0])),M[1]<y?y-11:y+11],d=bar+'M'+M.map(N)+(eb?'H'+N(M[0]+eb)+'V'+N(y-11):'L'+e.map(N)); // eb: đường dẫn bẻ góc, khỏi trùng mũi tên đứng
+ return`<g class="ca${stt(id)}" data-f="${id}"><path class="h0" d="${d}"/><path class="h1" d="${d}"/><path class="h2" d="${hd(A,out?-1:1)+hd(B,out?1:-1)}"/><rect class="lb" x="${N(x)}" y="${N(y-11)}" width="${N(W)}" height="22" rx="6"/><text x="${N(x+W/2)}" y="${N(y+4.2)}" text-anchor="middle" font-size="12"><tspan class="k">${E(k)} </tspan><tspan class="v">${E(v)}</tspan></text></g>`}
+for(const k of['pl','ct'])$(k).addEventListener('click',e=>{const g=e.target.closest('[data-f]');if(!g)return;const i=$(g.dataset.f),d=i.closest('details');if(d)d.open=true;i.focus();i.select()});
+for(const k of TXT)for(const v of['focus','blur'])$(k).addEventListener(v,()=>setTimeout(()=>{if(O&&view<3)draw()}));
 /* Mặt bằng tầng đang chọn. Góc xiên thật chỉ ghi bằng chữ */
 function plan(){const sv=$('pl'),w=sv.clientWidth,h=sv.clientHeight,s=cur&&cur.s;if(!w||!h)return;if(!s){sv.innerHTML=txt(w/2,h/2,'Chưa có tầng để vẽ');return}
- const o=O,G=s.g,xs=[...G.run.flatMap(r=>[r.x,r.e]),...G.land.flatMap(l=>l.p.map(q=>q[0]))],LL=Math.max(P?P.L:0,...xs),WW=Math.max(P?P.W:0,G.W),mn=Math.min(0,...xs),lo=mn-Math.min(1500,LL*.22),wl=200;
- const sc=Math.min((w-128)/(LL-lo+wl),(h-128)/(WW+2*wl)),ox=(w-48-(LL-lo+wl)*sc)/2-lo*sc,oy=58+(h-128-(WW+2*wl)*sc)/2+wl*sc;
- const fX=x=>ox+(fx?LL+lo-x:x)*sc,fY=y=>oy+(fy&&!o.kind?y:WW-y)*sc,p=(x,y)=>[fX(x),fY(y)],ln=(l,c)=>`<path class="${c}" d="${path(l.map(q=>p(...q)))}"/>`;
+ const o=O,G=s.g,xs=[...G.run.flatMap(r=>[r.x,r.e]),...G.land.flatMap(l=>l.p.map(q=>q[0]))],LL=max(xs),WW=G.W,mn=Math.min(0,...xs),lo=mn-(o.kind?700:Math.min(1500,LL*.22)),wl=200,r1=G.run[0],l1=G.land.find(l=>!l.near),k1=G.run[o.kind?0:1]||r1,bad=l1&&l1.dep<=0;
+ /* Thang dài so với khung: cắt ngắn đoạn bậc lặp lại (hai nét ziczac) để hình to lên; kích thước vẫn ghi số thật */
+ const mL=o.kind?28:54,mR=o.kind?52:156,mB=o.kind?96:72,sh=(h-104-mB)/(WW+2*wl),gp=.6*o.b,cutAt=n=>(o.kind?G.run:[Object.assign({},r1,{x:0,s:1,n:Math.min(r1.n,k1.n)})]).filter(r=>r.n-1>n).map(r=>[r.x+Math.ceil(n/2)*o.b,r.x+(r.n-1-Math.floor(n/2))*o.b]);
+ let cs=[],sw=0;for(let n=max(G.run.map(r=>r.n));n>=4;n--){cs=cutAt(n);sw=(w-mL-mR)/(LL-lo+wl-sum(cs.map(c=>c[1]-c[0]-gp)));if(sw>=sh)break}
+ const cx=x=>x-sum(cs.map(([a,b])=>x<=a?0:x>=b?b-a-gp:(x-a)*(1-gp/(b-a)))),gone=x=>cs.some(([a,b])=>x>a+1&&x<b-1),sc=Math.min(sw,sh),wT=(cx(LL)-lo+wl)*sc,ox=mL+(w-mL-mR-wT)/2-lo*sc,oy=104+(h-104-mB-(WW+2*wl)*sc)/2+wl*sc;
+ const fX=x=>ox+cx(x)*sc,fY=y=>oy+(fy&&!o.kind?y:WW-y)*sc,p=(x,y)=>[fX(x),fY(y)],ln=(l,c)=>`<path class="${c}" d="${path(l.map(q=>p(...q)))}"/>`;
  let q=hatch('hp','xp');
  /* tường ba phía, sàn tầng */
  q+=rc(p,[lo,-wl],[LL+wl,0],'ex')+rc(p,[lo,WW],[LL+wl,WW+wl],'ex')+rc(p,[LL,0],[LL+wl,WW],'ex')+rc(p,[lo,0],[s.thru?0:mn,WW],'fl');
- for(const l of G.land)q+=`<path class="${l.near?'nr':'ld'}" d="${path(l.p.map(v=>p(...v)),1)}"/>`;
- const seen={};for(const r of G.run){const k=r.lane+'|'+r.x+'|'+r.n;if(seen[k])continue;seen[k]=1;const y=y0(r,o),b=y+o.w;q+=rc(p,[r.x,y],[r.e,b],'st');for(let i=1;i<r.n-1;i++)q+=ln([[r.x+r.s*i*o.b,y],[r.x+r.s*i*o.b,b]],'tr')}
+ for(const l of G.land)if(l.near||l.dep>0)q+=`<path class="${l.near?'nr':'ld'}" d="${path(l.p.map(v=>p(...v)),1)}"/>`;
+ const seen={};for(const r of G.run){const k=r.lane+'|'+r.x+'|'+r.n;if(seen[k])continue;seen[k]=1;const y=y0(r,o),b=y+o.w;q+=rc(p,[r.x,y],[r.e,b],'st');for(let i=1;i<r.n-1;i++)if(!gone(r.x+r.s*i*o.b))q+=ln([[r.x+r.s*i*o.b,y],[r.x+r.s*i*o.b,b]],'tr')}
  const rs=+$('rs').value;if(rs)for(const r of G.run){const y=y0(r,o),a=y+(r.lane?0:o.w-60),c=y+(r.lane?o.w-60:0);q+=rc(p,[r.x,a],[r.e,a+40],'rl');if(rs==2)q+=rc(p,[r.x,c],[r.e,c+40],'rl')}
  /* đường đi lên */
  const tr=[];G.run.forEach((r,i)=>{const y=y0(r,o)+o.w/2,l=G.land[i],n=G.run[i+1];tr.push([r.x,y],[r.e,y]);if(l&&!o.kind&&n.s!=r.s){const x=l.near?-o.d/2:(l.end+Math.max(r.e,n.x))/2;tr.push([x,y],[x,y0(n,o)+o.w/2])}});
  const f0=p(...tr[0]),en=p(...tr[tr.length-1]),be=p(...tr[tr.length-2]),d=en[0]>be[0]?-1:1;q+=ln(tr,'way')+`<circle class="dot" cx="${N(f0[0])}" cy="${N(f0[1])}" r="4"/><path class="arr" d="M${N(en[0])} ${N(en[1])}l${11*d} -5v10z"/>`;
  /* nét cắt trên vế đầu */
- const r0=G.run[0],xm=(r0.n-1)*o.b*.5,z=o.b*.45,yc=o.w/2,bk=[[xm-z,-70],[xm-z*.25,yc-o.w*.12],[xm+z*.9,yc-o.w*.04],[xm-z*.9,yc+o.w*.04],[xm+z*.25,yc+o.w*.12],[xm+z,o.w+70]];q+=ln(bk,'bk0')+ln(bk,'bk');
+ const r0=G.run[0],xm=(r0.n-1)*o.b*.5,z=o.b*.45,yc=o.w/2,bk=[[xm-z,-70],[xm-z*.25,yc-o.w*.12],[xm+z*.9,yc-o.w*.04],[xm-z*.9,yc+o.w*.04],[xm+z*.25,yc+o.w*.12],[xm+z,o.w+70]];if(!cs.length)q+=ln(bk,'bk0')+ln(bk,'bk');
+ for(const[a,b]of cs){const L=fX(a),R0=fX(b),g=(R0-L)/2,t=oy-wl*sc-7,u=oy+(WW+wl)*sc+3,m=(t+u)/2,zz=x=>[[x,t],[x,m-9],[x-5,m-4],[x+5,m+4],[x,m+9],[x,u]],A=zz(L+g*.45),B=zz(R0-g*.45);q+=`<path class="pp" d="${path([...A,...B.slice().reverse()],1)}"/><path class="bk" d="${path(A)}"/><path class="bk" d="${path(B)}"/>`}
  let c0=0;const dn={};if(o.b*sc>13)G.run.forEach(r=>{const k=r.lane+'|'+r.x,y=y0(r,o)+o.w*(r.lane?.8:.2);if(!dn[k]){dn[k]=1;const a=p(r.x+r.s*o.b/2,y),b=p(r.e-r.s*o.b/2,y);q+=txt(a[0],a[1]+4,String(c0+1),{s:11,c:'no'})+(r.n>2?txt(b[0],b[1]+4,String(c0+r.n-1),{s:11,c:'no'}):'')}c0+=r.n});
  /* kích thước: dưới là dọc lồng, phải là ngang lồng */
- const by=oy+(WW+wl)*sc+22,rx=fX(fx?lo:LL+wl)+20,ds=[[0,r0.e,`${r0.n-1} x ${f1(o.b)} = ${f1((r0.n-1)*o.b)}`]],l0=G.land.find(l=>!l.near);
- if(o.kind)G.land.forEach((l,i)=>{const n=G.run[i+1];ds.push([l.p[0][0],l.p[1][0],f1(o.d)],[n.x,n.e,`${n.n-1} x ${f1(o.b)} = ${f1((n.n-1)*o.b)}`])});else if(l0)ds.push([r0.e,l0.end,f1(l0.end-r0.e)]);
+ const by=oy+(WW+wl)*sc+20,rx=fX(LL+wl)+16,ds=[[0,r0.e,`${r0.n-1} x ${f1(o.b)} = ${f1((r0.n-1)*o.b)}`]],l0=G.land.find(l=>!l.near);
+ if(o.kind)G.land.forEach((l,i)=>{const n=G.run[i+1];ds.push([l.p[0][0],l.p[1][0],f1(o.d)],[n.x,n.e,`${n.n-1} x ${f1(o.b)} = ${f1((n.n-1)*o.b)}`])});else if(l0&&!bad)ds.push([r0.e,l0.end,f1(l0.end-r0.e)]);
  if(s.thru){const r=G.run[2];ds.push([-o.d,0,f1(o.d)],[r.e,r.x,`${r.n-1} x ${f1(o.b)} = ${f1((r.n-1)*o.b)}`])}
- for(const[a,b,t]of ds)q+=dimH(fX(a),fX(b),by,t);const tot=ds.flatMap(v=>[v[0],v[1]]);if(ds.length>1)q+=dimH(fX(Math.min(...tot)),fX(max(tot)),by+24,f1(max(tot)-Math.min(...tot)));
- q+=dimV(fY(0),fY(o.w),rx,f1(o.w),1);if(!o.kind){q+=dimV(fY(o.w+o.gap),fY(G.W),rx,f1(o.w),1);if(o.gap)q+=dimV(fY(o.w),fY(o.w+o.gap),rx,f1(o.gap),1);q+=dimV(fY(0),fY(G.W),rx+(o.gap?46:26),f1(G.W))}
- const fm=p((lo+(s.thru?0:mn))/2,s.thru?o.w/2:WW/2);q+=txt(fm[0],fm[1]+4,'SÀN',{b:1,s:12,c:'sn'});
- sv.innerHTML=q+txt(16,24,`Mặt bằng ${cur.n0}`,{a:'start',s:14,b:1})+txt(16,42,`Lên ${s.to.n0}: ${sum(s.ns)} bậc, cao ${f1(G.h)} mm`+(P&&Math.abs(P.a)>.05?`. Trong Revit đặt xiên ${f1(P.a)} độ`:''),{a:'start',c:'dt'})}
+ for(const[a,b,t]of ds)q+=dimH(fX(a),fX(b),by,t);const tot=ds.flatMap(v=>[v[0],v[1]]);if(ds.length>1)q+=dimH(fX(Math.min(...tot)),fX(max(tot)),by+(ds.some(v=>Math.abs(fX(v[1])-fX(v[0]))<=v[2].split(' = ').pop().length*6.3+4)?36:24),f1(max(tot)-Math.min(...tot)));
+ if(!o.kind)q+=dimV(fY(0),fY(G.W),fX(lo)-14,f1(G.W));
+ const fm=p((lo+(s.thru?0:mn))/2,s.thru?o.w/2:o.kind?WW*.8:WW/2);if(o.kind)fm[1]=Math.min(fm[1],fY(o.w/2)-20);q+=txt(fm[0],fm[1]+4,'SÀN',{b:1,s:12,c:'sn'});
+ /* line chiếu nghỉ: nét xanh nổi; cắt vào bậc thì đỏ */
+ if(LN&&!LN.er&&l1){const a=p(LN.c,0),b=p(LN.c+LN.m*G.W,G.W);q+=`<path class="lk${bad?' er':''}" d="${path([a,b])}"/>`}
+ const st0=p(0,o.w/2);q+=`<circle class="s1" cx="${N(st0[0])}" cy="${N(st0[1])}" r="6"/>`+txt(st0[0]-10,st0[1]+4,'LÊN',{a:'end',b:1,s:12,c:'up'});
+ /* ghi chú: mặt bậc, chiếu nghỉ ở trên; bề rộng, khe ở bên phải */
+ const ty=oy-wl*sc-10,py=ty-22,xe=o.kind?r1.e:Math.min(r1.e,k1.x),j=cs.length?1:Math.max(1,Math.round(r1.n*.2)),yk=o.kind?0:o.w+o.gap,yT=fy&&!o.kind?0:WW,xt=(x,y)=>`<path class="xt" d="M${N(x)} ${N(ty-5)}V${N(fY(y))}"/>`;let nb='',lx=1e9;
+ q+=zone('w',path([p(0,0),p(r1.e,0),p(r1.e,o.w),p(0,o.w)],1))+zone('gap',path([p(0,o.w),p(xe,o.w),p(xe,yk),p(0,yk)],1))+zone('b',path([p(j*o.b,yk),p((j+1)*o.b,yk),p((j+1)*o.b,yk+o.w),p(j*o.b,yk+o.w)],1))+(l1&&!bad?zone('d',path(l1.p.map(v=>p(...v)),1)):'');
+ if(l1&&!bad){const a=o.kind?r1.e:fy?r1.e:k1.x,b=l1.ln?LN.c+LN.m*yT:o.kind?a+o.d:l1.end,k=l1.ln?'Chiếu nghỉ theo line':'Chiếu nghỉ',v=f1(R(b-a)),W=nw(k,v);lx=Math.min(w-20-W,Math.max(30+nw('Mặt bậc',f1(o.b)),(fX(a)+fX(b))/2-W/2));nb+=xt(fX(a),yT)+xt(fX(b),yT)+note('d',k,v,[fX(a),ty],[fX(b),ty],lx,py)}
+ {const a=j*o.b,b=a+o.b,W=nw('Mặt bậc',f1(o.b));nb+=xt(fX(a),yT)+xt(fX(b),yT)+note('b','Mặt bậc',f1(o.b),[fX(a),ty],[fX(b),ty],Math.max(20,Math.min(lx-10-W,(fX(a)+fX(b))/2-W/2)),py)}
+ {const c=(fY(0)+fY(o.w))/2,g=(fY(o.w)+fY(yk))/2;nb+=o.kind?note('w','Bề rộng vế',f1(o.w),[rx,fY(o.w)],[rx,fY(0)],Math.min(w-20,rx+20)-nw('Bề rộng vế',f1(o.w)),by+46,10):note('w','Bề rộng vế',f1(o.w),[rx,fY(o.w)],[rx,fY(0)],rx+16,c);if(!o.kind&&o.gap)nb+=note('gap','Khe giữa',f1(o.gap),[rx,Math.min(fY(o.w),fY(yk))],[rx,Math.max(fY(o.w),fY(yk))],rx+16,c>g?Math.min(g,c-26):Math.max(g,c+26))}
+ q+=nb;
+ sv.innerHTML=q+khung(w,h)+txt(16,24,`Mặt bằng ${cur.n0}`,{a:'start',s:14,b:1})+txt(16,42,`Lên ${s.to.n0}: ${sum(s.ns)} bậc, cao ${f1(G.h)} mm`+(P&&Math.abs(P.a)>.05?`. Trong Revit đặt xiên ${f1(P.a)} độ`:''),{a:'start',c:'dt'})}
 
 /* Biên dạng một vế: mặt trên là bậc, mặt dưới là bản thang dày đều t */
 function prof(r,h,o){const n=r.n,tv=o.t*Math.hypot(1,h/o.b),k=h/o.b,p=[[0,0]];for(let i=0;i<n;i++){p.push([i*o.b,(i+1)*h]);if(i<n-1)p.push([(i+1)*o.b,(i+1)*h])}
@@ -419,7 +462,7 @@ function prof(r,h,o){const n=r.n,tv=o.t*Math.hypot(1,h/o.b),k=h/o.b,p=[[0,0]];fo
 /* Mặt cắt dọc lồng thang qua mọi tầng */
 let band=[],zm={k:1,x:0,y:0};
 function section(){const sv=$('se'),w=sv.clientWidth,h=sv.clientHeight;if(!w||!h)return;if(!ST.length){sv.innerHTML=txt(w/2,h/2,'Tích ít nhất 2 Level để thang đi qua');return}
- const o=O,z0=ST[0].r.z,z1=ST[ST.length-1].to.z,X=ST.flatMap(s=>[...s.g.run.flatMap(r=>[r.x,r.e]),...s.g.land.flatMap(l=>l.p.map(q=>q[0]))]),L=Math.max(P?P.L:0,...X),mn=Math.min(0,...X),fl=1500,wl=200,bh=400,xl=mn-fl,xr=L+wl+(o.kind?900:0),one=view==2&&cur.s,up=1250,dn=650,za=one?cur.z:z0,zb=one?cur.s.to.z:z1,pad=[76,106,view==2?56:44,78];
+ const o=O,z0=ST[0].r.z,z1=ST[ST.length-1].to.z,X=ST.flatMap(s=>[...s.g.run.flatMap(r=>[r.x,r.e]),...s.g.land.flatMap(l=>l.p.map(q=>q[0]))]),L=max(X),mn=Math.min(0,...X),fl=1500,wl=200,bh=400,xl=mn-fl,xr=L+wl+(o.kind?900:0),one=view==2&&cur.s,up=1250,dn=650,za=one?cur.z:z0,zb=one?cur.s.to.z:z1,ss=cur.s,pad=[76,106,view==2?56:44,78];
  const s1=Math.min((w-pad[0]-pad[1])/(xr-xl),(h-pad[2]-pad[3])/(zb-za+up+dn)),sc=s1*zm.k,ox=(pad[0]+((w-pad[0]-pad[1])-(xr-xl)*s1)/2)*zm.k+zm.x,oy=(pad[2]+((h-pad[2]-pad[3])-(zb-za+up+dn)*s1)/2+(zb-z0+up)*s1)*zm.k+zm.y;
  const fX=x=>ox+(fx?xr-x:x-xl)*sc,fZ=z=>oy-(z-z0)*sc,p=(x,z)=>[fX(x),fZ(z)],lvz=[...ST.map(s=>s.r),ST[ST.length-1].to],rs=+$('rs').value,cut=o.kind?0:1;let bk='',md='',fr='',ct='',lb='',q=hatch('hs','xs');band=[];
  for(const s of ST){const a=fZ(s.to.z),b=fZ(s.r.z);band.push([a,b,s.r]);if(s.r==cur&&!one)q+=`<rect class="hi" x="0" y="${N(a)}" width="${w}" height="${N(b-a)}"/>`}
@@ -428,7 +471,7 @@ function section(){const sv=$('se'),w=sv.clientWidth,h=sv.clientHeight;if(!w||!h
  const rail=r=>{let t='',a='';for(let i=0;i<r.n;i++){const x=r.x+r.s*Math.min(i+.5,r.n-1)*o.b,z=r.zz+(i+1)*r.h;t+=`M${N(fX(x))} ${N(fZ(z))}V${N(fZ(z+900-(i<r.n-1?0:r.h/2)))}`}const A=r.x+r.s*.5*o.b,za=r.zz+r.h,k=r.h/o.b,zb=za+(r.n-1.5)*r.h,hh=e=>path([p(A,za+e),p(r.e,zb+e)]);return`<path class="bl" d="${t}"/><path class="hr" d="${hh(900)}"/><path class="bl" d="${hh(450)}"/>`};
  for(const s of ST){for(const r0 of s.g.run){const r=Object.assign({},r0,{zz:s.r.z+r0.z,h:s.g.h}),d=path(prof(r0,s.g.h,o).map(v=>p(v[0],v[1]+s.r.z)),1),c=r.lane==cut,g=`<path class="${c?'cut':'bh'}" d="${d}"/>`+(rs?`<g class="${c?'':'far'}">${rail(r)}</g>`:'');if(c)fr+=g;else bk+=g;
    if(o.b*(r.n-1)*sc>74&&s.g.h*sc>3){const m=p((r.x+r.e)/2,r.zz+r.n*r.h/2);lb+=txt(m[0]+(fx?-1:1)*r.s*(o.t*sc*.6+30),m[1]+o.t*sc*.7+22,r.n+' bậc',{s:11.5,c:'tg'})}}
-  for(const l of s.g.land){const x=l.p.map(v=>v[0]),a=Math.min(...x),b=max(x);md+=rc(p,[a,s.r.z+l.z],[b,s.r.z+l.z-o.tl],'cut')}}
+  for(const l of s.g.land){if(!l.near&&l.dep<=0)continue;const x=l.p.map(v=>v[0]),a=Math.min(...x),b=max(x);md+=rc(p,[a,s.r.z+l.z],[b,s.r.z+l.z-o.tl],'cut')}}
  /* sàn và dầm từng tầng; tầng dưới cùng sàn chạy hết lồng */
  lvz.forEach((l,i)=>{const u=ST.find(s=>s.to==l),e=u?u.g.run[u.g.run.length-1].e:0,sl=(a,b,c)=>ct+=`<path class="ex" d="${path([[a,l.z],[b,l.z],...(c>0?[[b,l.z-bh],[b-200,l.z-bh],[b-200,l.z-o.tl]]:[[b,l.z-o.tl]]),...(c<0?[[a+200,l.z-o.tl],[a+200,l.z-bh],[a,l.z-bh]]:[[a,l.z-o.tl]])].map(v=>p(...v)),1)}"/>`;
   if(!i)sl(xl,o.kind?xr:L+wl,0);else if(o.kind){sl(xl,0,1);sl(e,Math.max(e+900,xr),-1)}else sl(xl,Math.min(0,e),1)});
@@ -438,10 +481,27 @@ function section(){const sv=$('se'),w=sv.clientWidth,h=sv.clientHeight;if(!w||!h
  for(const s of ST){lb+=dimV(fZ(s.r.z),fZ(s.to.z),28,String(R(s.H)));const zs=[s.r.z,...s.g.run.map(r=>s.r.z+r.z+r.n*s.g.h)];if(s.ns.length>1&&gp>70)for(let i=1;i<zs.length;i++)lb+=dimV(fZ(zs[i-1]),fZ(zs[i]),56,f1(zs[i]-zs[i-1]))}
  /* kích thước ngang của tầng đang chọn, đặt dưới cùng */
  const s=cur.s,dy=h-46,r0=s.g.run[0],hs=[[r0.x,r0.e,`${r0.n-1} x ${f1(o.b)}`]];if(o.kind)s.g.land.forEach((l,i)=>{const n=s.g.run[i+1];hs.push([l.p[0][0],l.p[1][0],f1(o.d)],[n.x,n.e,`${n.n-1} x ${f1(o.b)}`])});else{const l=s.g.land.find(l=>!l.near);if(l)hs.push([r0.e,l.end,f1(l.end-r0.e)])}if(s.thru){const r=s.g.run[2];hs.push([-o.d,0,f1(o.d)],[r.e,r.x,`${r.n-1} x ${f1(o.b)}`])}
+ {const r=ss.g.run[1]||ss.g.run[0],c=p(r.x+r.s*.6*o.b,ss.r.z+r.z+ss.g.h*.8),k=Math.max(15,1.9*o.b*sc),d=k*.72;lb+=`<circle class="ga" cx="${N(c[0])}" cy="${N(c[1])}" r="${N(k)}"/><circle class="gb" cx="${N(c[0]-r.s*d)}" cy="${N(c[1]+d)}" r="9"/>`+txt(c[0]-r.s*d,c[1]+d+4,'A',{s:11.5,b:1,c:'gt'})}
  let bt='';if(hs.every(([a,b,t])=>Math.abs(b-a)*sc>t.length*6.3+4))for(const[a,b,t]of hs)bt+=dimH(fX(a),fX(b),dy,t);
  sv.innerHTML=q+bk+md+fr+ct+`<rect class="pp" x="${rx-1}" width="${w}" height="${h}"/><rect class="pp" width="${pad[0]-12}" height="${h}"/>`+lb+`<rect class="pp" y="${h-68}" width="${w+3}" height="72"/><rect class="pp" x="-3" y="-3" width="${w+6}" height="${one?51:37}"/>`+bt
   +band.map(([a,b],i)=>`<rect class="bd" data-i="${i}" x="0" y="${N(a)}" width="${w}" height="${N(b-a)}"/>`).join('')+txt(16,24,one?`Mặt cắt ${cur.n0} lên ${cur.s.to.n0}`:'Mặt cắt dọc lồng thang',{a:'start',s:14,b:1})+(one?txt(16,42,'Bấm vào tầng trên hoặc dưới để chuyển. Lăn chuột để phóng, kéo để dời.',{a:'start',c:'dt'}):'')
   +(w<430?'':`<rect class="cut" x="16" y="${h-20}" width="16" height="11"/>`+txt(38,h-10,o.kind?'Thang':'Vế bị cắt',{a:'start',s:11.5,c:'dt'})+(o.kind?'':`<rect class="bh" x="104" y="${h-20}" width="16" height="11"/>`+txt(126,h-10,'Vế phía sau',{a:'start',s:11.5,c:'dt'}))+`<rect class="ex" x="206" y="${h-20}" width="16" height="11"/>`+txt(228,h-10,'Sàn, dầm, tường có sẵn (minh họa)',{a:'start',s:11.5,c:'dt'}))}
+/* Chi tiết A: phóng to chỗ chiếu nghỉ gặp vế trên của tầng đang chọn. Hình chuyển dần theo số đang gõ, tỷ lệ giữ nguyên nên thấy rõ to nhỏ; chiếc giày 270 mm để so mặt bậc */
+let DT=null,TW=0;
+function morph(){clearTimeout(TW);if(!ST.length||!cur){DT=null;return detail()}const o=O,to={b:o.b,h:cur.s.g.h,t:o.t,tl:o.tl},a=DT,t0=Date.now();if(!a||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches||Object.keys(to).every(k=>Math.abs(a[k]-to[k])<.01)){DT=to;return detail()}
+ const st=()=>{const k=Math.min(1,(Date.now()-t0)/280),e=1-Math.pow(1-k,3);DT={};for(const i in to)DT[i]=a[i]+(to[i]-a[i])*e;detail();if(k<1)TW=setTimeout(st,16)};st()}
+function detail(){const sv=$('ct'),w=sv.clientWidth,h=sv.clientHeight;if(!w||!h)return;if(!DT||!cur){sv.innerHTML='';return}
+ const o=O,s=cur.s,G=s.g,r=G.run[1]||G.run[0],ld=G.run.length>1,l=ld&&G.land[0],dep=ld?Math.max(300,l.ln?l.dep:o.d):3000,{b,h:H,t,tl}=DT,oo=Object.assign({},o,{b,t,tl}),e=r.s,sc=Math.min((h-148)/(3.3*Math.max(170,H)+Math.max(150,tl)),(w-60)/(560+3.2*Math.max(300,b))),X0=w/2-e*(3.2*b-560)*sc/2,Y0=h-20-(Math.max(150,tl)*sc+40)-Math.max(0,(h-148-(3.3*H+Math.max(150,tl))*sc)/2);
+ const p=(x,z)=>[X0+e*x*sc,Y0-z*sc],pg=a=>path(a.map(q=>p(...q)),1),k=H/b,n=Math.hypot(1,k),tv=t*n;let q=hatch('hd','xd')+`<defs><clipPath id="cd"><rect x="12" y="52" width="${w-24}" height="${Math.max(1,h-64)}" rx="10"/></clipPath></defs><g clip-path="url(#cd)">`;
+ q+=`<path class="${ld?'cut':'ex'}" d="${pg([[-dep,0],[0,0],[0,-tl],[-dep,-tl]])}"/>`+(ld&&!o.kind?`<path class="ex" d="${pg([[-dep-200,5e3],[-dep,5e3],[-dep,-5e3],[-dep-200,-5e3]])}"/>`:'')+`<path class="cut" d="${pg(prof({x:0,s:1,z:0,n:r.n,last:r.last},H,oo))}"/>`;
+ q+=zone('tl',pg([[-dep,0],[0,0],[0,-tl],[-dep,-tl]]))+zone('t',pg([[0,0],[9*b,9*H],[9*b,9*H-tv],[0,-tv]]))+zone('h',pg([[-90,0],[0,0],[0,H],[-90,H]]))+zone('b',pg([[b,2*H],[2*b,2*H],[2*b,2*H+60],[b,2*H+60]]));
+ if(r.n>4){const g=3*b-275;const u=(x,z)=>p(g+x,3*H+z).map(N).join(" ");q+=`<path class="sh" d="M${u(4,16)}C${u(-6,60)} ${u(2,95)} ${u(8,128)}L${u(84,128)}C${u(88,98)} ${u(108,84)} ${u(150,72)}C${u(200,62)} ${u(262,58)} ${u(268,16)}Z"/><path class="so" d="M${u(0,0)}L${u(0,18)}L${u(270,18)}L${u(270,0)}Z"/>`}q+='</g>';
+ {const v=f1(o.b),W=nw('Mặt bậc',v),y=p(0,2*H)[1]-13,a=p(b,0)[0],c=p(2*b,0)[0],m=(a+c)/2;q+=note('b','Mặt bậc',v,[a,y],[c,y],e>0?m+6-W:m-6,y-26)}
+ {const v=f1(G.h),x=X0-e*18,W=nw('Cao bậc',v);q+=note('h','Cao bậc',v,[x,p(0,H)[1]],[x,Y0],e>0?x-16-W:x+16,(p(0,H)[1]+Y0)/2)}
+ {const v=f1(o.tl),x=X0-e*Math.min(dep*.6,330)*sc,W=nw(ld?'Dày chiếu nghỉ':'Dày sàn',v);q+=note('tl',ld?'Dày chiếu nghỉ':'Dày sàn',v,[x,Y0],[x,p(0,-tl)[1]],Math.max(16,Math.min(w-16-W,x-W/2)),p(0,-tl)[1]+27)}
+ {const v=f1(o.t),A=p(2*b,2*H),B=p(2*b+t*k/n,2*H-t/n),W=nw('Dày bản thang',v),x=e>0?B[0]+4:B[0]-4-W;q+=note('t','Dày bản thang',v,A,B,Math.max(16,Math.min(w-16-W,x)),B[1]+34)}
+ sv.innerHTML=q+khung(w,h)+`<circle class="gb" cx="25" cy="20" r="9"/>`+txt(25,24,'A',{s:11.5,b:1,c:'gt'})+txt(42,24.5,'Chi tiết bậc thang',{a:'start',s:14,b:1})+txt(16,43,'Phóng to từ mặt cắt, giày dài 270 mm để so mặt bậc',{a:'start',c:'dt'})}
+
 /* Lăn để phóng, kéo để dời, nhấp đúp về ban đầu */
 let pan=null,moved=false;$('se').addEventListener('wheel',e=>{e.preventDefault();const b=$('se').getBoundingClientRect(),k=Math.max(1,Math.min(14,zm.k*Math.exp(-e.deltaY*.0015))),r=k/zm.k,x=e.clientX-b.left,y=e.clientY-b.top;zm=k==1?{k:1,x:0,y:0}:{k,x:x-(x-zm.x)*r,y:y-(y-zm.y)*r};section()},{passive:false});
 $('se').addEventListener('mousedown',e=>{if(e.button<2){e.preventDefault();pan=[e.clientX-zm.x,e.clientY-zm.y,e.clientX,e.clientY];moved=false}});addEventListener('mousemove',e=>{if(!pan)return;if(!(e.buttons&5)){pan=null;return}if(!moved&&Math.hypot(e.clientX-pan[2],e.clientY-pan[3])<4)return;moved=true;zm.x=e.clientX-pan[0];zm.y=e.clientY-pan[1];section()});addEventListener('mouseup',()=>pan=null);$('se').addEventListener('dblclick',()=>{zm={k:1,x:0,y:0};section()});
@@ -460,19 +520,19 @@ function solid(){if(!V3)V3=view3d($('cv'),()=>[[196,203,214],document.documentEl
  V3.set(Float32Array.from(t),Float32Array.from(sg),k)}
 
 /* ---- Ô nhập, nút ---- */
-const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!busy){f(+b.dataset.v);segs();save();calc()}}),segs=()=>{for(const[i,v]of[['kind',kind],['dim',view]])for(const b of $(i).children){const on=+b.dataset.v==v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
-seg('kind',v=>{kind=v;zm={k:1,x:0,y:0};for(const r of rows)r.f=0;if(P)fitW()});seg('dim',v=>view=v);
-const fitW=()=>{const g=num($('gap').value)||0,v=kind?P.W:(P.W-g)/2;if(v>=300)$('w').value=String(R(v*10)/10)};
-function save(){for(const k of[...TXT,...SEL])HD.remember(k,$(k).value);for(const k of CHK)HD.remember(k,+$(k).checked);HD.remember('kind',kind);HD.remember('fx',fx);HD.remember('fy',fy);HD.remember('view',view);HD.remember('more',+$('more').open)}
-for(const k of TXT)$(k).oninput=()=>{if(k=='gap'&&P&&!kind)fitW();calc()},$(k).onchange=save;for(const k of[...CHK,...SEL])$(k).onchange=()=>{save();calc()};$('more').ontoggle=save;
-$('fy').onclick=()=>{fy=+!fy;save();draw()};$('fx').onclick=()=>{fx=+!fx;save();draw()};
-$('pick').onclick=()=>{say('Bấm 3 điểm trên mặt bằng, ESC để hủy.');HD.send('pick')};$('selb').onclick=()=>HD.send('sel');
+const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!busy){f(+b.dataset.v);segs();save();calc()}}),segs=()=>{for(const[i,v]of[['kind',kind],['dim',view],['side',fy]])for(const b of $(i).children){const on=+b.dataset.v==v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
+seg('kind',v=>{kind=v;zm={k:1,x:0,y:0};for(const r of rows)r.f=0});seg('dim',v=>view=v);
+function save(){for(const k of[...TXT,...SEL])HD.remember(k,$(k).value);for(const k of CHK)HD.remember(k,+$(k).checked);HD.remember('kind',kind);HD.remember('fy',fy);HD.remember('view',view);HD.remember('more',+$('more').open)}
+for(const k of TXT)$(k).oninput=calc,$(k).onchange=save;for(const k of[...CHK,...SEL])$(k).onchange=()=>{save();calc()};$('more').ontoggle=save;
+seg('side',v=>fy=v);
+$('pick').onclick=()=>{say('Vẽ 1 đường trên mặt bằng, ESC để thôi.');HD.send('pick')};$('selb').onclick=()=>HD.send('sel');
 $('go').onclick=()=>HD.send('build',{o:JSON.stringify(Object.assign({},O,{fx,fy,type:$('type').value,rail:$('rail').value,rs:+$('rs').value})),s:JSON.stringify(ST.map(s=>({a:s.r.id,b:s.to.id,h:s.g.h,run:s.g.run,land:s.g.land})))});
-{const ro=new ResizeObserver(()=>{if(O)draw()});for(const k of['wp','ws','v3'])ro.observe($(k))}
-HD.on('data',m=>{D=m;const M=(k,d)=>HD.mem(k,d),DF={b:300,h:165,d:1300,w:1250,gap:200,t:150,tl:150,off:0,mh:180,mb:250,mn:18,full:1,eq:1,hole:0,arrow:1,rs:1};
+{const ro=new ResizeObserver(()=>{if(O)draw()});for(const k of['wp','ws','wc','v3'])ro.observe($(k))}
+HD.on('data',m=>{D=m;const M=(k,d)=>HD.mem(k,d),DF={b:300,h:165,d:1300,w:1250,gap:200,t:150,tl:150,off:0,mh:180,mb:250,mn:18,eq:1,hole:0,arrow:1,rs:1};
  $('type').innerHTML=m.types.map(x=>`<option>${E(x)}</option>`).join('');$('rail').innerHTML=m.rails.map(x=>`<option>${E(x)}</option>`).join('');for(const k of TXT)$(k).value=M(k,DF[k]);for(const k of CHK)$(k).checked=M(k,DF[k])=='1';$('rs').value=M('rs',DF.rs);for(const k of['type','rail'])if([...$(k).options].some(p=>p.value==M(k,'')))$(k).value=M(k,'');
- kind=+M('kind',0);fx=+M('fx',0);fy=+M('fy',0);view=+M('view',0);$('more').open=M('more',0)=='1';zm={k:1,x:0,y:0};rows=m.levels.map(l=>({id:l.id,n0:l.n,z:l.z,c:!!l.c,n:0,f:0}));busy=false;segs();calc()});
-HD.on('pos',m=>{if(m.L){P={L:m.L,W:m.W,a:m.a};fitW();say('Đã lấy vị trí đặt.')}else say(m.m||'Chưa lấy được vị trí.',true);calc()});
+ kind=+M('kind',0);fy=+M('fy',0);view=+M('view',0);$('more').open=M('more',0)=='1';zm={k:1,x:0,y:0};rows=m.levels.map(l=>({id:l.id,n0:l.n,z:l.z,c:!!l.c,n:0,f:0}));busy=false;segs();calc()});
+HD.on('pos',m=>{if(m.m){say(m.m,true);return}P={a:m.a,nan:m.nan,x:m.x,y:m.y,dx:m.dx,dy:m.dy};say('Đã lấy hướng lên.');calc()});
+HD.on('land',m=>{K=m.p;say('Đã lấy line chiếu nghỉ.');calc()});$('lve').onclick=()=>{say('Vẽ line mép ngoài chiếu nghỉ, ESC để thôi.');HD.send('land',{pick:0})};$('lpick').onclick=()=>{say('Bấm vào một line có sẵn, ESC để thôi.');HD.send('land',{pick:1})};$('lbo').onclick=()=>{K=null;say('');calc()};
 HD.on('msg',m=>say(m.m,m.er));HD.on('built',m=>{last=!!m.ok;say(m.m,!m.ok);info()});
 </script>
 <script>/* mau */
@@ -481,17 +541,58 @@ const ICO=(()=>{const O='#334155',N=v=>(+v).toFixed(2),pl=(p,f)=>`<polygon point
 const post=(t,o)=>chrome.webview.f({data:Object.assign({t},o)});
 const mk=a=>a.map(([n,z,c],i)=>({id:i+1,n,z,c})),L3=()=>mk([['Tầng 1',0,1],['Tầng 1 (kết cấu)',-50,0],['Tầng 2',3600,1],['Tầng 3',6900,1],['Mái',10200,1]]),L5=()=>mk([['Hầm 1',-3300,1],['Tầng 1',0,1],['Tầng 2',4500,1],['Tầng 3',7800,1],['Tầng 4',11100,1],['Mái',14700,1]]);
 const TY=['Bê tông liền khối dày 150 (HDTOOL tự tạo)','Cast-In-Place Stair: Monolithic Stair','Precast Stair: Precast Stair','Assembled Stair: 190mm max riser 250mm going'],RL=['900mm Pipe','1100mm','Glass Panel - Bottom Fill'];
-const send0=(lv,mem,pos)=>{P=null;cur=null;last=false;post('frame',{dark:document.documentElement.classList.contains('dark'),border:0,mem:mem||{}});post('data',{levels:lv||L3(),types:TY,rails:RL});if(pos)post('pos',pos);say('')};
+const send0=(lv,mem,pos,ln)=>{P=null;K=ln||null;if(!rv.hidden)rvDong();cur=null;last=false;post('frame',{dark:document.documentElement.classList.contains('dark'),border:0,mem:mem||{}});post('data',{levels:lv||L3(),types:TY,rails:RL});if(pos)post('pos',pos);say('')};
+const PM={a:-19.4,nan:1};
 const CA={
- '3 tầng':()=>send0(null,null,{L:4900,W:2700,a:0}),
- '5 tầng cao khác nhau':()=>send0(L5(),null,{L:5400,W:2700,a:0}),
- 'Chưa bấm vị trí':()=>send0(),
- 'Lồng thang chật':()=>send0(L5(),null,{L:4700,W:2700,a:0}),
- 'Tầng 1 cao 6 m, 4 vế':()=>send0(mk([['Tầng 1',0,1],['Tầng 2',6000,1],['Tầng 3',9300,1]]),null,{L:5400,W:2700,a:0}),
- 'Vế cuối đi thẳng':()=>{send0(mk([['Tầng 2',4500,1],['Tầng 3',7800,1],['Mái',12600,1]]),null,{L:4300,W:2700,a:0});cur=rows[1];rows[1].f=5;calc()},
- 'Thang thẳng':()=>send0(mk([['Tầng 1',0,1],['Tầng 2',3600,1],['Tầng 3',6900,1]]),{kind:1,d:1500},{L:7800,W:1800,a:0})};
-window.gia=m=>{if(m.t=='pick')setTimeout(()=>post('pos',{L:kind?9600:5400,W:kind?1800:2700,a:0}),250);if(m.t=='build')post('built',{ok:1,m:`Bản xem thử: trong Revit sẽ dựng ${ST.length} cầu thang, mỗi tầng một cái, nối nhau tại sàn.`});if(m.t=='sel')post('msg',{m:'Bản xem thử: trong Revit sẽ chọn các thang vừa dựng.'})};
+ '3 tầng':()=>send0(null,null,PM),
+ '5 tầng cao khác nhau':()=>send0(L5(),null,PM),
+ 'Chưa vẽ hướng':()=>send0(),
+ 'Tầng 1 cao 6 m, 4 vế':()=>send0(mk([['Tầng 1',0,1],['Tầng 2',6000,1],['Tầng 3',9300,1]]),null,PM),
+ 'Chiếu nghỉ theo line':()=>send0(L5(),null,PM,LX(2950)),
+ 'Line quá gần':()=>send0(L5(),null,PM,LX(1700)),
+ 'Vế cuối đi thẳng':()=>{send0(mk([['Tầng 2',4500,1],['Tầng 3',7800,1],['Mái',12600,1]]),null,PM);cur=rows[1];rows[1].f=5;calc()},
+ 'Thang thẳng':()=>send0(mk([['Tầng 1',0,1],['Tầng 2',3600,1],['Tầng 3',6900,1]]),{kind:1,d:1500},PM)};
+window.gia=m=>{if(m.t=='pick')rvMo('huong');if(m.t=='land')rvMo(m.pick?'pick':'ve');if(m.t=='build')post('built',{ok:1,m:`Bản xem thử: trong Revit sẽ dựng ${ST.length} cầu thang, mỗi tầng một cái, nối nhau tại sàn.`});if(m.t=='sel')post('msg',{m:'Bản xem thử: trong Revit sẽ chọn các thang vừa dựng.'})};
 $('rb1').innerHTML=HD.icon('glasswall');$('rb2').innerHTML=`<span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true">${ICO}</svg></span>`;
 Object.keys(CA).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{for(const x of $('mau').querySelectorAll('button'))x.classList.toggle('on',x==b);CA[k]()};$('mau').append(b);if(!i)addEventListener('load',()=>b.click())});
+
+/* Nét nổi: viền tối + nét dày + mũi tên lớn, điểm bấm có số, nhãn chạy theo chuột. Bản thật: lớp phủ trong suốt nằm trên cửa sổ view, chuột bấm xuyên qua, không ghi gì vào dự án */
+const noi=(a,b,c,ar)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/L,(b[1]-a[1])/L],e=ar?[b[0]-u[0]*16,b[1]-u[1]*16]:b,d='M'+a.map(N)+'L'+e.map(N),g=Math.atan2(u[1],u[0])*180/Math.PI,t=ar?'<path class="na" transform="translate('+b.map(N)+') rotate('+N(g)+')" d="M0 0L-24 -11V11z"/>':'';return'<g class="noi '+c+'"><path class="n0" d="'+d+'"/><path class="n1" d="'+d+'"/>'+t+'</g>'};
+const cham=(p,n,c)=>'<g class="noi '+c+'"><circle class="nc" cx="'+N(p[0])+'" cy="'+N(p[1])+'" r="10"/><text x="'+N(p[0])+'" y="'+N(p[1]+4.5)+'" text-anchor="middle" font-size="13" font-weight="700">'+n+'</text></g>';
+const nhan=(p,t,c)=>{const w=t.length*6.9+18;return'<g class="noi '+c+'"><rect class="nl" x="'+N(p[0]+16)+'" y="'+N(p[1]-30)+'" width="'+N(w)+'" height="24" rx="6"/><text x="'+N(p[0]+16+w/2)+'" y="'+N(p[1]-13.5)+'" text-anchor="middle" font-size="12.5" font-weight="700">'+t+'</text></g>'};
+const goc=t=>f1(((t*180/Math.PI)%360+360)%360)+' độ';
+/* ===== Giả lập mặt bằng Revit để vẽ thử 1 đường. Bản thật bấm ngay trên Revit, không có khung này ===== */
+const rv=document.createElement('div');rv.id='rv';rv.hidden=true;rv.innerHTML='<svg xmlns="http://www.w3.org/2000/svg"></svg><div class="rt"><b>Mặt bằng Revit (minh họa)</b><span id="rm"></span><button class="btn" id="rl">Vẽ lại</button><button class="btn pri" id="rx">Xem hình trong tool</button></div>';$('mid').append(rv);
+const rs=rv.firstChild,GOC=70.6*Math.PI/180,UD=[Math.cos(GOC),Math.sin(GOC)],UN=[-UD[1],UD[0]],LW=2700,LL0=5900;let A=null,B=null,con=null,buoc=0,viec='huong',C=null,tro=-1;
+const wd=(x,y)=>[UD[0]*x+UN[0]*y,UD[1]*x+UN[1]*y]; // tọa độ lồng thang mẫu: x theo hướng lên, y sang trái; gốc giữa lồng
+{const p=wd(-1500,-725);Object.assign(PM,{x:p[0],y:p[1],dx:UD[0],dy:UD[1]})}
+const LX=x=>[...wd(x,-LW/2),...wd(x,LW/2)],LC=[LX(2800),LX(LL0/2),[...wd(-1500,-LW/2),...wd(LL0/2,-LW/2)]]; // line pick được: nét CAD chiếu nghỉ, mặt tường cuối, mặt tường bên
+const tl=()=>{const w=rs.clientWidth,h=rs.clientHeight,k=Math.min(w/6600,(h-60)/8600);return{k,f:p=>[w/2+p[0]*k,h/2+26-p[1]*k],g:(x,y)=>[(x-w/2)/k,(h/2+26-y)/k]}};
+const nan=(a,b)=>{let t=Math.atan2(b[1]-a[1],b[0]-a[0]),c=null;for(let i=0;i<4;i++){const g=GOC+i*Math.PI/2,d=Math.atan2(Math.sin(t-g),Math.cos(t-g));if(Math.abs(d)<3*Math.PI/180)c=g}return c==null?{t,n:Math.abs(0)}:{t:c,n:1}};
+function rvVe(){if(rv.hidden)return;const T=tl(),F=T.f,poly=(l,c,z)=>'<path class="'+c+'" d="'+path(l.map(q=>F(q)),z)+'"/>',X=l=>l.map(q=>wd(q[0],q[1])),h=LW/2,l=LL0/2;
+ let q='<defs><pattern id="rg" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><path d="M0 0L9 9M9 0L0 9" stroke="#5B6778" stroke-width=".8"/></pattern></defs>';
+ for(const y of[h,-h-200])q+=poly(X([[-l-900,y],[l,y],[l,y+200],[-l-900,y+200]]),'rw',1);q+=poly(X([[l,-h-1500],[l+700,-h-1500],[l+700,h+1500],[l,h+1500]]),'rb',1);
+ /* nét CAD mờ có sẵn để đồ theo */
+ const x0=-1500;for(let i=0;i<11;i++)for(const y of[-h,100])q+=poly(X([[x0+i*300,y],[x0+i*300,y+1250]]),'rc');q+=poly(X([[x0,-100],[x0+3000,-100],[x0+3000,100],[x0,100]]),'rc',1)+poly(X([[x0,-725],[x0+1100,-725]]),'rc')+poly(X([[2800,-h],[2800,h]]),'rc')+poly(X([[x0+900,-815],[x0+1100,-725],[x0+900,-635]]),'rc');
+ if(A&&B&&(buoc==2||viec!='huong')&&cur&&cur.s){const G=cur.s.g,o=O,r=nan(A,B),D0=[Math.cos(r.t),Math.sin(r.t)],sd=fy&&!kind?-1:1,U=[-D0[1]*sd,D0[0]*sd],m=(x,y)=>[A[0]+D0[0]*x+U[0]*(y-o.w/2),A[1]+D0[1]*x+U[1]*(y-o.w/2)],MP=l=>l.map(v=>m(v[0],v[1]));
+  for(const d of G.land)q+=poly(MP(d.p),'rn',1);const way=[];G.run.forEach((n,i)=>{const y=y0(n,o),e=G.land[i],nx=G.run[i+1];q+=poly(MP([[n.x,y],[n.e,y],[n.e,y+o.w],[n.x,y+o.w]]),'rn',1);for(let j=1;j<n.n-1;j++)q+=poly(MP([[n.x+n.s*j*o.b,y],[n.x+n.s*j*o.b,y+o.w]]),'rl');way.push([n.x,y+o.w/2],[n.e,y+o.w/2]);if(e&&!o.kind&&nx.s!=n.s){const x=e.near?-o.d/2:(e.end+Math.max(n.e,nx.x))/2;way.push([x,y+o.w/2],[x,y0(nx,o)+o.w/2])}});
+  q+=poly(MP(way),'rw2')}
+ const ln=(k,c)=>poly([[k[0],k[1]],[k[2],k[3]]],c),xa=(a,r,d)=>[a[0]+Math.cos(r.t)*d,a[1]+Math.sin(r.t)*d];
+ if(viec=='pick'&&buoc<2)LC.forEach((k,i)=>q+=i==tro?noi(F([k[0],k[1]]),F([k[2],k[3]]),'xn')+nhan(F([(k[0]+k[2])/2,(k[1]+k[3])/2]),'Bấm để lấy line này','xn'):ln(k,'rk'));
+ if(K&&P&&!(viec!='huong'&&buoc<2)){const a=F([K[0],K[1]]),b=F([K[2],K[3]]);q+=noi(a,b,'xn')+(buoc==2?nhan(b,'Mép chiếu nghỉ','xn'):'')}
+ if(viec=='ve'&&C){if(buoc==1&&con){const r=nan(C,con),d=Math.hypot(con[0]-C[0],con[1]-C[1]),b=F(xa(C,r,d));q+=noi(F(C),b,'xn')+nhan(b,R(d)+' mm'+(r.n?', đã nắn thẳng':''),'xn')}if(buoc<2)q+=cham(F(C),1,'xn')}
+ if(A){const e=buoc==2||viec!='huong'?B:con;if(e){const r=nan(A,e),d=Math.max(Math.hypot(e[0]-A[0],e[1]-A[1]),buoc==2||viec!='huong'?1500:1),b=F(xa(A,r,d));q+=noi(F(A),b,'cm',1)+(viec=='huong'?nhan(b,buoc==2?'Hướng lên':'Hướng lên, '+goc(r.t)+(r.n?', đã nắn thẳng':''),'cm'):'')}q+=cham(F(A),1,'cm')}
+ rs.innerHTML=q;
+ $('rm').textContent=buoc==2?(viec=='huong'?'Thang đã nằm đúng chỗ. Giờ vẽ line hoặc pick line chiếu nghỉ ở cột trái':'Chiếu nghỉ đã kéo tới line'):viec=='pick'?'Bấm vào line làm mép ngoài chiếu nghỉ (nét CAD hoặc mặt tường, rê chuột sẽ sáng lên)':viec=='ve'?(buoc?'2/2: bấm điểm cuối line':'1/2: bấm điểm đầu line mép ngoài chiếu nghỉ'):buoc?'2/2: bấm điểm thứ hai theo chiều mũi tên':'1/2: bấm giữa bậc đầu tiên, chỗ chân mũi tên';}
+function rvMo(v){viec=v||'huong';con=C=null;tro=-1;buoc=0;if(viec=='huong')A=B=null;else{A=[P.x,P.y];B=[P.x+P.dx*1000,P.y+P.dy*1000]}rv.hidden=false;rvVe()}
+const rvGan=e=>{const b=rs.getBoundingClientRect(),m=[e.clientX-b.left,e.clientY-b.top],F=tl().f;let g=12,r=-1;LC.forEach((k,i)=>{const a=F([k[0],k[1]]),c=F([k[2],k[3]]),dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((m[0]-a[0])*dx+(m[1]-a[1])*dy)/(dx*dx+dy*dy))),d=Math.hypot(a[0]+dx*t-m[0],a[1]+dy*t-m[1]);if(d<g){g=d;r=i}});return r};
+const rvDong=()=>{rv.hidden=true;if(buoc<2)say('');buoc=buoc<2?0:2};
+const rvP=e=>{const b=rs.getBoundingClientRect();return tl().g(e.clientX-b.left,e.clientY-b.top)};
+rs.addEventListener('mousemove',e=>{if(viec=='pick'&&buoc==0){const t=rvGan(e);if(t!=tro){tro=t;rvVe()}}else if(buoc==1){con=rvP(e);rvVe()}});
+rs.addEventListener('click',e=>{const p=rvP(e);if(viec=='pick'){const t=rvGan(e);if(buoc==2)return;if(t<0){$('rm').textContent='Chưa trúng line nào, bấm lại vào line';return}buoc=2;post('land',{p:LC[t]});return}
+ if(viec=='ve'){if(buoc==0){C=p;buoc=1}else if(buoc==1){const d=Math.hypot(p[0]-C[0],p[1]-C[1]);if(d<200){$('rm').textContent='Hai điểm quá gần nhau, bấm xa hơn';return}const r=nan(C,p);buoc=2;post('land',{p:[...C,C[0]+Math.cos(r.t)*d,C[1]+Math.sin(r.t)*d]})}rvVe();return}
+ if(buoc==0){A=p;buoc=1}else if(buoc==1){if(Math.hypot(p[0]-A[0],p[1]-A[1])<200){$('rm').textContent='Hai điểm quá gần nhau, bấm xa hơn';return}B=p;buoc=2;const r=nan(A,B),g=r.t*180/Math.PI;post('pos',{a:g-90*Math.round(g/90),nan:r.n,x:A[0],y:A[1],dx:Math.cos(r.t),dy:Math.sin(r.t)})}rvVe()});
+$('rl').onclick=()=>rvMo(viec);$('rx').onclick=rvDong;addEventListener('keydown',e=>{if(e.key=='Escape'&&!rv.hidden){e.stopImmediatePropagation();rvDong()}},true);
+new ResizeObserver(rvVe).observe(rv);{const c0=calc;calc=function(){c0();rvVe()}}
 </script>
 </body></html>

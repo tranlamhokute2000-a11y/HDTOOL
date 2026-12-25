@@ -71,6 +71,9 @@ class AnhThu : ViewShotWebForm
 {
     public List<string> Viec = new List<string>(); public string Dir, LoiCanh; public RtScene Canh;
     public AnhThu(string dir) : base(null) { Dir = dir; }
+    public List<ViewShotDoc> Docs = new List<ViewShotDoc> { new ViewShotDoc { Name = "Trạm bơm", Guid = "g1", Active = true } };
+    protected override void AskDocs() { GotDocs(Docs); }
+    protected override bool IsOpen(ViewShot s) { return s.P != null && Docs.Exists(d => d.Name == s.P.Name && d.Guid == s.P.Guid); }
     protected override string AskFolder(string now) { Viec.Add("dir"); return Dir; }
     protected override void OpenFolder(string d) { Viec.Add("mo " + d); }
     protected override void CopyImage(Bitmap b) { Viec.Add("chep " + b.Width); }
@@ -180,35 +183,73 @@ partial class KiemTraWeb
             run.Close();
         }
 
-        static ViewShot Chup(int w, bool d3, RtCamera cam, string dir)
+        static ViewShot Chup(int w, bool d3, RtCamera cam, string dir, string prj, string guid, DateTime gio)
         {
             Bitmap b = new Bitmap(w, w * 9 / 16, System.Drawing.Imaging.PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { g.Clear(Color.White); g.FillRectangle(Brushes.SteelBlue, w / 4, w / 8, w / 2, w / 4); }
-            ViewShot s = new ViewShot { Shot = b, Thumb = ViewShotThumb.Make(b), Is3D = d3, Cam = cam, Why = d3 ? "" : "Mặt bằng, mặt cắt chỉ chụp được. Muốn render hãy chụp ở view 3D.", ViewName = "{3D}", DocPath = Path.Combine(dir, "x.rvt") }; s.Name = ViewShotStore.NextName(); ViewShotStore.Shots.Add(s); return s;
+            ViewShot s = new ViewShot { Shot = b, Is3D = d3, Cam = cam, Why = d3 ? "" : "Mặt bằng, mặt cắt chỉ chụp được. Muốn render hãy chụp ở view 3D.", ViewName = "{3D}", ViewUid = "uid-1", DocPath = Path.Combine(dir, "x.rvt"), Prj = prj, Guid = guid, Time = gio }; ViewShotStore.Add(s); return s;
         }
+        /// <summary>Như tắt Revit rồi mở lại: quên hết danh sách trong bộ nhớ.</summary>
+        static void Quen() { ViewShotLib.Flush(20000); ((System.Collections.IDictionary)typeof(ViewShotLib).GetField("All", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null)).Clear(); ViewShotStore.Shots.Clear(); }
+        static ViewShotProject Da(string n) { return ViewShotLib.Projects().Find(p => p.Name == n); }
         static async Task Doi(Form w, string js, int ms) { System.Diagnostics.Stopwatch k = System.Diagnostics.Stopwatch.StartNew(); while (await JS(w, "return !!(" + js + ")") != "true" && k.ElapsedMilliseconds < ms) await Task.Delay(50); }
+        static Task Gq(Form w, string ten, string js, string can) { return Gk(w, ten, js, "\"" + can + "\""); }
         public static async void ChayAnh(Form run)
         {
             try
             {
                 string dir = Path.Combine(outDir, "luu"); Directory.CreateDirectory(dir); RtScene canh = CanhMau.Tao(1200, -800); RtCamera cam = CanhMau.May(1200, -800, false, 960, 540);
-                Chup(960, true, cam, dir); Chup(1920, false, null, dir); ViewShotStore.Shots[0].Name = "<b>A</b>/ong"; AnhThu w = await Len(run, new AnhThu(dir) { Canh = canh });
-                await Gk(w, "2 anh, dang xem anh moi nhat, mat bang khong render", "return [S.length,$('ti').textContent,$('sz').textContent,$('go').disabled,N('#strip b'),$('im').naturalWidth].join()", "\"2,Vị trí cần chú ý 02,1920 x 1080,true,0,1920\"");
-                await Gl(w, "$('strip').children[0].click()"); await Gk(w, "Chon anh 3D", "return [$('sz').textContent,$('go').disabled,$('go').textContent].join()", "\"960 x 540,false,Render ảnh\"");
-                await Gl(w, "document.querySelector('[data-k=QUALITY] [data-v=\"0\"]').click();$('go').click()"); await Doi(w, "!$('pg').hidden||S[0].r", 3000); await Doi(w, "S[0].r&&run==null", 30000); await Task.Delay(300); await Gk(w, "Render xong ngay trong cua so", "return [ren,S[0].r,$('pg').hidden,$('go').textContent,$('sz').textContent].join()", "\"true,true,true,Render lại,960 x 540\""); await Anh(w, "anhchup.png");
+                int rac = 0; ViewShotLib.Trash = l => { foreach (string x in l) { File.Delete(x); rac++; } };
+                DateTime t0 = DateTime.Today.AddHours(8); string A = "Trạm bơm", Bn = "Khách sạn <b>R</b>: tầng 5/12";
+                ViewShot s1 = Chup(960, true, cam, dir, A, "g1", t0), s2 = Chup(1920, false, null, dir, A, "g1", t0.AddMinutes(1)); s1.Clips.Add(new RtClip { Min = new double[] { -1.5, 1e-7, 3 }, Max = new double[] { 4000.123456789, 5, 6 } }); s1.Name = "<b>A</b>/ong"; ViewShotLib.SaveText(s1);
+                Chup(960, true, cam, dir, Bn, "g2", t0.AddDays(-3)); Chup(960, true, cam, dir, Bn, "g2", t0.AddDays(-3)); Chup(960, true, cam, dir, A, "g9", t0.AddDays(-9)); ViewShotLib.Flush(20000);
+                Ok("Kho: 3 du an, trung ten khac ma thi tach rieng", ViewShotLib.Projects().Count == 3 && Directory.GetDirectories(ViewShotLib.Root).Length == 3 && Directory.Exists(Path.Combine(ViewShotLib.Root, "Trạm bơm (2)")), Vc(ViewShotLib.Projects().Select(p => p.Key + "=" + p.L.Count).ToList()));
+                Quen(); ViewShot n1 = Da(A).L[1]; Ok("Mo lai Revit: may anh, hop cat, ten, gio y nguyen", n1.Name == "<b>A</b>/ong" && n1.Cam.HalfW == cam.HalfW && n1.Cam.Eye[0] == cam.Eye[0] && n1.Cam.F[2] == cam.F[2] && n1.Clips.Count == 1 && n1.Clips[0].Max[0] == 4000.123456789 && n1.Clips[0].Min[1] == 1e-7 && n1.Time == t0 && n1.ViewUid == "uid-1" && n1.W == 960, n1.Name);
+                using (Bitmap g = ViewShotLib.Read(n1, false)) Ok("Anh trong kho dung tung diem", g.Size == new Size(960, 540) && g.GetPixel(480, 200).ToArgb() == Color.SteelBlue.ToArgb() && g.GetPixel(2, 2).ToArgb() == Color.White.ToArgb(), null);
+
+                AnhThu w = await Len(run, new AnhThu(dir) { Canh = canh }); await Doi(w, "$('im').naturalWidth==1920", 5000);
+                await Gq(w, "Mo len thay anh cu cua du an dang mo, moi nhat dung dau", "return [S.length,$('ti').textContent,$('sz').textContent,$('go').disabled,N('#strip b'),$('prj').selectedOptions[0].textContent,$('prj').options.length,N('#kp b')].join('|')", "2|Vị trí cần chú ý 02|1920 x 1080|true|0|Trạm bơm (đang mở)|3|0");
+                await Doi(w, "[...$('strip').querySelectorAll('img')].every(i=>i.naturalWidth==480)", 4000); await Gq(w, "Anh nho hien du", "return [...$('strip').querySelectorAll('img')].map(i=>i.naturalWidth).join()", "480,480");
+                await Gl(w, "$('strip').children[1].click()"); await Doi(w, "$('sz').textContent=='960 x 540'", 4000); await Gq(w, "Chon anh 3D cu: render duoc", "return [$('sz').textContent,$('go').disabled,$('go').textContent].join()", "960 x 540,false,Render ảnh"); Ok("Nha anh goc khong xem khoi bo nho", Da(A).L[0].Shot == null && Da(A).L[1].Shot != null, null);
+                await Gl(w, "document.querySelector('[data-k=QUALITY] [data-v=\"0\"]').click();$('go').click()"); await Doi(w, "!$('pg').hidden||S[1].r", 3000); await Doi(w, "S[1].r&&run==null", 30000); await Task.Delay(300); await Gq(w, "Render xong ngay trong cua so", "return [ren,S[1].r,$('pg').hidden,$('go').textContent,$('sz').textContent].join()", "true,true,true,Render lại,960 x 540"); ViewShotLib.Flush(20000); Ok("Ban render vao kho", ViewShotLib.FileOf(Da(A).L[1], true) != null, null); await Anh(w, "anhchup.png");
                 await Gl(w, "$('bdir').click()"); await Gk(w, "Chon thu muc", "return $('dir').value.endsWith('luu')", "true"); await Gl(w, "$('save').click()"); await Gl(w, "$('save').click()"); Ok("Luu khong ghi de, bo ky tu cam", Directory.GetFiles(dir, "*render*.png").Length == 2, Vc(new List<string>(Directory.GetFiles(dir).Select(Path.GetFileName))));
                 await Gl(w, "$('tab').children[0].click()"); await Gl(w, "document.querySelector('[data-k=FORMAT] [data-v=\"1\"]').click();$('save').click()"); Ok("Luu JPG anh chup", Directory.GetFiles(dir, "*.jpg").Length == 1, null);
                 await Gl(w, "$('copy').click();$('odir').click()"); Ok("Chep anh, mo thu muc", w.Viec.Contains("chep 960") && w.Viec.Exists(x => x.StartsWith("mo ")), Vc(w.Viec));
-                await Gl(w, "dat('name','Trục kỹ thuật')"); Ok("Doi ten anh", ViewShotStore.Shots[0].Name == "Trục kỹ thuật", ViewShotStore.Shots[0].Name);
-                await Gl(w, "document.querySelector('[data-k=QUALITY] [data-v=\"2\"]').click();$('go').click();$('go').click()"); await Task.Delay(500); await Gl(w, "$('stop').click()"); await Doi(w, "run==null", 15000); await Gk(w, "Bam Dung: khong ket", "return [run,$('pg').hidden,$('go').disabled].join()", "\",true,false\"");
-                w.LoiCanh = "View 3D không còn <b>."; Chup(960, true, cam, dir); w.GetType().BaseType.GetMethod("Show", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null, new Type[] { typeof(ViewShot) }, null).Invoke(w, new object[] { ViewShotStore.Shots[2] }); await Task.Delay(200); await Gk(w, "Chup them: tu hien anh moi", "return [S.length,$('ti').textContent].join()", "\"3,Vị trí cần chú ý 03\"");
-                await Gl(w, "$('go').click()"); await Gk(w, "Khong lay duoc mo hinh: bao do, khong ket", "return [run,$('st').className,$('im').hidden,$('go').disabled].join()", "\",er,false,false\""); w.LoiCanh = null;
+                await Gl(w, "dat('name','Trục kỹ thuật')"); Ok("Doi ten anh", Da(A).L[1].Name == "Trục kỹ thuật", Da(A).L[1].Name);
+                await Gl(w, "document.querySelector('[data-k=QUALITY] [data-v=\"2\"]').click();$('go').click();$('go').click()"); await Task.Delay(500); await Gl(w, "$('strip').children[1].querySelector('.x')&&$('strip').children[1].querySelector('.x').click()"); await Gl(w, "$('stop').click()"); await Doi(w, "run==null", 15000); await Gq(w, "Bam Dung: khong ket, dang render thi khong xoa duoc", "return [run,$('pg').hidden,$('go').disabled,S.length].join()", ",true,false,2");
+                w.LoiCanh = "View 3D không còn <b>."; ViewShot s3 = Chup(960, true, cam, dir, A, "g1", t0.AddMinutes(5)); w.GetType().BaseType.GetMethod("Show", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null, new Type[] { typeof(ViewShot) }, null).Invoke(w, new object[] { s3 }); await Task.Delay(200); await Gq(w, "Chup them: tu hien anh moi, tu luu", "return [S.length,$('ti').textContent,$('st').textContent.includes('lưu vào kho')].join()", "3,Vị trí cần chú ý 03,true");
+                await Gl(w, "$('go').click()"); await Gq(w, "Khong lay duoc mo hinh: bao do, khong ket", "return [run,$('st').className,$('im').hidden,$('go').disabled].join()", ",er,false,false"); w.LoiCanh = null;
                 await Gl(w, "document.querySelector('[name=eng][value=\"1\"]').click()"); await Gl(w, "$('go').click()"); Ok("Mo hop Render cua Revit", w.Viec.Contains("revit Vị trí cần chú ý 03"), Vc(w.Viec)); await Gl(w, "document.querySelector('[name=eng][value=\"0\"]').click()");
                 await Gl(w, "$('pic').dispatchEvent(new WheelEvent('wheel',{deltaY:-600,clientX:300,clientY:300,bubbles:true,cancelable:true}))"); await Gk(w, "Lan chuot phong anh", "return Z>2&&$('im').style.transform.includes('scale')", "true"); await Gl(w, "$('pic').ondblclick()");
-                await Gl(w, "$('strip').children[2].querySelector('.x').click()"); await Gk(w, "Bo anh, chuyen sang anh ben canh", "return [S.length,$('ti').textContent].join()", "\"2,Vị trí cần chú ý 02\""); Ok("Bo that", ViewShotStore.Shots.Count == 2, null);
-                await CatChu(w, new Size(1240, 800), new Size(960, 620)); await JS(w, "document.querySelector('[data-d=\"1\"]').click()"); await Task.Delay(250); await Anh(w, "anhchup_toi.png"); await JS(w, "document.querySelector('[data-d=\"0\"]').click()");
-                await Gl(w, "$('strip').querySelector('.x').click();$('strip').querySelector('.x').click()"); await Gk(w, "Het anh: bao ro", "return [S.length,$('ti').textContent,$('go').disabled,$('im').hidden].join()", "\"0,Chưa có ảnh,true,true\"");
-                await Gl(w, "document.querySelector('[data-k=RES] [data-v=\"2\"]').click();$('hide').click()"); Ok("Lua chon ap cho lan chup sau", ViewShotStore.Options().W == 3840 && !ViewShotStore.Options().Hide, null);
-                await Esc(w); Ok("ESC dong ngay", w.IsDisposed, null); w = await Len(run, new AnhThu(dir)); await Gk(w, "Nho lua chon", "return [C.RES,C.HIDE,C.FORMAT,C.QUALITY].join()", "\"2,0,1,2\""); await Gl(w, "$('next').click()"); Ok("Chup tiep: dong cua so, mo thanh chup", w.IsDisposed && w.Viec.Contains("chup"), Vc(w.Viec)); HDToolWeb.Shutdown();
+                await Gl(w, "$('strip').children[0].querySelector('.x').click()"); await Gq(w, "Xoa anh phai hoi truoc", "return [S.length,document.querySelector('.ask').classList.contains('on')].join()", "3,true"); await Gl(w, "pri()"); await Gq(w, "Dong y thi xoa, sang anh ben canh", "return [S.length,$('ti').textContent].join()", "2,Vị trí cần chú ý 02"); ViewShotLib.Flush(9000); Ok("Xoa ca 3 file vao thung rac", rac == 3 && Da(A).L.Count == 2, rac.ToString());
+                await Esc(w); Ok("ESC dong ngay", w.IsDisposed, null); HDToolWeb.Shutdown();
+            }
+            catch (Exception ex) { Ok("ngoai le", false, ex.ToString()); }
+            run.Close();
+        }
+
+        public static async void ChayKhoAnh(Form run)
+        {
+            try
+            {
+                string dir = Path.Combine(outDir, "luu"); Directory.CreateDirectory(dir); RtCamera cam = CanhMau.May(1200, -800, false, 960, 540); ViewShotLib.Trash = l => { foreach (string x in l) File.Delete(x); }; DateTime t0 = DateTime.Today.AddHours(8); string A = "Trạm bơm", Bn = "Khách sạn <b>R</b>: tầng 5/12";
+                Chup(960, true, cam, dir, A, "g1", t0); Chup(1920, false, null, dir, A, "g1", t0.AddMinutes(1)); Chup(960, true, cam, dir, Bn, "g2", t0.AddDays(-3)); Chup(960, true, cam, dir, Bn, "g2", t0.AddDays(-3)); Chup(960, true, cam, dir, A, "g9", t0.AddDays(-9)); ViewShotStore.Remember("DIR", dir); ViewShotStore.Remember("FORMAT", "1"); Quen();
+                AnhThu w = await Len(run, new AnhThu(dir)); await Doi(w, "$('im').naturalWidth==1920", 5000);
+                // Kho ảnh
+                string K = "const ph=()=>[...$('kg').querySelectorAll('.ph')],nh=(k,o)=>ph()[k].dispatchEvent(new MouseEvent('mousedown',Object.assign({bubbles:true,button:0},o))),phim=(k,o)=>$('kg').dispatchEvent(new KeyboardEvent('keydown',Object.assign({key:k,bubbles:true,cancelable:true},o)));";
+                await Gl(w, "$('vs').children[1].click()"); await Doi(w, "[...$('kg').querySelectorAll('img')].every(i=>i.naturalWidth>0)", 4000); await Gq(w, "Trang Kho: du an, so anh, dung luong", "return [!$('xem').hidden,$('kp').children.length,$('kp').children[0].textContent+$('kp').children[2].textContent,ph().length,/Kho đang dùng \\d+ MB/.test($('ks').textContent)].join('|')".Replace("return [", K + "return ["), "false|3|Trạm bơmĐang mở2Trạm bơm (2)1|2|true"); await Anh(w, "khoanh.png");
+                await Gl(w, "[...$('kp').children].find(b=>b.textContent.includes('Khách')).click()"); await Task.Delay(250); await Gq(w, "Sang du an khac: ten co ky tu la van dung", K + "return [$('kt').textContent,ph().length,N('#kt b'),$('kg').querySelectorAll('h4').length].join('|')", Bn + "|2|0|1");
+                await Gl(w, K + "nh(0);nh(1,{shiftKey:true});$('kout').click()"); for (int i = 0; i < 60 && Directory.GetFiles(dir, "Vị trí cần chú ý 0*.jpg").Length < 2; i++) await Task.Delay(100); await Task.Delay(200); await Gk(w, "Chon nhieu, luu ra thu muc", "return $('st').textContent.startsWith('Đã lưu 2 trong 2 ảnh')", "true"); Ok("Du 2 file", Directory.GetFiles(dir, "Vị trí cần chú ý 0*.jpg").Length == 2, null);
+                await Gl(w, K + "ph()[1].dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))"); await Doi(w, "!$('im').hidden", 4000); await Gq(w, "Bam dup mo anh; du an chua mo thi khong render, noi ro", "return [$('xem').hidden,$('ti').textContent,$('go').disabled,$('st').textContent].join('|')", "false|Vị trí cần chú ý 01|true|Mở lại dự án này trong Revit để render ảnh cũ.");
+                await Gl(w, "HD.send('go',{i:cur})"); await Gq(w, "Ep render cung khong ket", "return [run,$('st').className].join()", ",er");
+                w.Docs = new List<ViewShotDoc> { new ViewShotDoc { Name = Bn, Guid = "g2", Active = true } }; w.GetType().GetMethod("AskDocs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(w, null); await Task.Delay(250); await Gq(w, "Mo du an do trong Revit: render lai duoc, giu anh dang xem", "return [$('go').disabled,$('ti').textContent,$('prj').selectedOptions[0].textContent.endsWith('(đang mở)')].join()", "false,Vị trí cần chú ý 01,true");
+                await Gl(w, "$('vs').children[1].click()"); await Gl(w, K + "phim('a',{ctrlKey:true});phim('Delete')"); await Gl(w, "pri()"); ViewShotLib.Flush(9000); await Task.Delay(300); await Gq(w, "Ctrl A, Delete: xoa het, bao ro", K + "return [ph().length,$('kg').textContent.trim(),$('kopen').disabled].join('|')", "0|Dự án này chưa có ảnh.|true");
+                await CatChu(w, new Size(1240, 800), new Size(960, 620)); await Gl(w, "$('kp').children[1].click()"); await Task.Delay(300); await CatChu(w, new Size(1240, 800), new Size(960, 620)); await JS(w, "document.querySelector('[data-d=\"1\"]').click()"); await Task.Delay(250); await Anh(w, "khoanh_toi.png"); await JS(w, "document.querySelector('[data-d=\"0\"]').click()");
+                await Gl(w, "$('vs').children[0].click()"); await CatChu(w, new Size(1240, 800), new Size(960, 620)); w.Docs = new List<ViewShotDoc> { new ViewShotDoc { Name = "Dự án mới", Guid = "g7", Active = true } }; await Gl(w, "document.querySelector('[data-k=RES] [data-v=\"2\"]').click();$('hide').click()"); Ok("Lua chon ap cho lan chup sau", ViewShotStore.Options().W == 3840 && !ViewShotStore.Options().Hide, null);
+                await Esc(w); Ok("ESC dong ngay", w.IsDisposed, null);
+                w = await Len(run, new AnhThu(dir) { Docs = new List<ViewShotDoc> { new ViewShotDoc { Name = "Dự án mới", Guid = "g7", Active = true } } }); await Gq(w, "Du an moi chua co anh: bao ro; nho lua chon", "return [S.length,$('ti').textContent,$('go').disabled,$('im').hidden,$('st').textContent.includes('chưa có ảnh'),C.RES,C.HIDE,C.FORMAT,C.QUALITY].join()", "0,Chưa có ảnh,true,true,true,2,0,1,1"); Ok("Chua chup thi khong tao thu muc rac", !Directory.Exists(Path.Combine(ViewShotLib.Root, "Dự án mới")), null);
+                foreach (string x in Directory.GetFiles(Path.Combine(ViewShotLib.Root, A), "*.png")) if (!x.Contains("render")) { File.Delete(x); break; }
+                await Gl(w, "$('prj').value='Trạm bơm';$('prj').onchange()"); await Task.Delay(300); await Gk(w, "Xoa anh bang Explorer: danh sach tu bo, khong ket", "return S.length", "1");
+                await Gl(w, "$('next').click()"); Ok("Chup tiep: dong cua so, mo thanh chup", w.IsDisposed && w.Viec.Contains("chup"), Vc(w.Viec)); HDToolWeb.Shutdown();
             }
             catch (Exception ex) { Ok("ngoai le", false, ex.ToString()); }
             run.Close();

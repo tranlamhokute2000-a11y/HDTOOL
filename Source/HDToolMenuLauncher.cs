@@ -48,7 +48,7 @@ namespace HDTool
                 new string[] { "layers", "Xuất CAD Quy Đổi Layer", "DWG, layer và màu ACI theo hệ thống MEP", "xuat cad dwg layer aci trinh bay" }
             }),
             new HDToolMenuGroup("Hệ Thống", "update", "Hệ thống", new string[][] {
-                new string[] { "update", "Cập Nhật Tool", "Nạp phiên bản mới, không cần tắt Revit", "cap nhat tool hot reload phien ban he thong" }
+                new string[] { "update", "Cập Nhật Tool", "Nạp bản mới cho cả HDTOOL và HTOOL ART, không cần tắt Revit", "cap nhat tool hot reload phien ban he thong" }
             })
         };
     }

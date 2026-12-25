@@ -35,7 +35,7 @@ namespace HDTool
         /// <summary>Thang và lỗ sàn vừa dựng.</summary>
         public readonly List<ElementId> Built = new List<ElementId>();
 
-        public StairBuilder(Document doc, StairOpt o, StairSpot s) { _doc = doc; _o = o; _s = s; }
+        public StairBuilder(Document doc, StairOpt o, StairSpot s) { _doc = doc; _o = o; _s = StairPlan.Place(s, o); }
 
         // ---------- Loại thang ----------
         public static List<StairsType> Types(Document doc)
@@ -109,9 +109,10 @@ namespace HDTool
             }
             Built.AddRange(stairs);
             if (old.Count > 0 && !Remove(old)) Notes.Add("chưa xóa được thang cũ");
-            if (_o.Side > 0) Try("lan can", delegate { foreach (ElementId id in stairs) Rail(id); });
-            if (_o.Hole) Try("khoét sàn", delegate { Holes(floors[floors.Count - 1], lows, highs[highs.Count - 1]); });
-            if (_o.Arrow) for (int i = 0; i < stairs.Count; i++) { ElementId id = stairs[i]; Level lv = lows[i]; Try("mũi tên " + lv.Name, delegate { Arrow(id, lv, view); }); }
+            Try("lan can", delegate { foreach (ElementId id in stairs) Rail(id); });
+            if (_o.Hole) Try("khoét sàn", delegate { Holes(floors, lows, highs[highs.Count - 1]); });
+            if (!_o.Arrow) Try("bỏ mũi tên", delegate { List<ElementId> p = Paths().Where(x => stairs.Contains(x.StairsId.HostElementId)).Select(x => x.Id).ToList(); if (p.Count > 0) _doc.Delete(p); });
+            else for (int i = 0; i < stairs.Count; i++) { ElementId id = stairs[i]; Level lv = lows[i]; Try("mũi tên " + lv.Name, delegate { Arrow(id, lv, view); }); }
         }
 
         private bool Remove(List<ElementId> ids)
@@ -136,7 +137,7 @@ namespace HDTool
             }
         }
 
-        private XYZ At(double x, double y, double zFeet) { double[] p = StairPlan.Map(_s, _o, x, y); return new XYZ(p[0] / MM, p[1] / MM, zFeet); }
+        private XYZ At(double x, double y, double zFeet) { double[] p = StairPlan.Map(_s, x, y); return new XYZ(p[0] / MM, p[1] / MM, zFeet); }
 
         private ElementId Floor(StairFloor f, Level low, Level high, ElementId type, List<ElementId> done)
         {
@@ -179,9 +180,11 @@ namespace HDTool
             return id;
         }
 
-        /// <summary>Lan can cho một thang; chỉ lấy cạnh trong thì xóa lan can còn lại.</summary>
+        /// <summary>Lan can cho một thang; chỉ lấy cạnh trong thì xóa lan can còn lại. Revit tự thêm lan can mặc định khi dựng thang: phải bỏ trước, nếu không Railing.Create báo lỗi.</summary>
         private void Rail(ElementId stair)
         {
+            List<ElementId> auto = ((Stairs)_doc.GetElement(stair)).GetAssociatedRailings().ToList(); if (auto.Count > 0) { _doc.Delete(auto); _doc.Regenerate(); }
+            if (_o.Side == 0) return;
             RailingType t = new FilteredElementCollector(_doc).OfClass(typeof(RailingType)).Cast<RailingType>().FirstOrDefault(x => x.Name == _o.Rail);
             if (t == null) throw new InvalidOperationException("dự án không có loại lan can đã chọn");
             List<ElementId> ids = Railing.Create(_doc, stair, t.Id, RailingPlacementPosition.Treads).ToList();
@@ -190,28 +193,30 @@ namespace HDTool
             foreach (ElementId id in ids)
             {
                 double sum = 0, len = 0;
-                foreach (Curve c in ((Railing)_doc.GetElement(id)).GetPath()) { XYZ m = c.Evaluate(0.5, true); sum += StairPlan.LocalY(_s, _o, m.X * MM, m.Y * MM) * c.Length; len += c.Length; }
+                foreach (Curve c in ((Railing)_doc.GetElement(id)).GetPath()) { XYZ m = c.Evaluate(0.5, true); sum += StairPlan.LocalY(_s, m.X * MM, m.Y * MM) * c.Length; len += c.Length; }
                 ys.Add(len > 0 ? sum / len : -1e6);
             }
             int keep = StairPlan.Inner(_o, ys);
             for (int i = 0; i < ids.Count; i++) if (i != keep) _doc.Delete(ids[i]);
         }
 
-        private void Holes(StairFloor last, List<Level> lows, Level high)
+        private void Holes(List<StairFloor> fs, List<Level> lows, Level high)
         {
-            Hole(lows[0], high, StairPlan.Hole(_s));
-            double[] t = StairPlan.HoleTop(last, _o); if (t != null) Hole(lows[lows.Count - 1], high, t);
+            Hole(lows[0], high, StairPlan.Hole(fs, _o));
+            List<double[]> t = StairPlan.HoleTop(fs[fs.Count - 1], _o); if (t != null) Hole(lows[lows.Count - 1], high, t);
         }
-        private void Hole(Level low, Level high, double[] r)
+        private void Hole(Level low, Level high, List<double[]> r)
         {
-            XYZ[] p = new XYZ[] { At(r[0], r[1], 0), At(r[2], r[1], 0), At(r[2], r[3], 0), At(r[0], r[3], 0) }; CurveArray a = new CurveArray();
-            for (int i = 0; i < 4; i++) a.Append(Line.CreateBound(p[i], p[(i + 1) % 4]));
+            List<XYZ> p = r.Select(q => At(q[0], q[1], 0)).ToList(); CurveArray a = new CurveArray();
+            for (int i = 0; i < p.Count; i++) a.Append(Line.CreateBound(p[i], p[(i + 1) % p.Count]));
             Opening op = _doc.Create.NewOpening(low, high, a);
             // Chừa sàn tầng dưới cùng, cắt hết lớp hoàn thiện của sàn trên cùng
             Parameter b = op.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET), t = op.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
             if (b != null && !b.IsReadOnly) b.Set(200 / MM); if (t != null && !t.IsReadOnly) t.Set(100 / MM);
             Built.Add(op.Id);
         }
+
+        private List<StairsPath> Paths() { return new FilteredElementCollector(_doc).OfClass(typeof(StairsPath)).Cast<StairsPath>().ToList(); }
 
         /// <summary>Mũi tên hướng lên trên mặt bằng của tầng chân thang: view đang mở nếu đúng tầng, không thì mặt bằng đầu tiên của tầng đó.</summary>
         private void Arrow(ElementId stair, Level lv, View view)
@@ -222,7 +227,9 @@ namespace HDTool
             if (v == null || v.IsTemplate || v.GenLevel == null || !v.GenLevel.Id.Equals(lv.Id))
                 v = new FilteredElementCollector(_doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(x => !x.IsTemplate && x.ViewType == ViewType.FloorPlan && x.GenLevel != null && x.GenLevel.Id.Equals(lv.Id)).OrderBy(x => x.Name).FirstOrDefault();
             if (v == null) throw new InvalidOperationException("tầng này chưa có mặt bằng");
-            StairsPath.Create(_doc, new LinkElementId(stair), t.Id, v.Id);
+            // Revit đã tự thêm mũi tên lúc dựng thang thì giữ cái đó
+            List<StairsPath> have = Paths().Where(p => p.StairsId.HostElementId == stair).ToList(); if (have.Any(p => p.OwnerViewId == v.Id)) return;
+            try { StairsPath.Create(_doc, new LinkElementId(stair), t.Id, v.Id); } catch (Autodesk.Revit.Exceptions.ArgumentException) { if (have.Count == 0) throw; }
         }
     }
 }

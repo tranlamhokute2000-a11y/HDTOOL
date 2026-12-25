@@ -1,9 +1,34 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-24
-- **Phiên bản hiện tại**: **Version 199** (`HDTOOL_Setup_Version_199.exe`, gồm cả tab HTOOL ART)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_198.exe` và `HDTOOL_Setup_Version_199.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-25
+- **Phiên bản hiện tại**: **Version 205** (`HDTOOL_Setup_Version_205.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_204.exe` và `HDTOOL_Setup_Version_205.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0. XONG — Cầu thang: ghi chú mũi tên, khung Chi tiết A, nét định hướng nổi (Version 205, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa thử trong Revit thật)
+
+- Sếp chốt mẫu `PreviewStudio/HDTool_CauThang.html`. Sửa: `Source/Web/stair.*`, `SourceArt/StairWebForm.cs`, mới `SourceArt/StairGuide.cs`, `KiemTraThang.cs`. Cách làm: `SKILL.md` mục 5.
+- Kiểm tra ngoài Revit: 42 lượt web 1205 đúng, 0 sai; Build 0 lỗi.
+- Cần thử trong Revit: mũi tên cam chạy theo chuột khi bấm 2 điểm, nét nằm đúng chỗ khi zoom / dời / đổi view, màn hình phóng 125% trở lên, cửa sổ tool nằm trên nét. Nhật ký lỗi: `%LOCALAPPDATA%\HDTOOL\Logs\WebView2.log`, dòng "Thang, ...".
+- **Version 204 (sửa lỗi, không đổi giao diện)**: lần dựng thật 14:37 ngày 25/12 ở Revit 2024, thang dựng được nhưng lan can và mũi tên báo lỗi vì Revit đã tự thêm sẵn. Đã sửa `StairBuilder.Rail` / `Arrow`. Cần Sếp dựng lại một thang để xác nhận.
+
+## 0. XONG — Cầu thang: vẽ 1 đường theo hướng lên, vẽ / pick line chiếu nghỉ (Version 203, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa thử trong Revit thật)
+
+- Sếp chốt mẫu `PreviewStudio/HDTool_CauThang.html`. Sửa: `Source/Web/stair.*`, `SourceArt/StairPlan.cs`, `StairWebForm.cs`, `StairBuilder.cs`, mới `SourceArt/StairPick.cs`, tooltip `App.cs`, `KiemTraThang.cs`. Cách làm: `SKILL.md` mục 5.
+- Kiểm tra ngoài Revit: lượt thang48 / thang10 / thanghinh48 / thanghinh10 đúng hết, 96/96 trường hợp hình học mỗi bản .NET.
+- Cần thử trong Revit: vẽ hướng lên, nắn theo tường (cả file link), Pick line trên nét CAD link, cạnh tường, tường trong file link; dựng thật; khoét sàn xiên.
+
+## 0. XONG — Cập Nhật Tool áp cho cả tab HTOOL ART (Version 201, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa thử trong Revit thật)
+
+- Sếp báo không thấy nút Dựng Cầu Thang: Revit mở từ 22/12, Cập Nhật Tool trước đây chỉ thêm nút cho tab HDTOOL. Đã sửa `App.cs` (`EnsureArtDynamic`, `EnsureArtButton`), `UpdateToolWebForm.cs`, `HDToolHotSlotCommand.cs` (12 ô nút trống), chữ trong Menu và tooltip.
+- Kiểm tra ngoài Revit: Ribbon giả 3 ca (chưa có tab, thiếu nút cầu thang, đủ nút), chạy lại không thêm trùng.
+- Cần thử: bấm Cập Nhật Tool trong Revit đang mở, xem nút Dựng Cầu Thang Bộ có hiện ở HTOOL ART.
+
+## 0. XONG — Kho ảnh theo dự án cho Ảnh Đã Chụp (Version 200, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa thử trong Revit thật)
+
+- Mẫu Sếp chốt: `PreviewStudio/HDTool_KhoAnh.html`. Code: `Source/ViewShotLib.cs` (mới), `ViewShotService.cs`, `ViewShotBar.cs`, `ViewShotWebForm.cs`, `ViewShotForm.cs`, `Source/Web/viewshot.*`. Cách làm: `SKILL.md` mục 4đ.
+- Kiểm tra ngoài Revit: 42 lượt web 1135 đúng, 0 sai; viewshot-replay 0 sai; đưa file vào Thùng rác thật chạy đúng.
+- Cần thử trong Revit 2025: chụp, tắt mở lại Revit xem còn ảnh, render lại ảnh cũ, file Workshared (mã `CreationGUID`, tên Central).
 
 ## 0. VỪA LÀM — Công cụ mới Dựng Cầu Thang Bộ (2026-12-24, Version 199, CHỜ SẾP THỬ TRONG REVIT 2025, ĐÃ PUSH 2026-12-24)
 
@@ -79,7 +104,7 @@
 
 ## 0. VỪA LÀM — Công cụ mới: Chụp Ảnh Khung Nhìn + Render (2026-12-24, Version 189, CHƯA COMMIT)
 
-- Sếp chốt Preview `HDTool_ChupAnhView.html`. File mới: `Source/ViewRayTracer.cs`, `ViewShotService.cs`, `ViewShotBar.cs`, `ViewShotForm.cs`, `ViewShotCommand.cs`; nút ở Panel Trình Bày Bản Vẽ, thẻ Menu, icon `viewshot`.
+- Mẫu V189 đã thay bằng `HDTool_KhoAnh.html`. File mới: `Source/ViewRayTracer.cs`, `ViewShotService.cs`, `ViewShotBar.cs`, `ViewShotForm.cs`, `ViewShotCommand.cs`; nút ở Panel Trình Bày Bản Vẽ, thẻ Menu, icon `viewshot`.
 - Build 0 lỗi; kiểm tra ngoài Revit (`.agents/tools/viewshot-replay`) đúng hết.
 - CHƯA THỬ TRONG REVIT: ảnh chụp có khớp khung cam không, quét vùng, view có template, khung cam trên nhiều màn hình / DPI, góc render khớp ảnh chụp (song song và phối cảnh), màu theo filter / hệ thống, hộp cắt, file link, thời gian lấy mô hình lớn. Lỗi xem `%LOCALAPPDATA%\HDTOOL\Logs\ViewShot.log`.
 
