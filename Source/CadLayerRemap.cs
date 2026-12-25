@@ -9,6 +9,9 @@ using System.Threading.Tasks;
 
 namespace HDTool
 {
+    /// <summary>Hệ thống chứa một đối tượng Revit: khóa dòng (CadExportMepService.KeyOf) và ID nhóm đối tượng (Category).</summary>
+    public struct CadOwner { public string Key; public long Cat; }
+
     /// <summary>Kết quả đổi layer một file DWG.</summary>
     public class CadRemapResult
     {
@@ -21,7 +24,9 @@ namespace HDTool
     }
 
     /// <summary>Đổi layer của file DWG vừa xuất theo bảng quy đổi, chạy bằng accoreconsole của AutoCAD (V194, viết lại phần nhận hệ thống).
-    /// Luật nhận: tên hệ thống đầy đủ trước, rồi loại hệ thống, rồi chữ chỉ riêng hệ thống đó mới có. Chữ dùng chung ("gió", "Air", "cấp") không được dùng để nhận,
+    /// Nhận theo ID đối tượng trước (Revit ghi ID vào XDATA "REVIT" của từng nét, ID nào thuộc hệ thống nào do Revit trả lời). Nét không có trong danh sách ID (file link) thì nhận theo tên layer.
+    /// Nét nằm trong block của phụ kiện đưa về layer 0, ByLayer: màu ăn theo layer của phụ kiện, nên một block dùng chung nhiều hệ thống vẫn đúng màu.
+    /// Luật theo tên layer: tên hệ thống đầy đủ trước, rồi loại hệ thống, rồi chữ chỉ riêng hệ thống đó mới có. Chữ dùng chung ("gió", "Air", "cấp") không được dùng để nhận,
     /// nếu không mọi hệ thống sẽ dồn về một layer. Dòng bỏ tích vẫn tham gia nhận (để không bị hệ thống khác lấy mất) nhưng giữ layer cũ.</summary>
     public static class CadLayerRemap
     {
@@ -89,9 +94,7 @@ namespace HDTool
             foreach (string s in new string[] { text.ToUpperInvariant(), text, plain.ToUpperInvariant(), Clean(text).ToUpperInvariant(), Clean(text) })
             {
                 if (s.Length == 0) continue;
-                StringBuilder e = new StringBuilder();
-                foreach (char c in s) { if ("#@.*?~[]-,`".IndexOf(c) >= 0) e.Append('`'); e.Append(c); }
-                string p = e.ToString();
+                string p = Esc(s);
                 if (text.Length > 3) p = "*" + p + "*";
                 else
                 {
@@ -103,6 +106,8 @@ namespace HDTool
             }
             return string.Join(",", v.ToArray());
         }
+
+        private static string Esc(string s) { StringBuilder e = new StringBuilder(); foreach (char c in s) { if ("#@.*?~[]-,`".IndexOf(c) >= 0) e.Append('`'); e.Append(c); } return e.ToString(); }
 
         /// <summary>Tên layer không nhận các ký tự này, Revit đổi thành gạch dưới.</summary>
         private static string Clean(string s) { foreach (char c in "<>/\\\":;?*|=,`") s = s.Replace(c, '_'); return s; }
@@ -122,7 +127,7 @@ namespace HDTool
 
         /// <summary>File lệnh cho accoreconsole. Báo cáo ghi ra reportPath: "T|dòng|số đối tượng" và "L|số đối tượng|tên layer".</summary>
         /// <param name="version">Phiên bản DWG lưu ra (2010, 2013, 2018). Phải ghi rõ: QSAVE của AutoCAD đời mới tự nâng file lên 2018.</param>
-        public static string Script(IList<CadLayerMappingItem> maps, string reportPath, string version, string savePath)
+        public static string Script(IList<CadLayerMappingItem> maps, string reportPath, string version, string savePath, string ownerPath)
         {
             StringBuilder s = new StringBuilder();
             s.AppendLine("FILEDIA 0");
@@ -151,6 +156,16 @@ namespace HDTool
                 s.AppendLine("(hd-layer " + Lisp(Target(maps[i])) + " " + c + " " + Lisp(string.IsNullOrEmpty(maps[i].Linetype) ? "Continuous" : maps[i].Linetype) + ")");
                 s.AppendLine("(setq hdtg (cons (list " + Lisp(Target(maps[i])) + " " + i + ") hdtg))");
             }
+            // Khung nhìn có tô màu riêng (View Filter) thì Revit thêm đuôi -1, -2 vào tên layer
+            foreach (string t in targets) s.AppendLine("(setq hdrl (cons (list " + Lisp(Esc(t) + "`-#," + Esc(t) + "`-##") + " " + Lisp(t) + " " + IndexOf(maps, t) + ") hdrl))");
+            // Dòng i: HDTi = layer đích (nil nếu bỏ tích), HDRi = số nét nhận theo ID, HDLi = kiểu nét; hdcu = các dòng tự thêm
+            s.AppendLine("(setq hdcu nil hdn " + maps.Count + ")");
+            for (int i = 0; i < maps.Count; i++)
+            {
+                s.AppendLine("(setq HDR" + i + " 0 HDT" + i + " " + (Valid(maps[i]) ? Lisp(Target(maps[i])) : "nil") + " HDL" + i + " " + Lisp(maps[i] == null || string.IsNullOrEmpty(maps[i].Linetype) ? "Continuous" : maps[i].Linetype) + ")");
+                if (maps[i] != null && CadExportMepService.IsCustom(maps[i])) s.AppendLine("(setq hdcu (cons " + i + " hdcu))");
+            }
+            if (ownerPath != null) s.AppendLine("(if (setq f (open " + Lisp(ownerPath.Replace('\\', '/')) + " \"r\")) (progn (while (setq l (read-line f)) (setq l (read (strcat \"(\" l \")\"))) (set (car l) (cdr l))) (close f)))");
             foreach (KeyValuePair<string, int> r in Rules(maps))
                 s.AppendLine("(setq hdrl (cons (list " + Lisp(r.Key) + " " + (Valid(maps[r.Value]) ? Lisp(Target(maps[r.Value])) : "nil") + " " + r.Value + ") hdrl))");
             s.AppendLine("(setq hdrl (reverse hdrl) hdmap nil k 0 td (tblnext \"LAYER\" T))");
@@ -160,30 +175,68 @@ namespace HDTool
             s.AppendLine("  (set sy 0)");
             s.AppendLine("  (foreach x hdtg (if (= (strcase (car x)) u) (setq hit (list nil (car x) (cadr x)))))");
             s.AppendLine("  (if (not hit) (foreach x hdrl (if (and (not hit) (or (wcmatch n (car x)) (wcmatch u (car x)))) (setq hit x))))");
-            s.AppendLine("  (setq hdmap (cons (list n (cadr hit) (caddr hit) sy) hdmap))");
+            s.AppendLine("  (setq hdmap (cons (list n (cadr hit) (caddr hit) sy (cdr (assoc 6 td))) hdmap))");
             s.AppendLine("  (setq td (tblnext \"LAYER\")))");
-            s.AppendLine("(defun hd-one (e / d m)");
-            s.AppendLine("  (setq d (entget e) m (assoc (cdr (assoc 8 d)) hdmap))");
-            s.AppendLine("  (if m (progn");
-            s.AppendLine("    (set (cadddr m) (1+ (eval (cadddr m))))");
-            s.AppendLine("    (if (cadr m) (progn");
-            s.AppendLine("      (setq d (subst (cons 8 (cadr m)) (assoc 8 d) d))");
-            s.AppendLine("      (if (assoc 62 d) (setq d (subst (cons 62 256) (assoc 62 d) d)))");
-            s.AppendLine("      (if (assoc 420 d) (setq d (vl-remove (assoc 420 d) d)))");
-            s.AppendLine("      (entmod d))))))");
+            // Dòng chứa đối tượng, theo ID ghi trong XDATA (1070 1 = ID, 1070 2 = nhóm đối tượng); không khớp nhóm thì coi như không biết
+            s.AppendLine("(defun hd-own (d / x i c o)");
+            s.AppendLine("  (setq x (cdadr (assoc -3 d)))");
+            s.AppendLine("  (while x (cond ((equal (car x) '(1070 . 1)) (setq i (cdr (cadr x)))) ((equal (car x) '(1070 . 2)) (setq c (cdr (cadr x))))) (setq x (cdr x)))");
+            s.AppendLine("  (if (and i c (< 0 (atoi i)) (setq o (eval (read (strcat \"HDI\" i)))) (= (cadr o) (atoi c))) (car o) (if (and c (< 0 (atoi c))) -1)))"); // -1 = bản CAD link: nhóm của nó là ID dương
+            // Quyết định cho một nét: (layer đích, dòng, nhận theo ID, dòng trong hdmap). Dòng người dùng tự thêm thắng ID.
+            s.AppendLine("(defun hd-dec (d / m o)");
+            s.AppendLine("  (setq m (assoc (cdr (assoc 8 d)) hdmap) o (if (member (caddr m) hdcu) nil (hd-own d)))");
+            s.AppendLine("  (cond ((= o -1) nil) (o (list (eval (read (strcat \"HDT\" (itoa o)))) o T m)) (T (list (cadr m) (caddr m) nil m))))");
+            s.AppendLine("(defun hd-mod (d la lt / a)");
+            s.AppendLine("  (setq a (assoc 8 d))");
+            s.AppendLine("  (if (and lt (not (assoc 6 d)) (/= \"CONTINUOUS\" (strcase lt))) (setq d (append (reverse (cdr (member a (reverse d)))) (list (cons 8 la) (cons 6 lt)) (cdr (member a d)))) (setq d (subst (cons 8 la) a d)))");
+            s.AppendLine("  (if (assoc 62 d) (setq d (subst (cons 62 256) (assoc 62 d) d)))");
+            s.AppendLine("  (if (assoc 420 d) (setq d (vl-remove (assoc 420 d) d)))");
+            s.AppendLine("  (entmod d))");
+            s.AppendLine("(defun hd-one (e / d r m y)");
+            s.AppendLine("  (setq d (entget e '(\"REVIT\")) r (hd-dec d) m (cadddr r))");
+            s.AppendLine("  (if (setq y (if (caddr r) (read (strcat \"HDR\" (itoa (cadr r)))) (cadddr m))) (set y (1+ (eval y))))");
+            // Nét mới nhận được nhờ ID mà layer cũ là nét đứt, nét tâm thì giữ kiểu nét đó
+            s.AppendLine("  (if (car r) (hd-mod d (car r) (if (and (caddr r) (/= (cadr r) (caddr m)) (= \"CONTINUOUS\" (strcase (eval (read (strcat \"HDL\" (itoa (cadr r)))))))) (nth 4 m)))))");
+            // Block của đối tượng đã đổi layer: nét bên trong (kể cả block lồng) ăn theo layer của block. Bản CAD link và Xref thì không đụng.
+            s.AppendLine("(defun hd-mark (n / b e d)");
+            s.AppendLine("  (if (and (not (member n hdfl)) (setq b (tblsearch \"BLOCK\" n)) (= 0 (logand 4 (cdr (assoc 70 b)))))");
+            s.AppendLine("    (progn (setq hdfl (cons n hdfl) e (cdr (assoc -2 b)))");
+            s.AppendLine("      (while e (setq d (entget e)) (if (= \"INSERT\" (cdr (assoc 0 d))) (hd-mark (cdr (assoc 2 d)))) (setq e (entnext e))))))");
+            s.AppendLine("(defun hd-seed (e / d r)");
+            s.AppendLine("  (if (= \"INSERT\" (cdr (assoc 0 (entget e)))) (progn");
+            s.AppendLine("    (setq d (entget e '(\"REVIT\")) r (hd-dec d))");
+            s.AppendLine("    (if (and (car r) (or (caddr r) (not (wcmatch (strcase (cdr (assoc 8 d))) \"*_DWG*,*`.DWG*,*_DXF*\")))) (hd-mark (cdr (assoc 2 d)))))))");
+            s.AppendLine("(defun hd-in (e / d l)");
+            s.AppendLine("  (setq d (entget e) l (cdr (assoc 8 d)))");
+            s.AppendLine("  (if (not (wcmatch (strcase l) \"DEFPOINTS*\")) (hd-mod d \"0\" (nth 4 (assoc l hdmap)))))");
+            s.AppendLine("(setq bl nil hdfl nil td (tblnext \"BLOCK\" T))");
+            s.AppendLine("(while td (if (= 0 (logand 4 (cdr (assoc 70 td)))) (setq bl (cons (cons (cdr (assoc 2 td)) (cdr (assoc -2 td))) bl))) (setq td (tblnext \"BLOCK\")))");
+            s.AppendLine("(setq e (entnext))");
+            s.AppendLine("(while e (hd-seed e) (setq e (entnext e)))");
+            s.AppendLine("(foreach b bl (setq e (cdr b)) (while e (hd-seed e) (setq e (entnext e))))");
             s.AppendLine("(setq e (entnext))");
             s.AppendLine("(while e (hd-one e) (setq e (entnext e)))");
-            // Chi tiết nằm trong block (phụ kiện, khung nhìn đã gộp); block của Xref thì không đụng
-            s.AppendLine("(setq bl nil td (tblnext \"BLOCK\" T))");
-            s.AppendLine("(while td (if (= 0 (logand 4 (cdr (assoc 70 td)))) (setq bl (cons (cdr (assoc -2 td)) bl))) (setq td (tblnext \"BLOCK\")))");
-            s.AppendLine("(foreach b bl (setq e b) (while e (hd-one e) (setq e (entnext e))))");
+            s.AppendLine("(foreach b bl (setq e (cdr b) k (member (car b) hdfl)) (while e (if k (hd-in e) (hd-one e)) (setq e (entnext e))))");
             s.AppendLine("(setq f (open " + Lisp(reportPath.Replace('\\', '/')) + " \"w\"))");
             s.AppendLine("(foreach m hdmap (if (caddr m) (write-line (strcat \"T|\" (itoa (caddr m)) \"|\" (itoa (eval (cadddr m)))) f)) (if (and (not (cadr m)) (< 0 (eval (cadddr m)))) (write-line (strcat \"L|\" (itoa (eval (cadddr m))) \"|\" (car m)) f)))");
+            s.AppendLine("(setq k 0)(while (< k hdn) (write-line (strcat \"T|\" (itoa k) \"|\" (itoa (eval (read (strcat \"HDR\" (itoa k)))))) f) (setq k (1+ k)))");
             s.AppendLine("(write-line \"XONG\" f)");
             s.AppendLine("(close f)");
             s.AppendLine("_.SAVEAS " + version + " \"" + savePath.Replace('\\', '/') + "\"");
             s.AppendLine("_.QUIT");
             return s.ToString();
+        }
+
+        private static int IndexOf(IList<CadLayerMappingItem> maps, string target) { for (int i = 0; i < maps.Count; i++) if (Valid(maps[i]) && Target(maps[i]) == target) return i; return 0; }
+
+        /// <summary>File dữ liệu cho AutoLISP, mỗi dòng "HDI(ID) dòng nhóm". Hệ thống không có trong bảng thì bỏ qua.</summary>
+        public static string OwnerLines(IList<CadLayerMappingItem> maps, IDictionary<long, CadOwner> owners)
+        {
+            Dictionary<string, int> row = new Dictionary<string, int>();
+            for (int i = 0; i < maps.Count; i++) if (maps[i] != null && !CadExportMepService.IsCustom(maps[i]) && !row.ContainsKey(CadExportMepService.KeyOf(maps[i]))) row[CadExportMepService.KeyOf(maps[i])] = i;
+            StringBuilder b = new StringBuilder(); int n;
+            if (owners != null) foreach (KeyValuePair<long, CadOwner> o in owners) if (o.Value.Key != null && row.TryGetValue(o.Value.Key, out n)) b.Append("HDI").Append(o.Key).Append(' ').Append(n).Append(' ').Append(o.Value.Cat).Append("\r\n");
+            return b.ToString();
         }
 
         private static string VersionOf(string dwg)
@@ -195,7 +248,7 @@ namespace HDTool
         }
 
         /// <summary>Đổi layer nhiều file, 3 file một lúc (mỗi file AutoCAD chạy khoảng 5 đến 15 giây). Không đụng Revit nên chạy được ở luồng phụ.</summary>
-        public static List<CadRemapResult> RunAll(IList<string> files, IList<CadLayerMappingItem> maps, Action<int> done)
+        public static List<CadRemapResult> RunAll(IList<string> files, IList<CadLayerMappingItem> maps, IDictionary<long, CadOwner> owners, Action<int> done)
         {
             CadRemapResult[] r = new CadRemapResult[files.Count];
             int n = 0;
@@ -203,14 +256,14 @@ namespace HDTool
             o.MaxDegreeOfParallelism = 3;
             Parallel.For(0, files.Count, o, delegate(int i)
             {
-                r[i] = Run(files[i], maps);
+                r[i] = Run(files[i], maps, owners);
                 int k = Interlocked.Increment(ref n);
                 if (done != null) done(k);
             });
             return new List<CadRemapResult>(r);
         }
 
-        public static CadRemapResult Run(string dwg, IList<CadLayerMappingItem> maps)
+        public static CadRemapResult Run(string dwg, IList<CadLayerMappingItem> maps, IDictionary<long, CadOwner> owners)
         {
             CadRemapResult r = new CadRemapResult();
             r.File = dwg;
@@ -223,11 +276,12 @@ namespace HDTool
             if (string.IsNullOrEmpty(exe) || !File.Exists(exe)) { r.NoAutoCad = true; r.Message = "Không tìm thấy AutoCAD (accoreconsole.exe), layer giữ như Revit."; return r; }
 
             string dir = Path.GetTempPath(), id = Guid.NewGuid().ToString("N").Substring(0, 8);
-            string tmp = Path.Combine(dir, "hd_export_" + id + ".dwg"), scr = Path.Combine(dir, "hd_remap_" + id + ".scr"), rep = Path.Combine(dir, "hd_remap_" + id + ".txt"), done = Path.Combine(dir, "hd_done_" + id + ".dwg");
+            string tmp = Path.Combine(dir, "hd_export_" + id + ".dwg"), scr = Path.Combine(dir, "hd_remap_" + id + ".scr"), rep = Path.Combine(dir, "hd_remap_" + id + ".txt"), done = Path.Combine(dir, "hd_done_" + id + ".dwg"), own = Path.Combine(dir, "hd_owner_" + id + ".txt");
             try
             {
                 File.Copy(dwg, tmp, true); // đường dẫn tạm: tránh tên tiếng Việt và file đang mở
-                File.WriteAllText(scr, Script(maps, rep, VersionOf(tmp), done), Encoding.ASCII);
+                File.WriteAllText(own, OwnerLines(maps, owners), Encoding.ASCII);
+                File.WriteAllText(scr, Script(maps, rep, VersionOf(tmp), done, own), Encoding.ASCII);
                 ProcessStartInfo psi = new ProcessStartInfo();
                 psi.FileName = exe;
                 psi.Arguments = "/i \"" + tmp + "\" /s \"" + scr + "\" /l en-US";
@@ -268,7 +322,7 @@ namespace HDTool
                 r.Ok = true;
             }
             catch (Exception ex) { r.Message = "Lỗi đổi layer: " + ex.Message; }
-            finally { foreach (string f in new string[] { tmp, scr, rep, done }) try { if (File.Exists(f)) File.Delete(f); } catch { } }
+            finally { foreach (string f in new string[] { tmp, scr, rep, done, own }) try { if (File.Exists(f)) File.Delete(f); } catch { } }
             return r;
         }
     }

@@ -1,9 +1,15 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
 - **Thời gian cập nhật**: 2026-12-25
-- **Phiên bản hiện tại**: **Version 205** (`HDTOOL_Setup_Version_205.exe`, gồm cả tab HTOOL ART)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_204.exe` và `HDTOOL_Setup_Version_205.exe` (0 file trên Desktop)
+- **Phiên bản hiện tại**: **Version 206** (`HDTOOL_Setup_Version_206.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_205.exe` và `HDTOOL_Setup_Version_206.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0. XONG — Xuất CAD: phụ kiện đổi màu theo cả hệ thống (Version 206, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa xuất lại từ Revit thật)
+
+- Lỗi: vỏ block phụ kiện về đúng layer nhưng nét bên trong còn ở layer Revit không ghi tên hệ (`...DUCT-OTLN-1`), van VCD và ký hiệu ống đứng cũng vậy. Sửa `Source/CadLayerRemap.cs`, `CadExportMepService.cs` (`Owners`, `Classify`, `NearSystem`), thêm `cad-layer-replay/KiemTraPhuKien.cs`. Cách làm: `SKILL.md` mục Xuất CAD.
+- Đã thử trên bản sao 2 file Sếp xuất (BASEMENT 1 HVAC GIÓ, NƯỚC NGƯNG): mọi nét ống + phụ kiện về đúng layer hệ. Ở bản thử này ID thuộc hệ nào là suy từ file, chưa phải Revit trả lời.
+- Cần Sếp xuất lại trong Revit để xác nhận. Cùm treo / giá đỡ không nối vào hệ nào thì vẫn ở dòng "Undefined".
 
 ## 0. XONG — Cầu thang: ghi chú mũi tên, khung Chi tiết A, nét định hướng nổi (Version 205, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa thử trong Revit thật)
 

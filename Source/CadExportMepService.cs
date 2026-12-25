@@ -54,7 +54,8 @@ namespace HDTool
 
         public const string CustomCategory = "Tùy chọn (Custom)";
         public static bool IsCustom(CadLayerMappingItem m) { return m.CategoryName == CustomCategory; }
-        public static string KeyOf(CadLayerMappingItem m) { return (m.CategoryGroup + "::" + (m.RevitSystemName ?? "").Trim()).ToLowerInvariant(); }
+        public static string KeyOf(CadLayerMappingItem m) { return Key(m.CategoryGroup, m.RevitSystemName); }
+        private static string Key(MepCategoryGroup g, string sys) { return (g + "::" + (sys ?? "").Trim()).ToLowerInvariant(); }
 
         /// <summary>Bảng hiện tại thay phần trùng, hệ thống của các bản vẽ khác đã lưu từ trước vẫn giữ. Dòng tự thêm chỉ lấy theo bảng hiện tại.</summary>
         public static List<CadLayerMappingItem> MergeSaved(IList<CadLayerMappingItem> saved, IList<CadLayerMappingItem> current)
@@ -184,46 +185,7 @@ namespace HDTool
             if (doc == null) return result;
 
             // 1. Xác định danh sách các View thực tế cần quét
-            List<View> viewsToScan = new List<View>();
-            if (viewOrSheetIds != null && viewOrSheetIds.Count > 0)
-            {
-                for (int i = 0; i < viewOrSheetIds.Count; i++)
-                {
-                    Element elem = doc.GetElement(viewOrSheetIds[i]);
-                    ViewSheet vs = elem as ViewSheet;
-                    if (vs != null)
-                    {
-                        try
-                        {
-                            ICollection<ElementId> placed = vs.GetAllPlacedViews();
-                            foreach (ElementId pid in placed)
-                            {
-                                View pv = doc.GetElement(pid) as View;
-                                if (pv != null && !pv.IsTemplate && !viewsToScan.Contains(pv))
-                                {
-                                    viewsToScan.Add(pv);
-                                }
-                            }
-                        }
-                        catch { }
-                    }
-                    else
-                    {
-                        View v = elem as View;
-                        if (v != null && !v.IsTemplate && !viewsToScan.Contains(v))
-                        {
-                            viewsToScan.Add(v);
-                        }
-                    }
-                }
-            }
-
-            // Nếu không có View nào được chọn, mặc định lấy ActiveView
-            if (viewsToScan.Count == 0 && doc.ActiveView != null && !doc.ActiveView.IsTemplate)
-            {
-                viewsToScan.Add(doc.ActiveView);
-            }
-
+            List<View> viewsToScan = ViewsOf(doc, viewOrSheetIds);
             if (viewsToScan.Count == 0) return result;
 
             // 2. Nạp từ điển các thiết lập đã lưu (nếu có)
@@ -248,20 +210,7 @@ namespace HDTool
             // 3. Quét các phần tử MEP VISIBLE trong từng View
             Dictionary<string, CadLayerMappingItem> detectedMap = new Dictionary<string, CadLayerMappingItem>(StringComparer.OrdinalIgnoreCase);
 
-            List<BuiltInCategory> mepCats = new List<BuiltInCategory>
-            {
-                BuiltInCategory.OST_DuctCurves,
-                BuiltInCategory.OST_DuctFitting,
-                BuiltInCategory.OST_DuctAccessory,
-                BuiltInCategory.OST_DuctTerminal,
-                BuiltInCategory.OST_PipeCurves,
-                BuiltInCategory.OST_PipeFitting,
-                BuiltInCategory.OST_PipeAccessory,
-                BuiltInCategory.OST_MechanicalEquipment,
-                BuiltInCategory.OST_CableTray,
-                BuiltInCategory.OST_Conduit
-            };
-            ElementMulticategoryFilter catFilter = new ElementMulticategoryFilter(mepCats);
+            ElementMulticategoryFilter catFilter = new ElementMulticategoryFilter(MepCats);
 
             for (int vIdx = 0; vIdx < viewsToScan.Count; vIdx++)
             {
@@ -344,92 +293,8 @@ namespace HDTool
                     if (isHiddenByFilter) continue;
 
                     // D. Xác định Group, Category và System Name
-                    MepCategoryGroup group = MepCategoryGroup.Ducts;
-                    string catName = "Ống Gió (Ducts)";
-                    BuiltInCategory bic = BuiltInCategory.OST_DuctCurves;
-                    string sysName = null;
-                    int bicVal = (int)elem.Category.Id.Value;
-
-                    if (bicVal == (int)BuiltInCategory.OST_DuctCurves)
-                    {
-                        group = MepCategoryGroup.Ducts;
-                        catName = "Ống Gió (Ducts)";
-                        bic = BuiltInCategory.OST_DuctCurves;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_DuctFitting)
-                    {
-                        group = MepCategoryGroup.Ducts;
-                        catName = "Phụ Kiện Gió (Fittings)";
-                        bic = BuiltInCategory.OST_DuctFitting;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
-                        if (string.IsNullOrEmpty(sysName)) sysName = "Phụ Kiện Ống Gió (Fittings)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_DuctAccessory)
-                    {
-                        group = MepCategoryGroup.Ducts;
-                        catName = "Van Gió (Accessories)";
-                        bic = BuiltInCategory.OST_DuctAccessory;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
-                        if (string.IsNullOrEmpty(sysName)) sysName = "Van Gió (Duct Accessories)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_DuctTerminal)
-                    {
-                        group = MepCategoryGroup.Ducts;
-                        catName = "Miệng Gió (Air Terminals)";
-                        bic = BuiltInCategory.OST_DuctTerminal;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM);
-                        if (string.IsNullOrEmpty(sysName)) sysName = "Miệng Gió (Air Terminals)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_PipeCurves)
-                    {
-                        group = MepCategoryGroup.Pipes;
-                        catName = "Ống Nước (Pipes)";
-                        bic = BuiltInCategory.OST_PipeCurves;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_PipeFitting)
-                    {
-                        group = MepCategoryGroup.Pipes;
-                        catName = "Phụ Kiện Nước (Fittings)";
-                        bic = BuiltInCategory.OST_PipeFitting;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
-                        if (string.IsNullOrEmpty(sysName)) sysName = "Phụ Kiện Ống Nước (Fittings)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_PipeAccessory)
-                    {
-                        group = MepCategoryGroup.Pipes;
-                        catName = "Van Nước (Accessories)";
-                        bic = BuiltInCategory.OST_PipeAccessory;
-                        sysName = GetSystemTypeName(doc, elem, BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
-                        if (string.IsNullOrEmpty(sysName)) sysName = "Van Nước (Pipe Accessories)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_MechanicalEquipment)
-                    {
-                        group = MepCategoryGroup.Equipment;
-                        catName = "Thiết Bị Cơ Điện";
-                        bic = BuiltInCategory.OST_MechanicalEquipment;
-                        sysName = "Thiết Bị Cơ Điện (Equipment)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_CableTray)
-                    {
-                        group = MepCategoryGroup.Electrical;
-                        catName = "Máng Cáp (Cable Tray)";
-                        bic = BuiltInCategory.OST_CableTray;
-                        sysName = "Máng Cáp (Cable Tray)";
-                    }
-                    else if (bicVal == (int)BuiltInCategory.OST_Conduit)
-                    {
-                        group = MepCategoryGroup.Electrical;
-                        catName = "Ống Luồn Dây (Conduit)";
-                        bic = BuiltInCategory.OST_Conduit;
-                        sysName = "Ống Luồn Dây (Conduit)";
-                    }
-
-                    if (string.IsNullOrEmpty(sysName))
-                    {
-                        sysName = catName;
-                    }
+                    MepCategoryGroup group; string catName, sysName; BuiltInCategory bic;
+                    if (!Classify(doc, elem, out group, out catName, out bic, out sysName)) continue;
 
                     string mapKey = string.Format("{0}::{1}", group, sysName.Trim().ToLowerInvariant());
                     if (!detectedMap.ContainsKey(mapKey))
@@ -482,6 +347,118 @@ namespace HDTool
             });
 
             return result;
+        }
+
+        /// <summary>Các loại đối tượng cơ điện được quy đổi layer: ống, phụ kiện, van, miệng gió, đầu phun, bảo ôn, máng cáp, ống luồn dây, thiết bị.</summary>
+        private static readonly List<BuiltInCategory> MepCats = new List<BuiltInCategory>
+        {
+            BuiltInCategory.OST_DuctCurves, BuiltInCategory.OST_FlexDuctCurves, BuiltInCategory.OST_DuctFitting, BuiltInCategory.OST_DuctAccessory, BuiltInCategory.OST_DuctTerminal, BuiltInCategory.OST_DuctInsulations, BuiltInCategory.OST_DuctLinings,
+            BuiltInCategory.OST_PipeCurves, BuiltInCategory.OST_FlexPipeCurves, BuiltInCategory.OST_PipeFitting, BuiltInCategory.OST_PipeAccessory, BuiltInCategory.OST_PipeInsulations, BuiltInCategory.OST_Sprinklers,
+            BuiltInCategory.OST_MechanicalEquipment, BuiltInCategory.OST_CableTray, BuiltInCategory.OST_CableTrayFitting, BuiltInCategory.OST_Conduit, BuiltInCategory.OST_ConduitFitting
+        };
+
+        /// <summary>Các khung nhìn cần quét: sheet thì lấy các khung nhìn đặt trên đó, không chọn gì thì lấy khung nhìn đang mở.</summary>
+        private static List<View> ViewsOf(Document doc, IList<ElementId> ids)
+        {
+            List<View> l = new List<View>();
+            if (ids != null) foreach (ElementId id in ids)
+            {
+                Element e = doc.GetElement(id); ViewSheet s = e as ViewSheet; List<Element> vs = new List<Element>();
+                if (s != null) { try { foreach (ElementId p in s.GetAllPlacedViews()) vs.Add(doc.GetElement(p)); } catch { } } else vs.Add(e);
+                foreach (Element x in vs) { View v = x as View; if (v != null && !v.IsTemplate && !l.Exists(delegate(View o) { return o.Id == v.Id; })) l.Add(v); }
+            }
+            if (l.Count == 0 && doc.ActiveView != null && !doc.ActiveView.IsTemplate) l.Add(doc.ActiveView);
+            return l;
+        }
+
+        /// <summary>Đối tượng thuộc nhóm nào, hệ thống nào. Phụ kiện, van, bảo ôn nằm trong hệ thống thì mang đúng tên hệ thống đó, cùng một dòng với ống.</summary>
+        private static bool Classify(Document doc, Element elem, out MepCategoryGroup group, out string catName, out BuiltInCategory bic, out string sysName)
+        {
+            group = MepCategoryGroup.Ducts; catName = "Ống Gió (Ducts)"; bic = BuiltInCategory.OST_DuctCurves; sysName = null;
+            if (elem == null || elem.Category == null) return false;
+            InsulationLiningBase ins = elem as InsulationLiningBase;
+            if (ins != null) { Element host = doc.GetElement(ins.HostElementId); return host != null && !(host is InsulationLiningBase) && Classify(doc, host, out group, out catName, out bic, out sysName); }
+            bic = (BuiltInCategory)(int)elem.Category.Id.Value;
+            string none = null;
+            switch (bic)
+            {
+                case BuiltInCategory.OST_DuctCurves: case BuiltInCategory.OST_FlexDuctCurves: bic = BuiltInCategory.OST_DuctCurves; break;
+                case BuiltInCategory.OST_DuctFitting: catName = "Phụ Kiện Gió (Fittings)"; none = "Phụ Kiện Ống Gió (Fittings)"; break;
+                case BuiltInCategory.OST_DuctAccessory: catName = "Van Gió (Accessories)"; none = "Van Gió (Duct Accessories)"; break;
+                case BuiltInCategory.OST_DuctTerminal: catName = "Miệng Gió (Air Terminals)"; none = "Miệng Gió (Air Terminals)"; break;
+                case BuiltInCategory.OST_PipeCurves: case BuiltInCategory.OST_FlexPipeCurves: group = MepCategoryGroup.Pipes; catName = "Ống Nước (Pipes)"; bic = BuiltInCategory.OST_PipeCurves; break;
+                case BuiltInCategory.OST_PipeFitting: group = MepCategoryGroup.Pipes; catName = "Phụ Kiện Nước (Fittings)"; none = "Phụ Kiện Ống Nước (Fittings)"; break;
+                case BuiltInCategory.OST_PipeAccessory: group = MepCategoryGroup.Pipes; catName = "Van Nước (Accessories)"; none = "Van Nước (Pipe Accessories)"; break;
+                case BuiltInCategory.OST_Sprinklers: group = MepCategoryGroup.Pipes; catName = "Đầu Phun (Sprinklers)"; none = "Đầu Phun (Sprinklers)"; break;
+                case BuiltInCategory.OST_MechanicalEquipment: group = MepCategoryGroup.Equipment; catName = "Thiết Bị Cơ Điện"; sysName = "Thiết Bị Cơ Điện (Equipment)"; return true;
+                case BuiltInCategory.OST_CableTray: case BuiltInCategory.OST_CableTrayFitting: group = MepCategoryGroup.Electrical; catName = "Máng Cáp (Cable Tray)"; bic = BuiltInCategory.OST_CableTray; sysName = catName; return true;
+                case BuiltInCategory.OST_Conduit: case BuiltInCategory.OST_ConduitFitting: group = MepCategoryGroup.Electrical; catName = "Ống Luồn Dây (Conduit)"; bic = BuiltInCategory.OST_Conduit; sysName = catName; return true;
+                default: return false;
+            }
+            BuiltInParameter bip = group == MepCategoryGroup.Ducts ? BuiltInParameter.RBS_DUCT_SYSTEM_TYPE_PARAM : BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM;
+            sysName = GetSystemTypeName(doc, elem, bip);
+            if (NoSystem(sysName)) { string n = NearSystem(doc, elem, bip); if (n != null) sysName = n; }
+            if (string.IsNullOrEmpty(sysName)) sysName = none ?? catName;
+            return true;
+        }
+
+        private static bool NoSystem(string s) { return string.IsNullOrEmpty(s) || s.Trim().Equals("Undefined", StringComparison.OrdinalIgnoreCase); }
+
+        /// <summary>Phụ kiện Revit chưa ghi hệ thống: lần theo đầu nối tới ống gần nhất đã có hệ thống (không đi xuyên qua thiết bị).</summary>
+        private static string NearSystem(Document doc, Element elem, BuiltInParameter bip)
+        {
+            try
+            {
+                HashSet<ElementId> seen = new HashSet<ElementId>(); Queue<Element> q = new Queue<Element>(); q.Enqueue(elem); seen.Add(elem.Id);
+                while (q.Count > 0 && seen.Count < 60)
+                {
+                    Element e = q.Dequeue(); FamilyInstance fi = e as FamilyInstance; MEPCurve mc = e as MEPCurve;
+                    ConnectorManager cm = mc != null ? mc.ConnectorManager : fi != null && fi.MEPModel != null ? fi.MEPModel.ConnectorManager : null;
+                    if (cm == null) continue;
+                    foreach (Connector c in cm.Connectors)
+                    {
+                        if (c.ConnectorType == ConnectorType.Logical) continue;
+                        foreach (Connector o in c.AllRefs)
+                        {
+                            Element w = o.ConnectorType == ConnectorType.Logical ? null : o.Owner;
+                            if (w == null || w is MEPSystem || w.Category == null || w.Category.Id.Value == (int)BuiltInCategory.OST_MechanicalEquipment || !seen.Add(w.Id)) continue;
+                            string s = GetSystemTypeName(doc, w, bip);
+                            if (!NoSystem(s)) return s;
+                            q.Enqueue(w);
+                        }
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        /// <summary>ID đối tượng thuộc dòng nào của bảng. Revit ghi ID vào từng nét trong DWG nên CadLayerRemap nhận đúng hệ thống mà không phải đoán theo tên layer.</summary>
+        public static Dictionary<long, CadOwner> Owners(Document doc, IList<ElementId> ids)
+        {
+            Dictionary<long, CadOwner> r = new Dictionary<long, CadOwner>();
+            ElementMulticategoryFilter f = new ElementMulticategoryFilter(MepCats);
+            foreach (View v in ViewsOf(doc, ids))
+            {
+                List<Element> l = new List<Element>();
+                try { l.AddRange(new FilteredElementCollector(doc, v.Id).WherePasses(f).WhereElementIsNotElementType()); } catch { continue; }
+                foreach (Element e in l)
+                {
+                    if (r.ContainsKey(e.Id.Value)) continue;
+                    MepCategoryGroup g; string cat, sys; BuiltInCategory b;
+                    try { if (!Classify(doc, e, out g, out cat, out b, out sys)) continue; } catch { continue; }
+                    CadOwner o = new CadOwner { Key = Key(g, sys), Cat = e.Category.Id.Value };
+                    r[e.Id.Value] = o;
+                    // Mặt bích, tay van... là family lồng bên trong phụ kiện: đi theo phụ kiện
+                    Queue<Element> q = new Queue<Element>(); q.Enqueue(e);
+                    while (q.Count > 0)
+                    {
+                        FamilyInstance fi = q.Dequeue() as FamilyInstance; if (fi == null) continue;
+                        foreach (ElementId sid in fi.GetSubComponentIds()) { Element s = doc.GetElement(sid); if (s == null || s.Category == null || r.ContainsKey(sid.Value)) continue; r[sid.Value] = new CadOwner { Key = o.Key, Cat = s.Category.Id.Value }; q.Enqueue(s); }
+                    }
+                }
+            }
+            return r;
         }
 
         private static string GetSystemTypeName(Document doc, Element elem, BuiltInParameter bip)
@@ -1032,7 +1009,7 @@ namespace HDTool
                         string pLay = p0.TargetCadLayerName;
                         int pCol = p0.ColorNumber > 0 && p0.ColorNumber <= 255 ? p0.ColorNumber : 7;
 
-                        ApplyLayerMappingToCategories(layerTable, new string[] { "Pipe", "Ống nước" }, pLay, pCol, allPipes > 1);
+                        ApplyLayerMappingToCategories(layerTable, new string[] { "Pipe", "Ống nước", "Sprinkler", "Đầu phun" }, pLay, pCol, allPipes > 1);
                     }
 
                     // B. NHÓM ỐNG GIÓ (DUCTS)
@@ -1263,6 +1240,8 @@ namespace HDTool
             public bool NoAutoCad;
             public string Error = "";
             public readonly List<string> Failed = new List<string>(), Files = new List<string>(), Notes = new List<string>();
+            /// <summary>Đối tượng Revit thuộc hệ thống nào, theo ID.</summary>
+            public Dictionary<long, CadOwner> Owners = new Dictionary<long, CadOwner>();
             /// <summary>Hệ thống đã tích nhưng không thấy nét nào trong file.</summary>
             public readonly List<string> Missing = new List<string>();
         }
@@ -1275,6 +1254,7 @@ namespace HDTool
             Directory.CreateDirectory(folder);
             Dictionary<string, DateTime> before = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
             foreach (string f in Directory.GetFiles(folder, "*.dwg")) before[f] = File.GetLastWriteTimeUtc(f);
+            try { rep.Owners = Owners(doc, ids); } catch (Exception ex) { HDToolWeb.Log("Xuất CAD, đọc hệ thống theo ID lỗi: " + ex.Message); }
             DWGExportOptions opt = BuildDwgExportOptions(doc, settings);
             string project = "";
             try { project = doc.ProjectInformation.Number; } catch { }
@@ -1318,7 +1298,7 @@ namespace HDTool
             if (rep.Files.Count == 0 || !any) return;
             int[] sum = new int[maps.Count];
             StringBuilder log = new StringBuilder();
-            foreach (CadRemapResult r in CadLayerRemap.RunAll(rep.Files, maps, done))
+            foreach (CadRemapResult r in CadLayerRemap.RunAll(rep.Files, maps, rep.Owners, done))
             {
                 if (r.Ok) rep.Remapped++;
                 if (r.NoAutoCad) rep.NoAutoCad = true;

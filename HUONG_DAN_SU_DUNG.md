@@ -191,6 +191,8 @@ Giao diện mới từ Version 194. Mở bằng nút **Xuất CAD Quy Đổi Lay
 3. **Bộ quy đổi**: áp mẫu TCVN MEP hoặc AIA NCS, mở hoặc lưu bộ quy đổi ra file để dùng ở máy khác. **Thêm dòng** cho hệ thống tool không tự dò ra.
 4. Chọn thư mục, kiểu tên file, phiên bản AutoCAD rồi bấm **Xuất CAD**.
 
+**Màu theo cả hệ thống (Version 206)**: ống, co, côn, tê, van, miệng gió, đầu phun, bảo ôn, ống đứng, đường tim thuộc hệ nào thì về đúng layer và màu của hệ đó. Máng cáp, ống luồn dây cũng kéo theo phụ kiện. Ghi chú, kích thước giữ màu riêng. Thiết bị có dòng riêng trong bảng.
+
 - Revit chỉ bận lúc xuất DWG. Phần đổi layer chạy ngầm sau đó, khoảng 10 giây mỗi file, trong lúc này vẫn vẽ tiếp được.
 - Máy phải có AutoCAD thì mới đổi được layer. Không có thì vẫn xuất DWG, chân cửa sổ báo rõ.
 - Mọi phần đã sửa được nhớ cho lần sau, kể cả hệ thống của bản vẽ khác.
