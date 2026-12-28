@@ -18,7 +18,7 @@ namespace HDTool
     {
         public string Id, Name, Kind;
         public int Scale;
-        public bool Crop, Checked = true;
+        public bool Crop, Plan, Checked = true; // Plan: mặt bằng, căn được mặt cắt
         public int? Grid, Level;
     }
 
@@ -41,8 +41,18 @@ namespace HDTool
         public bool STop, SBottom, SLeft, SRight, TwoD, Inside, Link, Mep, Visible, Section;
     }
 
-    /// <summary>Căn Chỉnh Khung Nhìn (V193, mẫu PreviewStudio/HDTool_CanChinh.html): gộp Khung Crop, Lưới trục, Level.
-    /// Phần tính và ghi Revit vẫn là AutoCropService, GridCropService, LevelCropService. Máy không chạy được WebView2 thì mở form cũ của đúng công cụ.</summary>
+    /// <summary>Lệnh của thẻ Mặt cắt. Mode: go, upd, org.</summary>
+    public class SectionMarkJob
+    {
+        public string Mode, View;
+        public readonly List<string> Ids = new List<string>();
+        public SectionMarkStyle Style = new SectionMarkStyle();
+        public readonly Dictionary<string, double> Far = new Dictionary<string, double>();
+        public readonly Dictionary<string, double[]> Ext = new Dictionary<string, double[]>(); // kéo dài thêm hai đầu theo từng mặt cắt
+    }
+
+    /// <summary>Căn Chỉnh Khung Nhìn (V193, mẫu PreviewStudio/HDTool_CanChinh.html): gộp Khung Crop, Lưới trục, Level, Mặt cắt.
+    /// Phần tính và ghi Revit vẫn là AutoCropService, GridCropService, LevelCropService, SectionMarkService. Máy không chạy được WebView2 thì mở form cũ của đúng công cụ.</summary>
     public class CropAlignWebForm : HDToolWebForm
     {
         private static Form _instance;
@@ -79,7 +89,7 @@ namespace HDTool
             HDToolModelessHost.ShowModeless(f, hwnd);
         }
 
-        protected CropAlignWebForm(Func<Form> old) : base("cropalign", "HDTOOL - Căn Chỉnh Khung Nhìn", new Size(940, 660), old) { }
+        protected CropAlignWebForm(Func<Form> old) : base("cropalign", "HDTOOL - Căn Chỉnh Khung Nhìn", new Size(1120, 720), old) { }
 
         // ---- Trang <-> C# ----
 
@@ -102,7 +112,7 @@ namespace HDTool
                 Dictionary<string, object> o = new Dictionary<string, object>();
                 o["id"] = v.Id; o["n"] = v.Name; o["k"] = v.Kind; o["sc"] = v.Scale; o["c"] = v.Checked;
                 o["crop"] = v.Crop ? (object)-1 : null; // -1: trang hỏi số đối tượng sau (đếm chậm)
-                o["grid"] = v.Grid.HasValue ? (object)v.Grid.Value : null; o["level"] = v.Level.HasValue ? (object)v.Level.Value : null;
+                o["grid"] = v.Grid.HasValue ? (object)v.Grid.Value : null; o["level"] = v.Level.HasValue ? (object)v.Level.Value : null; o["section"] = v.Plan ? (object)-1 : null;
                 l.Add(o);
             }
             d["views"] = l;
@@ -130,9 +140,10 @@ namespace HDTool
         {
             if (type == "ref") { Refresh(true); return; }
             if (type == "dem") { Count(Texts(m, "ids"), Int(m, "link") == 1, Int(m, "mep") == 1); return; }
-            if ((type != "run" && type != "pick") || _busy) return;
+            if (type == "mc") { Sections(m["id"] as string); return; }
+            if ((type != "run" && type != "pick" && type != "sec") || _busy) return;
             _busy = true;
-            try { Execute(Job(m, type == "pick")); }
+            try { if (type == "sec") ExecuteSection(SecJob(m)); else Execute(Job(m, type == "pick")); }
             catch (Exception ex) { HDToolWeb.Log("Căn chỉnh lỗi: " + ex); Say("Chưa làm được: " + ex.Message, "bad"); }
         }
 
@@ -161,6 +172,50 @@ namespace HDTool
             return j;
         }
 
+        private static double Num(Dictionary<string, object> m, string k) { object v; return m.TryGetValue(k, out v) && v is double ? (double)v : 0; }
+
+        private static SectionMarkJob SecJob(Dictionary<string, object> m)
+        {
+            SectionMarkJob j = new SectionMarkJob(); j.Mode = m["m"] as string; j.View = m["v"] as string; j.Ids.AddRange(Texts(m, "ids"));
+            Dictionary<string, object> o = (Dictionary<string, object>)m["o"], e = (Dictionary<string, object>)o["e"]; SectionMarkStyle s = j.Style;
+            s.Dia = Math.Max(SectionMarkCalc.MinDia, Math.Min(SectionMarkCalc.MaxDia, Num(o, "D"))); s.E = new double[] { Num(e, "l"), Num(e, "r"), Num(e, "t"), Num(e, "b") };
+            string z = o["z"] as string, c = (o["c"] as string ?? "").TrimStart('#'); int rgb;
+            s.Zone = z == "gach" || z == "net" || z == "tat" ? z : "to"; if (c.Length == 6 && int.TryParse(c, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out rgb)) s.Color = rgb;
+            s.Label = Int(o, "lab") == 1; string chu = o.ContainsKey("txt") ? o["txt"] as string : null; s.Text = chu == "mot" || chu == "so" ? chu : "ten"; s.Wide = Int(o, "wide") == 1;
+            foreach (KeyValuePair<string, object> f in (Dictionary<string, object>)m["far"]) if (f.Value is double && (double)f.Value >= 10) j.Far[f.Key] = (double)f.Value;
+            if (o.ContainsKey("len") && o["len"] as string == "sec")
+            {
+                s.X = new double[2];
+                foreach (KeyValuePair<string, object> f in (Dictionary<string, object>)m["ext"]) { Dictionary<string, object> x = f.Value as Dictionary<string, object>; if (x != null) j.Ext[f.Key] = new double[] { Num(x, "a"), Num(x, "b") }; }
+            }
+            return j;
+        }
+
+        /// <summary>Đưa mặt cắt, lưới trục, vật nền của một mặt bằng lên trang.</summary>
+        protected void ShowSections(SectionMarkPlan p)
+        {
+            Dictionary<string, object> d = new Dictionary<string, object>();
+            d["t"] = "mc"; d["id"] = p.ViewId; d["err"] = p.Error; d["w"] = Math.Round(p.W, 1); d["h"] = Math.Round(p.H, 1); d["scale"] = p.Scale; d["lv"] = Math.Round(p.Level);
+            List<object> s = new List<object>(), g = new List<object>(), o = new List<object>();
+            foreach (SectionMarkItem i in p.Items)
+            {
+                Dictionary<string, object> x = new Dictionary<string, object>();
+                x["id"] = i.Id; x["n"] = i.Name; x["dn"] = i.Detail; x["fn"] = i.Font.Name; x["fb"] = i.Font.Bold; x["fi"] = i.Font.Italic; x["fc"] = i.Font.Color == 0 ? null : "#" + ((i.Font.Color & 255) << 16 | i.Font.Color & 0xFF00 | i.Font.Color >> 16 & 255).ToString("X6"); x["sh"] = i.Sheet; x["px"] = Math.Round(i.Px, 2); x["py"] = Math.Round(i.Py, 2);
+                x["ux"] = Math.Round(i.Ux, 9); x["uy"] = Math.Round(i.Uy, 9); x["vx"] = Math.Round(i.Vx, 9); x["vy"] = Math.Round(i.Vy, 9); x["a0"] = Math.Round(i.A0, 1); x["a1"] = Math.Round(i.A1, 1); x["f"] = i.Far; x["lk"] = i.Lock; x["no"] = i.Note;
+                if (i.Mine != null)
+                {
+                    Dictionary<string, object> y = new Dictionary<string, object>(), e = new Dictionary<string, object>(); SectionMarkStyle m = i.Mine;
+                    e["l"] = m.E[0]; e["r"] = m.E[1]; e["t"] = m.E[2]; e["b"] = m.E[3]; y["D"] = m.Dia; y["e"] = e; y["z"] = m.Zone; y["c"] = "#" + m.Color.ToString("X6"); y["lab"] = m.Label; y["txt"] = m.Text; y["wide"] = m.Wide; if (m.X != null) y["x"] = new List<object> { m.X[0], m.X[1] }; x["my"] = y;
+                }
+                s.Add(x);
+            }
+            foreach (SectionMarkGrid i in p.Grids) { Dictionary<string, object> x = new Dictionary<string, object>(); x["n"] = i.Name; x["l"] = Tron(i.L); g.Add(x); }
+            foreach (SectionMarkObj i in p.Objs) { Dictionary<string, object> x = new Dictionary<string, object>(); x["k"] = i.Kind; x["q"] = Tron(i.Q); x["z"] = Tron(new double[] { i.Z0, i.Z1 }); o.Add(x); }
+            d["s"] = s; d["g"] = g; d["o"] = o;
+            Ui(delegate { Post(d); });
+        }
+        private static double[] Tron(double[] a) { double[] r = new double[a.Length]; for (int i = 0; i < a.Length; i++) r[i] = Math.Round(a[i]); return r; }
+
         /// <summary>Quay lại cửa sổ sau khi đổi khung nhìn hoặc chọn đối tượng khác trong Revit: đọc lại, giữ dấu tích nếu vẫn khung nhìn đó.</summary>
         protected override void OnActivated(EventArgs e)
         {
@@ -168,7 +223,7 @@ namespace HDTool
             if (PageReady && !_busy) Refresh(false);
         }
 
-        // ---- Bốn chỗ đụng Revit, công cụ thử thay được ----
+        // ---- Sáu chỗ đụng Revit, công cụ thử thay được ----
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         protected virtual void Refresh(bool force)
@@ -210,6 +265,44 @@ namespace HDTool
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        protected virtual void Sections(string id)
+        {
+            SectionMarkPlan none = new SectionMarkPlan(); none.ViewId = id;
+            if (HDToolModelessHost.ExEvent == null) { none.Error = NoApi; ShowSections(none); return; }
+            HDToolModelessHost.Run(delegate(UIApplication app)
+            {
+                try { ReadSections(id); }
+                catch (Exception ex) { HDToolWeb.Log("Đọc mặt cắt lỗi: " + ex); none.Error = "Chưa đọc được mặt cắt: " + ex.Message; ShowSections(none); }
+            });
+        }
+        private void ReadSections(string id)
+        {
+            List<string> one = new List<string>(); one.Add(id); List<RView> l = ViewsOf(one);
+            if (l.Count > 0) { ShowSections(SectionMarkService.Read(_doc, l[0])); return; }
+            SectionMarkPlan p = new SectionMarkPlan(); p.ViewId = id; p.Error = "Mặt bằng không còn trong dự án. Bấm Làm mới."; ShowSections(p);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        protected virtual void ExecuteSection(SectionMarkJob j)
+        {
+            if (HDToolModelessHost.ExEvent == null) { Say(NoApi, "bad"); return; }
+            HDToolModelessHost.Run(delegate(UIApplication app)
+            {
+                try
+                {
+                    UIDocument u = app.ActiveUIDocument; List<string> one = new List<string>(); one.Add(j.View);
+                    if (u == null || _doc == null || !_doc.IsValidObject || !u.Document.Equals(_doc)) { Say("Revit đang mở dự án khác. Bấm Làm mới rồi thử lại.", "bad"); return; }
+                    List<RView> l = ViewsOf(one); if (l.Count == 0) { Say("Mặt bằng không còn trong dự án. Bấm Làm mới.", "bad"); return; }
+                    bool ok; string t = SectionMarkService.Run(_doc, l[0], j.Mode, j.Ids, j.Style, j.Far, j.Ext, out ok);
+                    try { u.RefreshActiveView(); } catch { }
+                    try { ReadSections(j.View); } catch (Exception ex) { HDToolWeb.Log("Đọc lại mặt cắt lỗi: " + ex); }
+                    Say(t, ok ? "ok" : "bad");
+                }
+                catch (Exception ex) { HDToolWeb.Log("Căn mặt cắt lỗi: " + ex); Say("Chưa làm được: " + ex.Message, "bad"); }
+            });
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         protected virtual void Execute(CropAlignJob j)
         {
             if (HDToolModelessHost.ExEvent == null) { Say(NoApi, "bad"); return; }
@@ -248,7 +341,7 @@ namespace HDTool
             Dictionary<string, CropAlignView> by = new Dictionary<string, CropAlignView>();
             if (sheet != null) foreach (RView v in AutoCropService.GetCropableViewsOnSheet(doc, sheet)) Item(c, by, v).Crop = true;
             else if (CanCrop(act)) Item(c, by, act).Crop = true;
-            foreach (RView v in GridCropService.GetApplicablePlanViews(u)) Item(c, by, v).Grid = GridCropService.GetAllGridsInView(doc, v).Count;
+            foreach (RView v in GridCropService.GetApplicablePlanViews(u)) { CropAlignView i = Item(c, by, v); i.Grid = GridCropService.GetAllGridsInView(doc, v).Count; i.Plan = GridCropService.IsPlanView(v); }
             foreach (RView v in LevelCropService.GetApplicableViewsInContext(u)) Item(c, by, v).Level = LevelCropService.GetAllLevelsInView(doc, v).Count;
             string first = act.Id.ToString();
             c.Views.Sort(delegate(CropAlignView a, CropAlignView b)

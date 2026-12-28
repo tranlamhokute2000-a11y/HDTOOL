@@ -41,6 +41,7 @@ namespace HDTool
                 new string[] { "grid", "Căn Chỉnh Grids", "Căn đầu trục theo mm tới mép Crop hoặc Sheet", "truc luoi grids can chinh trinh bay" },
                 new string[] { "level", "Căn Chỉnh Level", "Căn hai đầu cao độ trên mặt cắt, mặt đứng", "cao do level can chinh mat cat trinh bay" },
                 new string[] { "gridhead", "Cỡ Đầu Trục Theo View", "Vòng tên trục to, nhỏ riêng từng view", "co dau truc luoi truc bubble grid head to nho view sheet trinh bay" },
+                new string[] { "section", "Căn Chỉnh Mặt Cắt", "Co dãn, to nhỏ ký hiệu; hiện vùng Far Clip", "can chinh mat cat section far clip offset ky hieu co dan nhin sau trinh bay" },
                 new string[] { "viewshot", "Chụp Ảnh Khung Nhìn", "Full HD, 2K, 4K; render có nắng và bóng đổ", "chup anh khung nhin full hd render camera view 3d trinh bay" },
                 new string[] { "crop", "Tự Động Crop View", "Khung Crop ôm khít đối tượng", "crop view khung cat tu dong trinh bay" },
                 new string[] { "sheetlist", "Xuất Danh Mục Bản Vẽ", "Excel, CSV; sửa số hiệu và tên trực tiếp", "danh muc ban ve sheet xuat excel trinh bay" },
@@ -71,6 +72,7 @@ namespace HDTool
 
             _actions["grid"] = (s_, e_) => OpenCrop("grid");
             _actions["level"] = (s_, e_) => OpenCrop("level");
+            _actions["section"] = (s_, e_) => OpenCrop("section");
             _actions["crop"] = (s_, e_) => OpenCrop("crop");
             _actions["align"] = (s_, e_) => OpenCrop(null);
             _actions["pipe"] = BtnMepQuantity_Click;

@@ -115,6 +115,7 @@ namespace HDTool
         {
             string body = Res(page + ".html");
             string icons = body.Contains("<!--icons-->") ? "<script>" + Res("icons.js") + "</script>" : "";
+            if (body.Contains("<!--cropsection-->")) icons += "<script>" + Res("cropsection.js") + "</script>";
             if (body.Contains("<!--view3d-->")) icons += "<script>" + Res("view3d.js") + "</script>";
             return "<!DOCTYPE html><html lang=\"vi\"" + (dark ? " class=\"dark\"" : "") + "><head><meta charset=\"utf-8\"><style>" + Res("hdtool.css") + "</style></head><body>"
                 + body + "<script>" + Res("hdtool.js") + "</script>" + icons + "<script>" + Res(page + ".js") + "</script></body></html>";

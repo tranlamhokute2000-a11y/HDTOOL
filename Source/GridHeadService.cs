@@ -98,7 +98,7 @@ namespace HDTool
             e.SetEntity(en);
         }
 
-        private static ElementId Primary(RView v) { ElementId p = v.GetPrimaryViewId(); return p != null && p != ElementId.InvalidElementId ? p : v.Id; }
+        internal static ElementId Primary(RView v) { ElementId p = v.GetPrimaryViewId(); return p != null && p != ElementId.InvalidElementId ? p : v.Id; }
 
         /// <summary>Mọi đầu trục thay thế, gom theo view. View nhân đôi (Duplicate with Detailing) tự tính là view mới.</summary>
         private static Dictionary<ElementId, List<Tag>> ReadTags(Document doc)
@@ -186,7 +186,7 @@ namespace HDTool
         }
 
         // =============================== FAMILY VÒNG TRÒN ===============================
-        private static string FindTemplate(Autodesk.Revit.ApplicationServices.Application app)
+        internal static string FindTemplate(Autodesk.Revit.ApplicationServices.Application app)
         {
             List<string> dirs = new List<string>();
             try { if (!string.IsNullOrEmpty(app.FamilyTemplatePath)) dirs.Add(app.FamilyTemplatePath); } catch { }
@@ -244,9 +244,10 @@ namespace HDTool
             return new FilteredElementCollector(doc).OfClass(typeof(FamilySymbol)).OfCategory(BuiltInCategory.OST_GenericAnnotation).Cast<FamilySymbol>().FirstOrDefault(s => s.FamilyName == n);
         }
 
-        private static ElementId TextType(Document doc, double text, double k, string font, Dictionary<string, ElementId> cache)
+        /// <summary>Kiểu chữ dùng riêng cho HDTOOL. color: màu kiểu Revit (R + G*256 + B*65536); nen = true: nền trắng che nét phía dưới.</summary>
+        internal static ElementId TextType(Document doc, double text, double k, string font, Dictionary<string, ElementId> cache, string pre = "HD_DauTruc_", int color = 0, bool nen = false, bool dam = false, bool nghieng = false)
         {
-            string name = "HD_DauTruc_" + text.ToString("0.##", CultureInfo.InvariantCulture) + "mm_" + Math.Round(k * 100).ToString(CultureInfo.InvariantCulture) + "%_" + font;
+            string name = pre + text.ToString("0.##", CultureInfo.InvariantCulture) + "mm_" + Math.Round(k * 100).ToString(CultureInfo.InvariantCulture) + "%_" + font + (dam ? "_Dam" : "") + (nghieng ? "_Nghieng" : "") + (color != 0 && !nen ? "_" + color.ToString(CultureInfo.InvariantCulture) : "");
             ElementId id; if (cache.TryGetValue(name, out id)) return id;
             List<TextNoteType> all = new FilteredElementCollector(doc).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().ToList();
             TextNoteType t = all.FirstOrDefault(x => x.Name == name);
@@ -258,8 +259,8 @@ namespace HDTool
                 Action<BuiltInParameter, int> I = (p, v) => { Parameter q = t.get_Parameter(p); if (q != null && !q.IsReadOnly) q.Set(v); };
                 Parameter fp = t.get_Parameter(BuiltInParameter.TEXT_FONT); if (fp != null && !fp.IsReadOnly) fp.Set(font);
                 D(BuiltInParameter.TEXT_SIZE, text / F); D(BuiltInParameter.TEXT_WIDTH_SCALE, k); D(BuiltInParameter.LEADER_OFFSET_SHEET, 0.1 / F);
-                I(BuiltInParameter.TEXT_BACKGROUND, 1); I(BuiltInParameter.TEXT_BOX_VISIBILITY, 0); I(BuiltInParameter.LINE_COLOR, 0);
-                I(BuiltInParameter.TEXT_STYLE_BOLD, 0); I(BuiltInParameter.TEXT_STYLE_ITALIC, 0); I(BuiltInParameter.TEXT_STYLE_UNDERLINE, 0);
+                I(BuiltInParameter.TEXT_BACKGROUND, nen ? 0 : 1); I(BuiltInParameter.TEXT_BOX_VISIBILITY, 0); I(BuiltInParameter.LINE_COLOR, color);
+                I(BuiltInParameter.TEXT_STYLE_BOLD, dam ? 1 : 0); I(BuiltInParameter.TEXT_STYLE_ITALIC, nghieng ? 1 : 0); I(BuiltInParameter.TEXT_STYLE_UNDERLINE, 0);
             }
             return cache[name] = t.Id;
         }
@@ -304,7 +305,7 @@ namespace HDTool
             try { g.ShowBubbleInView(E(t.End), v); } catch { }
         }
 
-        private static bool Hidden(RView v, BuiltInCategory c) { try { return v.GetCategoryHidden(new ElementId(c)); } catch { return false; } }
+        internal static bool Hidden(RView v, BuiltInCategory c) { try { return v.GetCategoryHidden(new ElementId(c)); } catch { return false; } }
 
         private static string ApplyView(Document doc, RView v, List<Tag> old, FamilySymbol sym, double dia, double text, string font, Dictionary<string, ElementId> types)
         {
@@ -354,13 +355,13 @@ namespace HDTool
             return s;
         }
 
-        private class Opts : IFamilyLoadOptions
+        internal class Opts : IFamilyLoadOptions
         {
             public bool OnFamilyFound(bool inUse, out bool ow) { ow = false; return true; }
             public bool OnSharedFamilyFound(Family f, bool inUse, out FamilySource src, out bool ow) { src = FamilySource.Family; ow = false; return true; }
         }
 
-        private class Quiet : IFailuresPreprocessor
+        internal class Quiet : IFailuresPreprocessor
         {
             public readonly List<string> Errors = new List<string>();
             public FailureProcessingResult PreprocessFailures(FailuresAccessor fa)

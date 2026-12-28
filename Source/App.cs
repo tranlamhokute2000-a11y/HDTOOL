@@ -65,6 +65,7 @@ namespace HDTool
                 AddBtn(pTb, "cmdHDToolAutoCrop", "Tự Động\nCrop View", assemblyPath, "HDTool.AutoCropCommand",
                     "[HDTOOL] Tự động tạo và căn chỉnh Crop View bao quanh toàn bộ các đối tượng có trong View vừa tạo (Sơ đồ không gian 3D, Mặt bằng, Mặt cắt, Viewport trên Sheet).", "crop");
                 AddBtn(pTb, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", assemblyPath, "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
+                AddBtn(pTb, "cmdHDToolSectionMark", "Căn Chỉnh\nMặt Cắt", assemblyPath, "HDTool.SectionMarkCommand", SectionMarkTooltip, "section");
                 AddBtn(pTb, "cmdHDToolViewShot", "Chụp Ảnh\nKhung Nhìn", assemblyPath, "HDTool.ViewShotCommand", ViewShotTooltip, "viewshot");
                 pTb.AddSeparator();
                 AddBtn(pTb, "cmdHDToolSheetList", "Xuất Danh Mục\nBản Vẽ", assemblyPath, "HDTool.ExportSheetListCommand",
@@ -125,6 +126,7 @@ namespace HDTool
                 {
                     EnsureButtonDynamic(panels, PanelCoDien, "cmdHDToolMepOpening", "Mở Lỗ\nTường / Dầm", "HDTool.MepOpeningCommand", OpeningTooltip, "mepopening");
                     EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolGridHead", "Cỡ Đầu Trục\nTheo View", "HDTool.GridHeadCommand", GridHeadTooltip, "gridhead");
+                    EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolSectionMark", "Căn Chỉnh\nMặt Cắt", "HDTool.SectionMarkCommand", SectionMarkTooltip, "section");
                     EnsureButtonDynamic(panels, PanelTrinhBay, "cmdHDToolViewShot", "Chụp Ảnh\nKhung Nhìn", "HDTool.ViewShotCommand", ViewShotTooltip, "viewshot");
                 }
                 EnsureArtDynamic(uiapp, panels);
@@ -280,6 +282,7 @@ namespace HDTool
         public const string OpeningTooltip = "[HDTOOL] Mở lỗ xuyên tường / dầm: quét ống gió, ống nước, máng cáp, nhập độ hở mỗi bên, tool tự tìm chỗ xuyên và cắt lỗ. Cấu kiện trong file link: đặt khối lỗ chờ hoặc cắt thật vào file link.";
 
         public const string ViewShotTooltip = "[HDTOOL] Chụp khung nhìn đang mở ra ảnh Full HD / 2K / 4K sắc nét, quét riêng được vị trí cần chú ý. Chụp ở view 3D thì render được: có nắng, bóng đổ, phản xạ. Lưu PNG / JPG hoặc chép dán thẳng.";
+        public const string SectionMarkTooltip = "[HDTOOL] Căn chỉnh ký hiệu mặt cắt trên mặt bằng: co dãn đầu cắt, chỉnh to / nhỏ ký hiệu, hiện vùng nhìn Far Clip Offset để biết cắt ở đâu, nhìn sâu bao nhiêu. Mở trên mặt bằng có bật khung Crop.";
         public const string GridHeadTooltip = "[HDTOOL] Chỉnh to / nhỏ đầu trục (vòng tròn tên lưới trục) riêng cho từng view, các view và sheet khác giữ nguyên. Cỡ tính theo mm trên giấy in.";
 
         /// <summary>Cập Nhật Tool áp cho cả tab HTOOL ART: thiếu tab, nhóm hay nút nào thì thêm nút đó, không cần mở lại Revit.</summary>

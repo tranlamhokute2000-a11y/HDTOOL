@@ -7,7 +7,7 @@
 > **Ribbon HDTOOL (Version 177) xếp theo đầu mục**, theo trình tự làm việc:
 > - **Xây Dựng**: Dựng Lưới Trục Từ CAD, Tổng Hợp Family 3D.
 > - **Cơ Điện**: Dựng Ống Gió / Ống Gas / Ống Cấp Nước / Ống Thoát Nước Từ CAD; Thống Kê Ống Nước, Khối Lượng Ống Gió.
-> - **Trình Bày Bản Vẽ**: Căn Chỉnh Grids / Level, Tự Động Crop View; Xuất Danh Mục Bản Vẽ, Cập Nhật Danh Mục; Xuất CAD Quy Đổi Layer.
+> - **Trình Bày Bản Vẽ**: Căn Chỉnh Grids / Level, Tự Động Crop View, Cỡ Đầu Trục Theo View, Căn Chỉnh Mặt Cắt, Chụp Ảnh Khung Nhìn; Xuất Danh Mục Bản Vẽ, Cập Nhật Danh Mục; Xuất CAD Quy Đổi Layer.
 > - **Hệ Thống**: Menu HDTOOL, Cập Nhật Tool.
 >
 > Menu HDTOOL chia nhóm giống Ribbon. Sau khi cài bản mới phải tắt và mở lại Revit thì Ribbon mới xếp lại.
@@ -77,7 +77,27 @@ Bấm **Tự Động Crop View** hoặc **Căn Chỉnh Grids / Level** ở Ribbo
 - Kết quả báo ở góc dưới bên trái. Làm sai thì Ctrl + Z trong Revit.
 - Đổi sang khung nhìn khác trong Revit rồi bấm lại vào cửa sổ, danh sách tự đọc lại.
 - Thẻ Level khi không mở trang in liệt kê cả các mặt cắt đang mở ở tab khác: bỏ tích nếu không muốn căn.
-- Số mm và lựa chọn được nhớ cho lần sau, trừ ô "cắt lại cả Section Box".
+- Số mm và lựa chọn được nhớ cho lần sau, trừ ô "cắt lại cả Section Box" và "Mở rộng khung nhìn mặt cắt theo".
+
+### Thẻ Mặt cắt: co dãn, to nhỏ ký hiệu, hiện vùng Far Clip (Version 210)
+
+Mở mặt bằng (hoặc trang in có mặt bằng) có bật khung Crop, bấm **Căn Chỉnh Mặt Cắt** ở Ribbon **Trình Bày Bản Vẽ** (hoặc trong Menu). Cửa sổ mở thẳng vào thẻ **Mặt cắt**.
+
+1. **Bên trái:** tích các mặt cắt cần làm. Bấm vào tên để chọn mặt cắt đang chỉnh.
+2. **Cỡ ký hiệu:** 6 đến 18 mm trên giấy in, gõ số, kéo thanh hoặc bấm 8 / 10 / 12.
+   - **Chữ trong vòng tròn:** mặc định ghi đúng tên view mặt cắt (SS-9). Chọn **Tên ở giữa** thì bỏ vạch ngang, **Số / trang in** thì ghi số chi tiết và số trang như Revit. Kiểu chữ lấy theo ký hiệu Section đang có trong dự án.
+3. **Nhìn sâu:** chính là Far Clip Offset của mặt cắt đang chọn. Đổi số này thì view mặt cắt trong Revit đổi theo.
+4. **Đường cắt dài tới:**
+   - **Vùng Far Clip** (mặc định): đường cắt dài đúng bằng vùng nhìn của mặt cắt. Muốn dài thêm thì kéo chấm tròn trên hình hoặc nhập mm cho từng đầu; chỉ mặt cắt đang chọn đổi, trừ khi tích **Áp cho mọi mặt cắt đang tích**.
+   - **Khung Crop:** đường cắt chạy hết mặt bằng, nhập khoảng nhô ra ở từng phía. Số âm là lùi vào trong.
+5. **Vùng nhìn:** tô nhạt, gạch chéo, chỉ khung hoặc tắt; bốn màu; có thể ghi "Nhìn sâu 3200".
+6. Bấm **Căn mặt cắt**. Tool ẩn ký hiệu gốc ở mặt bằng đó rồi vẽ ký hiệu mới, các mặt bằng khác giữ nguyên.
+
+- **Cập nhật lại:** bấm sau khi dời mặt cắt, đổi tên, đổi số trang hoặc đổi tỷ lệ. Ký hiệu tool vẽ không tự chạy theo.
+- **Trả về gốc:** xóa ký hiệu tool vẽ và hiện lại ký hiệu của Revit cho các mặt cắt đang tích.
+- Ký hiệu tool vẽ không bấm đúp để mở mặt cắt được như ký hiệu gốc.
+- **Mở rộng khung nhìn mặt cắt theo:** chỉ tích khi muốn view mặt cắt rộng bằng đường cắt. Bình thường view mặt cắt giữ nguyên.
+- Đường cắt gãy khúc và mặt cắt nằm ngoài khung Crop thì tool giữ nguyên.
 
 ---
 

@@ -26,7 +26,7 @@ namespace HDTool
         private static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
         private static readonly HashSet<string> Keys = new HashSet<string>(new[] {
-            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "stair", "mepopening", "gridhead", "viewshot", "sheetlist", "sheetsync",
+            "align", "grid", "level", "crop", "pipe", "duct", "cad2duct", "cad2gas", "cad2water", "cad2drain", "cad2grid", "glasswall", "stair", "mepopening", "gridhead", "section", "viewshot", "sheetlist", "sheetsync",
             "layers", "family", "update", "menu", "hash", "ruler", "valve", "warn" });
 
         public static bool Has(string key) { return key != null && Keys.Contains(key.ToLowerInvariant()); }
@@ -102,6 +102,13 @@ namespace HDTool
                         using (Brush b = new SolidBrush(C(238, 242, 255))) using (Pen p = Pn(k, C(67, 56, 202), 1.7f)) { PointF a = k.P(2.5f, 2.5f); k.G.FillEllipse(b, a.X, a.Y, 15 * k.S, 15 * k.S); k.G.DrawEllipse(p, a.X, a.Y, 15 * k.S, 15 * k.S); }
                         using (Pen p = Pn(k, C(49, 46, 129), 1.9f)) { Ln(k, p, 10, 6.5f, 10, 13.5f); Ln(k, p, 7.9f, 8.4f, 10, 6.5f); }
                         using (Brush b = new SolidBrush(C(226, 232, 240))) using (Pen p = Pn(k, C(71, 85, 105), 1.3f)) { PointF a = k.P(21.2f, 4.4f); k.G.FillEllipse(b, a.X, a.Y, 7.6f * k.S, 7.6f * k.S); k.G.DrawEllipse(p, a.X, a.Y, 7.6f * k.S, 7.6f * k.S); }
+                        break;
+                    case "section":
+                        // Khối nhà 3D bị mặt phẳng cắt xuyên qua, ký hiệu tròn + tam giác đen chỉ hướng nhìn
+                        Box(k, 20, 30, 11, 11, 11, SKY);
+                        FillPoly(k, C(165, 180, 252), C(67, 56, 202), 13, 11.5f, 27, 19.5f, 27, 31, 13, 23);
+                        FillPoly(k, C(15, 23, 42), null, 8.5f, 0.8f, 16.6f, 8.8f, 0.4f, 8.8f);
+                        using (Brush b = new SolidBrush(Color.White)) using (Pen p = Pn(k, C(15, 23, 42), 1.5f)) { PointF a = k.P(3, 3.8f); k.G.FillEllipse(b, a.X, a.Y, 11 * k.S, 11 * k.S); k.G.DrawEllipse(p, a.X, a.Y, 11 * k.S, 11 * k.S); Ln(k, p, 3.4f, 9.3f, 13.6f, 9.3f); }
                         break;
                     case "viewshot":
                         // Máy ảnh 3D: thân hộp, ống kính, đèn chớp

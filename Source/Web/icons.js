@@ -41,6 +41,7 @@ const bub=(x,y,r,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gBub)" str
 Object.assign(IC,{
  cad2grid:paper(2,2,11,13,cadLines(1,1))+`<path d="M17 21h14M24 14v17" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 1.6"/>`+bub(24,9,5,'1')+bub(11.5,21.5,5,'A'),
  gridhead:`<path d="M10 17v14M25 12v19M3 25h28" stroke="#1D4ED8" stroke-width="1.2" stroke-dasharray="3 1.6"/>`+bub(10,10,7.4,'1')+bub(25,8.4,3.8),
+ section:box(20,30,11,11,11,['#E0F2FE','#93C5FD','#3B82F6'])+pg('#A5B4FC',13,11.5,27,19.5,27,31,13,23)+pg('#0F172A',8.5,.8,16.6,8.8,.4,8.8)+`<circle cx="8.5" cy="9.3" r="5.5" fill="#fff" stroke="#0F172A" stroke-width="1.5"/><path d="M3.4 9.3h10.2" stroke="#0F172A" stroke-width="1.4"/>`,
  cad2drain:paper(2,2,11,13,cadLines(1,1))+tube('M8 18L22 23.5Q26 25 26 29V31',DRN,4.8),
  mepopening:pg('#CBD5E1',5,9,15,3,21,6,11,12)+pg('#94A3B8',5,9,11,12,11,31,5,28)+pg('#E2E8F0',11,12,21,6,21,25,11,31)+pg('#1E293B',13,16.5,19,13,19,21,13,24.5)+tube('M16 18.8L29 26',WAT,5),
  glasswall:pg('#BFE3F5',4,27,4,8,20,3,20,22)+pg('#7FB6D3',20,3,27,7,27,26,20,22)+pg('#64748B',4,27,20,22,27,26,11,31)+`<path d="M9.3 25.4v-19M14.6 23.7v-19M4 17.5l16-5" stroke="#475569" stroke-width="1.5"/>`,

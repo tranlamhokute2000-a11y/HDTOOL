@@ -1,9 +1,19 @@
 # TRẠNG THÁI LÀM VIỆC GẦN NHẤT (SESSION STATE)
 
-- **Thời gian cập nhật**: 2026-12-25
-- **Phiên bản hiện tại**: **Version 206** (`HDTOOL_Setup_Version_206.exe`, gồm cả tab HTOOL ART)
-- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_205.exe` và `HDTOOL_Setup_Version_206.exe` (0 file trên Desktop)
+- **Thời gian cập nhật**: 2026-12-26
+- **Phiên bản hiện tại**: **Version 210** (`HDTOOL_Setup_Version_210.exe`, gồm cả tab HTOOL ART)
+- **Bộ cài lưu trữ**: `HDTOOL_Setup_Version_209.exe` và `HDTOOL_Setup_Version_210.exe` (0 file trên Desktop)
 - **Git**: Version 112–130, skill `hdtool-cad-duct` và công cụ `.agents/tools/cad-duct-replay` đã commit và đẩy lên GitHub ngày 2026-11-28 (nhánh `main`). Dữ liệu bản vẽ `cad-duct-replay/data/` (kể cả DWG gốc) cũng đã lên GitHub theo lệnh Sếp.
+
+## 0. XONG — Thẻ "Mặt cắt" trong Căn Chỉnh Khung Nhìn (Version 207, nút riêng Version 208, độ dài theo Far Clip Version 209, 2026-12-26, ĐÃ PUSH 2026-12-28, V209–V210 chưa thử trong Revit thật)
+
+- Yêu cầu: co dãn đường mặt cắt như lưới trục, chỉnh ký hiệu to nhỏ như Cỡ Đầu Trục, hiện vùng Far Clip Offset trên mặt bằng.
+- Mẫu: `PreviewStudio/HDTool_MatCat.html`. Sếp chọn ký hiệu tròn 2 dòng (tên / số trang) + tam giác đen chỉ hướng nhìn.
+- File: `Source/SectionMarkService.cs`, `SectionMarkCalc.cs`, `Source/Web/cropsection.js`; sửa `CropAlignWebForm.cs`, `cropalign.*`, `GridHeadService.cs` (mở hàm dùng chung). Cách làm: `SKILL.md`, dòng Thẻ Mặt cắt.
+- V208: Sếp tìm không ra thẻ (mở nhầm Cỡ Đầu Trục) nên thêm nút Ribbon "Căn Chỉnh Mặt Cắt" (`Source/SectionMarkCommand.cs`) cạnh Cỡ Đầu Trục, có trong Menu, icon `section`.
+- V209: Sếp đã chạy trong Revit 2024 (SS-7 đến SS-11 đều xong), chê đường cắt chạy hết mặt bằng. Mặc định giờ dài bằng vùng Far Clip, kéo dài thêm riêng từng mặt cắt; lựa chọn "Khung Crop" giữ cách cũ. Ký hiệu đã vẽ bằng V207 / V208: bấm Căn mặt cắt lại (Cập nhật lại giữ nguyên cách cũ).
+- V210: Sếp bỏ số trong vòng, chỉ ghi đúng tên view (SS-9) ở nửa dưới; kiểu chữ lấy từ family đầu mặt cắt của dự án (đọc bằng EditFamily, chưa thử trong Revit thật; font đọc được ghi ở `WebView2.log`).
+- Khi thử trong Revit cần xem trước: ẩn được ký hiệu gốc không, tam giác có tô đen không, nét nhô có hiện ngoài khung Crop không, nét cắt có nằm đúng chỗ ký hiệu gốc không. Lỗi thì xem `%LOCALAPPDATA%\HDTOOL\Logs` file `SectionMark.log`.
 
 ## 0. XONG — Xuất CAD: phụ kiện đổi màu theo cả hệ thống (Version 206, 2026-12-25, ĐÃ PUSH 2026-12-25, chưa xuất lại từ Revit thật)
 
@@ -43,7 +53,7 @@
 - CHƯA THỬ TRONG REVIT: bấm 3 điểm, dựng vế và chiếu nghỉ thật, nhân bản loại thang, lan can (chọn đúng cạnh trong), khoét sàn, mũi tên, thay thang cũ, chọn thang vừa dựng. Lỗi thì xem `%LOCALAPPDATA%\HDTOOL\Logs`.
 - Ngưỡng cảnh báo bậc 180 / 250 / 18 là số tự đặt, chưa đối chiếu tiêu chuẩn.
 
-## 0. VỪA LÀM — 5 cửa sổ cuối sang WebView2 (2026-12-24, Version 198, CHỜ SẾP THỬ TRONG REVIT 2025, CHƯA COMMIT)
+## 0. VỪA LÀM — 5 cửa sổ cuối sang WebView2 (2026-12-24, Version 198, CHỜ SẾP THỬ TRONG REVIT 2025, ĐÃ PUSH 2026-12-24)
 
 - Sếp cho tự làm hết, không chốt từng Preview. Đã chuyển: Tổng Hợp Family 3D (`FamilyWebForm`), Cỡ Đầu Trục (`GridHeadWebForm`), Mở Lỗ Tường / Dầm (`OpeningWebForm`), Ảnh Đã Chụp (`ViewShotWebForm`), Dựng Cửa Kính Mullion (`SourceArt/GlassWallWebForm.cs`, phần Revit tách ra `GlassWallBuilder.cs`). Trang ở `Source/Web/`, khung chung `Source/HDToolRevitWebForm.cs`. Form cũ là đường lui. Hộp nhỏ chụp ảnh và khung cam giữ WinForms vì nằm đè lên bản vẽ.
 - Kiểm tra ngoài Revit: 36 lượt web 1021 đúng 0 SAI; gridhead, opening, viewshot 0 sai; cad-layer đạt. Sau lượt web có sửa `CadDrainWebForm.cs:71` (`IntegerValue` sang `Value`), chỉ biên dịch lại, build 0 lỗi. Không chạy `ChayLaiWeb.ps1` cùng lúc với bộ khác: máy quá tải thì báo SAI giả.
@@ -52,7 +62,7 @@
 - Tài liệu V198 đã cập nhật: `SKILL.md` (2 bản), `HUONG_DAN_SU_DUNG.md`, `AGENTS.md` mục 9 (chuẩn giao diện đổi sang WebView2 kiểu B).
 - Chưa chạy lại `cad-duct-replay`, `cad-grid-replay`, `cad-gas-replay`, `cad-water-replay`.
 
-## 0. VỪA LÀM — Nhóm Dựng Từ CAD sang WebView2 (2026-12-24, Version 197, Sếp báo ổn, CHƯA COMMIT)
+## 0. VỪA LÀM — Nhóm Dựng Từ CAD sang WebView2 (2026-12-24, Version 197, Sếp báo ổn, ĐÃ PUSH 2026-12-24)
 
 - Sếp chốt `PreviewStudio/HDTool_TuCAD.html`. File mới: `Source/CadWebForm.cs`, `CadDuctWebForm.cs`, `CadGasWebForm.cs`, `CadWaterWebForm.cs`, `CadDrainWebForm.cs`, `CadGridWebForm.cs`, `CadGridBuilder.cs`, `Source/Web/cad.html`, `cad.js`. Sửa 5 `CadTo*Command.cs`, `HDToolMenuLauncher.cs`, `CadToGridForm.cs`, `CadToDuctForm.cs`, `CadToDuctService.cs`. Form cũ là đường lui. Chi tiết: SKILL.md, Panel 2 mục 0.
 - Kiểm tra ngoài Revit: 10 lượt mới 323 đúng 0 SAI (nhận diện thật trên bản vẽ mẫu, riêng ống gió dùng 6 đoạn giả); 16 lượt cũ 447 đúng 0 SAI; cad-layer, gridhead, opening, viewshot 0 sai.
@@ -60,33 +70,33 @@
 - Chưa chạy lại `cad-duct-replay`, `cad-grid-replay`, `cad-gas-replay`, `cad-water-replay`: phần nhận diện và dựng không đổi. `cad-duct-replay/ChayLai.ps1` và `KiemTra.ps1` còn thiếu `SourceArt\*.cs` khi biên dịch.
 - Tiếp theo khi Sếp báo ổn: các cửa sổ còn lại (Tổng Hợp Family 3D, Cỡ Đầu Trục, Mở Lỗ, Chụp Ảnh View, Cửa Kính...), mỗi cái làm Preview trước.
 
-## 0. VỪA LÀM — Nhóm khối lượng sang WebView2 (2026-12-24, Version 196, Sếp báo ổn, CHƯA COMMIT)
+## 0. VỪA LÀM — Nhóm khối lượng sang WebView2 (2026-12-24, Version 196, Sếp báo ổn, ĐÃ PUSH 2026-12-24)
 
 - Thống Kê Ống Nước + Khối Lượng Ống Gió: `Source/QuantityWebForm.cs`, `Source/QuantityData.cs`, `Source/Web/quantity.*` (chi tiết ở SKILL.md). Ribbon và Menu mở cửa sổ mới, form cũ là đường lui.
 - Lỗi cũ đã sửa kèm: ghi đè giá trị đối tượng đầu nhóm cho cả nhóm; số không đổi đơn vị; ống gió xuất / đặt Sheet bỏ qua bộ lọc; tắt sáng xóa mất màu nét riêng của đối tượng (cả ở View khác); Sheet có 2 khung nhìn thấy cùng ống thì đếm đôi; Từng đoạn cộng thiếu mét ở dòng tổng; Schedule cho ống tạo nhầm loại Pipe Fitting; Schedule vùng sau làm sai Schedule vùng trước; bảng nhiều dòng soi từ Sheet bấm dòng đầu / cuối ra cả bảng; Sheet có nhiều bảng chỉ soi được bảng đặt sau; cập nhật bảng làm bảng nhảy về góc.
 - Đã kiểm tra ngoài Revit: `webview-replay` 16 lượt 447 đúng 0 SAI; `cad-layer-replay` 42 đúng; gridhead, opening, viewshot 0 sai. **Chưa chạy trong Revit**: phần đọc, ghi, làm sáng, đặt Sheet, Schedule, Soi từ Sheet, SelectionChanged.
 - Tiếp theo khi Sếp báo ổn: Preview nhóm cửa sổ CAD (CadToDuct, CadToGas, CadToWater, CadToDrain, CadToGrid).
 
-## 0. VỪA LÀM — Cập Nhật Tool sang WebView2 (2026-12-24, Version 195, Sếp báo ổn, CHƯA COMMIT)
+## 0. VỪA LÀM — Cập Nhật Tool sang WebView2 (2026-12-24, Version 195, Sếp báo ổn, ĐÃ PUSH 2026-12-24)
 
 - Sếp chốt `PreviewStudio/HDTool_CapNhatTool.html`. File mới: `Source/UpdateToolWebForm.cs`, `Source/Web/updatetool.html`, `updatetool.js`. Sửa `ToolHotReloadManager.cs` (`CopyDll`), `Build.ps1` (ghi số Version vào DLL). Chi tiết: SKILL.md, mục Hệ Thống & Menu.
 - Kiểm tra ngoài Revit đúng hết: `webview-replay` (14 lượt, có nạp nóng thật), `cad-layer-replay`, `gridhead-replay`, `opening-replay`, `viewshot-replay`.
 - CHƯA THỬ TRONG REVIT: nạp bản mới rồi tự mở lại cửa sổ, danh sách cửa sổ bản cũ.
 - Sau nhóm khối lượng: các cửa sổ CAD. Mỗi nhóm làm Preview trước.
 
-## 0. VỪA LÀM — Nhóm xuất file sang WebView2 (2026-12-24, Version 194, Sếp báo ổn, CHƯA COMMIT)
+## 0. VỪA LÀM — Nhóm xuất file sang WebView2 (2026-12-24, Version 194, Sếp báo ổn, ĐÃ PUSH 2026-12-24)
 
 - Sếp chốt `PreviewStudio/HDTool_XuatFile.html` và `HDTool_XuatFile_2.html`. File mới: `Source/CadLayerWebForm.cs`, `CadLayerRemap.cs`, `Source/Web/layers.html`, `layers.js`. Ngăn Xuất PDF / CAD nằm trong `SheetListWebForm.cs` + `sheetlist.*`. Sửa `CadExportMepService.cs`, `CadLayerMappingModels.cs`, `SheetExportCadPdfService.cs`. Chi tiết: SKILL.md, mục Xuất CAD Quy Đổi Layer.
 - Kiểm tra ngoài Revit đúng hết: `webview-replay` (12 lượt), `cad-layer-replay` (đổi layer trên DWG mẫu 2010 và 2018), `gridhead-replay`, `opening-replay`, `viewshot-replay`.
 - CHƯA THỬ TRONG REVIT: dò hệ thống từ cửa sổ mới, xuất DWG rồi đổi layer trên bản vẽ có nhiều hệ thống (chưa biết chắc tên layer Revit sinh ra khi nối tên hệ thống; hệ thống không nhận ra xem `%LOCALAPPDATA%\HDTOOL\Logs\WebView2.log`), xuất PDF / CAD từ ngăn mới, gộp 1 file CAD.
 
-## 0. VỪA LÀM — Căn Chỉnh Khung Nhìn sang WebView2 (2026-12-24, Version 193, Sếp báo ổn, CHƯA COMMIT)
+## 0. VỪA LÀM — Căn Chỉnh Khung Nhìn sang WebView2 (2026-12-24, Version 193, Sếp báo ổn, ĐÃ PUSH 2026-12-24)
 
 - Sếp chốt `PreviewStudio/HDTool_CanChinh.html`: gộp 4 cửa sổ thành một. File mới `Source/CropAlignWebForm.cs`, `Source/Web/cropalign.html`, `cropalign.js`; 5 lệnh Ribbon và Menu gọi `CropAlignWebForm.Open`. 4 form cũ giữ làm đường lui. Chi tiết: SKILL.md, mục Căn Chỉnh Grids.
 - Kiểm tra ngoài Revit đúng hết (`webview-replay`, thêm `KiemTraCanChinh.cs`, nay chia 2 đợt 5 lượt).
 - CHƯA THỬ TRONG REVIT (toàn bộ phần đọc / ghi Revit trong `CropAlignWebForm`): đọc danh sách trên trang in, ôm khít, căn trục, căn level, chọn trên bản vẽ (cửa sổ ẩn rồi hiện lại), hủy chọn bằng ESC, tự đọc lại khi đổi khung nhìn.
 
-## 0. VỪA LÀM — Xuất Danh Mục Bản Vẽ sang WebView2 (2026-12-24, Version 192, Sếp báo ổn, CHƯA COMMIT)
+## 0. VỪA LÀM — Xuất Danh Mục Bản Vẽ sang WebView2 (2026-12-24, Version 192, Sếp báo ổn, ĐÃ PUSH 2026-12-24)
 
 - Sếp chốt `PreviewStudio/HDTool_XuatDanhMuc.html`. File mới: `Source/SheetListWebForm.cs`, `SheetListDraft.cs`, `Source/Web/sheetlist.html`, `sheetlist.js`. `ExportSheetListForm` giữ làm đường lui. Chi tiết: SKILL.md, mục Xuất Danh Mục Bản Vẽ.
 - Kiểm tra ngoài Revit đúng hết (`webview-replay`, thêm `KiemTraDanhMuc.cs` với Revit giả, `LapMo.ps1` mở lặp 56 lần).
@@ -94,21 +104,21 @@
 - Hộp lỗi "HDTOOL - Chụp Ảnh ... RevitAPIUI.dll" Sếp gặp là do bộ kiểm tra. Đã sửa: bộ kiểm tra có cửa sổ chạy trên màn hình ẩn (`.agents/tools/ChayAn.ps1`), lỗi ghi ra file. `cad-grid-replay` cũng đã đổi nhưng chưa chạy lại; `cad-water-replay`, `cad-duct-replay`, `ui-snap` gọi exe trực tiếp nên vẫn mở cửa sổ trên màn hình thật.
 - Tiếp theo: Sếp thử ổn thì chuyển cửa sổ kế tiếp, mỗi cửa sổ làm Preview trước.
 
-## 0. VỪA LÀM — Menu HDTOOL sang WebView2 (2026-12-24, Version 191, CHƯA COMMIT)
+## 0. VỪA LÀM — Menu HDTOOL sang WebView2 (2026-12-24, Version 191, ĐÃ PUSH 2026-12-24)
 
 - Sếp báo Cập Nhật Danh Mục (V190) ổn, bảo chuyển Menu. File mới: `Source/HDToolMenuWebForm.cs`, `HDToolMenuLauncher.cs` (danh sách + lệnh mở tách khỏi `HDToolMainForm`, hai Menu dùng chung), `Source/Web/menu.html`, `menu.js`, `icons.js`. `HDToolMainForm` giữ làm đường lui.
 - Kiểm tra ngoài Revit đúng hết (`webview-replay`, thêm `KiemTraMenu.cs`): tìm, phím 1–9, Enter, Ctrl+F, ESC, Sáng / Tối, 760 đến 1180 px.
 - Sếp báo ổn ngày 2026-12-24 (không nói rõ đã mở những công cụ nào). Mục cần để ý: bấm từng công cụ trong 20 công cụ có mở đúng cửa sổ không, nhất là Thống Kê Ống Nước, Khối Lượng Ống Gió, Chụp Ảnh Khung Nhìn, Cập Nhật Danh Mục.
 - Tiếp theo: Sếp thử ổn thì chuyển lần lượt các cửa sổ còn lại; sửa mục 9 của AGENTS.md theo kiểu B.
 
-## 0. VỪA LÀM — Giao diện WebView2: khung chung + thí điểm Cập Nhật Danh Mục (2026-12-24, Version 190, CHƯA COMMIT)
+## 0. VỪA LÀM — Giao diện WebView2: khung chung + thí điểm Cập Nhật Danh Mục (2026-12-24, Version 190, ĐÃ PUSH 2026-12-24)
 
 - Sếp chốt **kiểu B "Liền khối"** (Preview `HDTool_GiaoDienWebView2.html`). File mới: `Source/HDToolWeb.cs`, `HDToolWebForm.cs`, `SheetSyncWebForm.cs`, `Source/Web/` (hdtool.css, hdtool.js, sheetsync.html, sheetsync.js). Cách dùng khung: SKILL.md, mục Cập Nhật Danh Mục Từ Excel.
 - Kiểm tra ngoài Revit (`.agents/tools/webview-replay`) đúng hết trên net48 + DLL 2024 và net10 + DLL 2025, thiếu Runtime và thiếu DLL đều mở được giao diện cũ.
 - Sếp báo ổn ngày 2026-12-24 (không nói rõ đã thử mục nào). Các mục em chưa tự kiểm được: ghi thật vào Sheet, ESC và gõ phím khi Revit đang mở, kéo / đổi cỡ / phóng to cửa sổ, màn hình 125 đến 150%, mở từ Xuất Danh Mục. Lỗi xem `%LOCALAPPDATA%\HDTOOL\Logs\WebView2.log`.
 - Việc phụ phát hiện: `KiemTra.ps1` và `cad-duct-replay/ChayLai.ps1` chưa biên dịch `SourceArt` nên báo lỗi GlassWallForm từ V184.
 
-## 0. VỪA LÀM — Công cụ mới: Chụp Ảnh Khung Nhìn + Render (2026-12-24, Version 189, CHƯA COMMIT)
+## 0. VỪA LÀM — Công cụ mới: Chụp Ảnh Khung Nhìn + Render (2026-12-24, Version 189, ĐÃ PUSH 2026-12-24)
 
 - Mẫu V189 đã thay bằng `HDTool_KhoAnh.html`. File mới: `Source/ViewRayTracer.cs`, `ViewShotService.cs`, `ViewShotBar.cs`, `ViewShotForm.cs`, `ViewShotCommand.cs`; nút ở Panel Trình Bày Bản Vẽ, thẻ Menu, icon `viewshot`.
 - Build 0 lỗi; kiểm tra ngoài Revit (`.agents/tools/viewshot-replay`) đúng hết.
